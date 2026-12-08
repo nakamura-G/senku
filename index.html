@@ -54,7 +54,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <p id="err" hidden></p>
   <button id="go">はじめる</button>
   <p id="note">ホーム画面から開くと全画面になります。一度オンラインで開けば機内モードでも遊べます。クナイは壁に刺さるか、遠くまで飛ぶと空中に止まります。敵に刺さったクナイへ飛ぶと自動で斬ります。横向き推奨。</p>
-</div><p id="ver">Ver 0.6</p></div>
+</div><p id="ver">Ver 0.7</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -86,8 +86,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 #fl,#hv{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4}
 #fl{background:radial-gradient(circle,rgba(255,255,255,.0) 30%,rgba(255,220,200,.6))}
 #hv{background:radial-gradient(circle,transparent 45%,rgba(220,20,20,.65))}
-#rot{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:12px;background:var(--glass);padding:4px 12px;border-radius:999px;display:none}
-@media (orientation:portrait){#rot{display:block}}
+#rotlock{position:fixed;inset:0;z-index:60;display:none;place-items:center;text-align:center;background:#0b1118;padding:24px}
+#rotlock svg{width:84px;height:84px;margin-bottom:14px;animation:tilt 2.4s ease-in-out infinite}
+#rotlock p{font-size:20px;font-weight:900;margin:0 0 4px}#rotlock small{opacity:.65}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rotlock{display:grid}}
 </style>
 <div id="fl"></div><div id="hv"></div>
 <div id="hud" hidden>
@@ -103,8 +106,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <div class="btn" id="bSkill" style="left:228px;top:104px">技<small>回転/墜</small></div>
     <div class="btn big" id="bAtk" style="left:178px;top:182px">斬<small>斬る</small></div>
   </div>
-  <div id="rot">横向きにすると遊びやすくなります</div>
 </div>
+<div id="rotlock"><div><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="4" fill="none" stroke="#eef2f6" stroke-width="3"/><circle cx="24" cy="38" r="2" fill="#ff5a36"/></svg><p>横向きにしてください</p><small>閃駆は横画面専用です</small></div></div>
 <canvas id="cv"></canvas>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -364,9 +367,12 @@ function update(dt,rdt){playT+=rdt;atkCd-=dt;skCd-=dt;throwCd-=dt;comboT-=dt;P.i
  $('hp').style.width=P.hp*10+'%';$('sc').textContent=score.toLocaleString();$('ch').textContent=chain>1?chain+'連':'';
  $('wv').textContent=`第${wave}波　残り${enemies.filter(e=>!e.dead).length}`;$('bSkill').style.setProperty('--c',Math.max(0,skCd/2.2))}
 
+const portrait=matchMedia('(orientation: portrait)');
+const onRot=()=>{if(!portrait.matches)return;joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))};
+try{portrait.addEventListener('change',onRot)}catch(_){portrait.addListener(onRot)}
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const rdt=Math.min((now-last)/1000,.05);last=now;let dt=rdt;if(hitStop>0){hitStop-=rdt;dt*=.06}if(aim.id!==null&&state==='play')dt*=.3;
- if(state==='play')update(dt,rdt);else{yaw+=rdt*.12;pl.position.copy(P.pos)}
+ if(portrait.matches){}else if(state==='play')update(dt,rdt);else{yaw+=rdt*.12;pl.position.copy(P.pos)}
  updateCamera(rdt);updAim();updFx(dt);sky.position.copy(camera.position);
  sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
  renderer.render(scene,camera);if(state==='play')updMarkers()}
