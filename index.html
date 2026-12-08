@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <ul id="howto">
     <li><b>左</b>画面左側をドラッグで移動</li>
     <li><b>右</b>画面右側をドラッグで視点</li>
-    <li><b>投</b>押したままドラッグで狙い、離して投げる（狙い中はスロー・最大3本）</li>
+    <li><b>投</b>押したままドラッグで体から出る線の向きを変え、離すと線のとおりに飛ぶ（狙い中はスロー・最大3本）</li>
     <li><b>飛</b>最後に投げたクナイへ瞬間移動（着いた直後は一瞬静止）</li>
     <li><b>印</b>画面上のクナイの輪をタップでもワープ</li>
     <li><b>斬</b>近くの敵へ踏み込み斬り（長押しで連撃）</li>
@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <p id="err" hidden></p>
   <button id="go">はじめる</button>
   <p id="note">ホーム画面から開くと全画面になります。一度オンラインで開けば機内モードでも遊べます。クナイは壁に刺さるか、遠くまで飛ぶと空中に止まります。敵に刺さったクナイへ飛ぶと自動で斬ります。横向き推奨。</p>
-</div><p id="ver">Ver 0.4</p></div>
+</div><p id="ver">Ver 0.5</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -246,15 +246,19 @@ const handPos=()=>P.pos.clone().add(new V(0,1.3,0)).addScaledVector(rgt(),.25);
 function aimTarget(){const cp=camera.position.clone(),d=camDir();let tp=null,best=.1;
  for(const e of enemies){if(e.dead)continue;const v=e.pos.clone().sub(cp),l=v.length();if(l>95)continue;const an=Math.acos(Math.min(1,v.dot(d)/l));if(an<best){best=an;tp=e.pos.clone()}}
  if(!tp){const h=cast(cp,d,160,true);tp=cp.addScaledVector(d,h?h.t:160)}return tp}
-const aimMk=new THREE.Mesh(new THREE.RingGeometry(.35,.55,24),bm(0xff5a36,.9)),aimLn=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(),new V()]),new THREE.LineBasicMaterial({color:0xff5a36,transparent:true,opacity:.75}));
+const K_RANGE=66,aimDir=()=>new V(Math.sin(aim.yaw)*Math.cos(aim.pitch),Math.sin(aim.pitch),Math.cos(aim.yaw)*Math.cos(aim.pitch));
+const lnG=new THREE.CylinderGeometry(.045,.045,1,6,1,true);lnG.translate(0,.5,0);
+const aimMk=new THREE.Mesh(new THREE.RingGeometry(.35,.55,24),bm(0xff5a36,.95)),aimLn=new THREE.Mesh(lnG,bm(0xff7a4a,.85));
 aimMk.visible=aimLn.visible=false;aimLn.frustumCulled=false;scene.add(aimMk,aimLn);
-function updAim(){const on=aim.id!==null&&state==='play';aimMk.visible=aimLn.visible=on;$('xh').classList.toggle('aim',on);if(!on)return;
- const t=aimTarget(),o=handPos(),pa=aimLn.geometry.attributes.position;pa.setXYZ(0,o.x,o.y,o.z);pa.setXYZ(1,t.x,t.y,t.z);pa.needsUpdate=true;
- aimMk.position.copy(t);aimMk.lookAt(camera.position);aimMk.scale.setScalar(Math.max(.6,camera.position.distanceTo(t)*.04))}
+function updAim(){const on=aim.id!==null&&state==='play';aimMk.visible=aimLn.visible=on;$('xh').style.opacity=on?.25:1;if(!on)return;
+ const o=handPos(),d=aimDir(),h=cast(o,d,K_RANGE,true),l=h?h.t:K_RANGE,t=o.clone().addScaledVector(d,l);
+ aimLn.position.copy(o);aimLn.quaternion.setFromUnitVectors(new V(0,1,0),d);aimLn.scale.set(1,l,1);
+ aimMk.position.copy(t);aimMk.lookAt(camera.position);aimMk.scale.setScalar(Math.max(.6,camera.position.distanceTo(t)*.04));
+ if(h&&h.enemy)aimMk.material.color.setHex(0xffffff);else aimMk.material.color.setHex(h?0xff5a36:0xffb36b);P.facing=aim.yaw}
 let throwCd=0;
-function throwK(){if(throwCd>0)return;throwCd=.16;if(kunais.length>=3)removeK(kunais[0]);
- const o=handPos(),tp=aimTarget();
- const dir=tp.sub(o).normalize(),g=new THREE.Group(),b=new THREE.Mesh(kBlade,mMetal),hd=new THREE.Mesh(kHand,mDark),rg=new THREE.Mesh(kRing,mMetal),gl=new THREE.Mesh(kGlow,glowM);
+function throwK(fd){if(throwCd>0)return;throwCd=.16;if(kunais.length>=3)removeK(kunais[0]);
+ const o=handPos();
+ const dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),g=new THREE.Group(),b=new THREE.Mesh(kBlade,mMetal),hd=new THREE.Mesh(kHand,mDark),rg=new THREE.Mesh(kRing,mMetal),gl=new THREE.Mesh(kGlow,glowM);
  b.position.y=.25;hd.position.y=-.14;rg.position.y=-.32;g.add(b,hd,rg,gl);g.position.copy(o);g.quaternion.setFromUnitVectors(new V(0,1,0),dir);scene.add(g);
  const mk=document.createElement('div');mk.className='mk';$('mks').appendChild(mk);
  kunais.push({g,mk,pos:o,dir,state:'fly',life:0,n:null,enemy:null,off:null,sx:-999,sy:-999});P.facing=Math.atan2(dir.x,dir.z);sfx('throw')}
@@ -294,11 +298,11 @@ function skill(){if(skCd>0||state!=='play')return;skCd=2.2;
 function jump(){if(state!=='play')return;P.hang=0;if(P.onGround){P.vel.y=13.5;P.onGround=false}else if(P.air>0){P.air--;P.vel.y=12.5;ringFX(P.pos.clone(),1.6,0xffffff)}}
 
 // ---- input
-const holds={atk:false,jump:false},aim={id:null,x:0,y:0},joy={id:null,x0:0,y0:0,x:0,y:0},cams=new Map(),keys=new Set();
+const holds={atk:false,jump:false},aim={id:null,x:0,y:0,yaw:0,pitch:0},joy={id:null,x0:0,y0:0,x:0,y:0},cams=new Map(),keys=new Set();
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();
  if(e.clientX<innerWidth*.42&&joy.id===null){joy.id=e.pointerId;joy.x0=e.clientX;joy.y0=e.clientY;joy.x=joy.y=0;const j=$('joy');j.style.display='block';j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';$('knob').style.transform=''}
  else cams.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()})});
-addEventListener('pointermove',e=>{if(e.pointerId===aim.id){yaw-=(e.clientX-aim.x)*.009;pitch=Math.max(-1.25,Math.min(1.15,pitch-(e.clientY-aim.y)*.007));aim.x=e.clientX;aim.y=e.clientY;return}if(e.pointerId===joy.id){let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;const l=Math.hypot(dx,dy),m=52;if(l>m){dx*=m/l;dy*=m/l}
+addEventListener('pointermove',e=>{if(e.pointerId===aim.id){aim.yaw-=(e.clientX-aim.x)*.008;aim.pitch=Math.max(-1.45,Math.min(1.45,aim.pitch-(e.clientY-aim.y)*.006));aim.x=e.clientX;aim.y=e.clientY;return}if(e.pointerId===joy.id){let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;const l=Math.hypot(dx,dy),m=52;if(l>m){dx*=m/l;dy*=m/l}
   joy.x=dx/m;joy.y=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`;return}
  const c=cams.get(e.pointerId);if(!c)return;yaw-=(e.clientX-c.x)*.0062;pitch=Math.max(-1.25,Math.min(1.15,pitch-(e.clientY-c.y)*.005));c.x=e.clientX;c.y=e.clientY});
 function up(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';return}
@@ -308,8 +312,8 @@ addEventListener('pointerup',up);addEventListener('pointercancel',up);
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
 bindBtn('bAtk',attack,'atk');bindBtn('bJump',jump,'jump');
-{const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;b.classList.add('on');aim.id=e.pointerId;aim.x=e.clientX;aim.y=e.clientY;try{b.setPointerCapture(e.pointerId)}catch(_){}});
- const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwK()};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(kunais[kunais.length-1]));
+{const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;b.classList.add('on');aim.id=e.pointerId;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwK(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(kunais[kunais.length-1]));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k')throwK();if(k==='l')warpTo(kunais[kunais.length-1]);if(k==='u')skill()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
