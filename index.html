@@ -35,6 +35,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 #go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #note{font-size:12px;opacity:.6;margin-top:12px}
 #stats{font-size:18px;margin:0 0 14px}
+#ver{position:fixed;right:12px;bottom:8px;font-size:12px;opacity:.6;margin:0}
+#err{background:#3a0d0d;border:1px solid #ff5a36;border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 </style>
 <div id="ov"><div class="in">
   <h1>閃<span>駆</span></h1>
@@ -50,9 +52,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>跳</b>ジャンプ（空中で1回、ワープで回復）</li>
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
   </ul>
+  <p id="err" hidden></p>
   <button id="go">はじめる</button>
   <p id="note">ホーム画面から開くと全画面になります。一度オンラインで開けば機内モードでも遊べます。クナイは壁に刺さるか、遠くまで飛ぶと空中に止まります。敵に刺さったクナイへ飛ぶと自動で斬ります。横向き推奨。</p>
-</div></div>
+</div><p id="ver">Ver 0.3</p></div>
+<script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
@@ -101,7 +105,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-{
+if(!window.THREE)__err('3Dライブラリを読み込めませんでした。ネット接続を確認して再読み込みしてください。');
+try{
 const V=THREE.Vector3,TAU=Math.PI*2,AX=['x','y','z'],$=id=>document.getElementById(id);
 const cv=$('cv');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:devicePixelRatio<2,powerPreference:'high-performance'});
@@ -330,7 +335,7 @@ function frame(now){requestAnimationFrame(frame);const rdt=Math.min((now-last)/1
  sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
  renderer.render(scene,camera);if(state==='play')updMarkers()}
 requestAnimationFrame(frame);
-}
+}catch(e){__err(e&&e.message||String(e))}
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
