@@ -8,12 +8,31 @@
 
     // ---- ground, pond, mountains
     setPool(-130, -62, -40, 75);
-    const ring = (x0, x1, z0, z1, h0, h1) => { // rocky mountains along the edge
-      for (let x = x0; x < x1; x += 14) { const h = h0 + rng() * (h1 - h0); B(x, x + 14 + rng() * 6, 0, h, z0, z1, 'rock'); }
+    // mountains: organic peaks (scenery) in front of invisible walls; green foothills in front of the rock
+    const T3 = THREE;
+    function mtnGeo(sd, peak) {
+      const g = new T3.SphereGeometry(1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const n = Math.sin(x * 2.3 + sd) * Math.cos(z * 1.9 + sd * .7) * .55 + Math.sin((x + z) * 4.7 + sd * 2) * .25 + Math.sin(y * 7 + x * 3 - z * 2) * .12;
+        const r = (1 + .22 * n) * (1 - peak * .25 * y * y), yy = Math.max(0, y) * (1 + peak * .25 * y) * (1 + .2 * n) - (y < .02 ? .05 : 0);
+        p.setXYZ(i, x * r, yy, z * r);
+      }
+      g.computeVertexNormals(); g.userData.wuv = 'side'; return g;
+    }
+    const MG = [0, 1, 2, 3, 4].map(i => mtnGeo(i * 2.7 + 1, 1)), HGm = [0, 1, 2].map(i => mtnGeo(i * 1.9 + 9, 0));
+    const W = (x0, x1, z0, z1, h) => B(x0, x1, 0, h, z0, z1, 'rock', { hide: true });
+    W(-HB - 10, HB + 10, HB - 6, HB + 10, 90); W(-HB - 10, HB + 10, -HB - 10, -HB + 6, 90); W(-HB - 10, -HB + 6, -HB, HB, 90); W(HB - 6, HB + 10, -HB, HB, 90);
+    const edge = (x, z, s, base) => {
+      D(MG[(rng() * 5) | 0], M.rock, x, base, z, rng() * 6, s * (24 + rng() * 6), s * (34 + rng() * 34), s * (24 + rng() * 6));
+      D(HGm[(rng() * 3) | 0], M.grass, x + (x > 0 ? -1 : x < -100 ? 1 : 0) * 8 * Math.abs(x) / HB, base, z + (z > 0 ? -1 : 1) * 8 * Math.abs(z) / HB, rng() * 6, s * 20, s * (9 + rng() * 8), s * 20);
     };
-    ring(-HB, HB, HB - 8, HB + 6, 42, 70); ring(-HB, HB, -HB - 6, -HB + 6, 30, 55);
-    for (let z = -HB; z < HB; z += 14) { B(-HB - 6, -HB + 6 + rng() * 4, 0, 32 + rng() * 30, z, z + 14 + rng() * 6, 'rock'); B(HB - 6 - rng() * 4, HB + 6, 0, 32 + rng() * 30, z, z + 14 + rng() * 6, 'rock'); }
+    for (let t = -HB; t <= HB; t += 30) {
+      edge(t + rng() * 10, HB + 30, 1.05, 14); edge(t + rng() * 10, -HB - 30, 1, 0);
+      edge(-HB - 30, t + rng() * 10, 1, t > 70 ? 14 : 0); edge(HB + 30, t + rng() * 10, 1, t > 70 ? 14 : 0);
+    }
     B(-26, -14, 40, 41, 156, 166, 'wood'); info.coins.push([-20, 42.4, 160]);             // ledge on the north mountain
+    D(MG[2], M.rock, -20, 14, 186, 0, 24, 34, 18);
 
     // ---- the high terrace (高台), with a cave behind the waterfall
     const terr = (x0, x1, z0, z1, top) => { B(x0, x1, 0, top - .4, z0, z1, 'rock'); B(x0, x1, top - .4, top, z0, z1, 'grass'); };
@@ -21,6 +40,11 @@
     B(-100, -86, 5, 15.6, 75, HB, 'rock'); B(-100, -86, 15.6, 16, 75, HB, 'grass'); B(-100, -86, 0, 5, 86, HB, 'rock');
     info.coins.push([-93, 1.3, 81]); info.deco.fall = { x0: -100, x1: -86, z: 74.6, y0: -1, y1: 16 };
     for (let k = 1; k <= 32; k++) B(18, 28, 0, k * .5, 43 + k - 1, 43 + k, 'stone');      // stone steps up to the terrace
+    const rockG = (() => { const g = new T3.IcosahedronGeometry(1, 1).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + .22 * Math.sin(x * 5 + z * 3) * Math.cos(y * 4); p.setXYZ(i, x * n, y * n * .8, z * n); } g.computeVertexNormals(); g.userData.wuv = 'side'; return g; })();
+    for (let x = -HB; x < HB; x += 5 + rng() * 5) { if (x > 15 && x < 31) continue; if (x > -101 && x < -85) continue;      // the cliff face is broken up by boulders and shrubs
+      D(rockG, M.rock, x, rng() * 12, 75 - rng() * 1.2, rng() * 6, 2.5 + rng() * 3, 2 + rng() * 3, 1.5 + rng());
+      if (rng() < .5) D(G.ball, M.leaf2, x + 2, 15.6 + rng() * .4, 75.4, 0, 3 + rng() * 2, 1.6, 2); }
+    for (let i = 0; i < 40; i++) { const x = -HB + 10 + rng() * (2 * HB - 20), z = -150 + rng() * 220; if (Math.hypot(x, z) < 34 || (x > -135 && x < -58 && z > -44 && z < 79)) continue; D(rockG, M.rock, x, 0, z, rng() * 6, .5 + rng() * .9, .4 + rng() * .6, .5 + rng() * .8); }
     lantern(15.5, 0, 41); lantern(30.5, 0, 41); lantern(15.5, 16, 78); lantern(30.5, 16, 78);
 
     // ---- helpers for buildings
@@ -33,11 +57,23 @@
     function house(x, z, w, d, h, face, opt = {}) {
       B(x - w / 2, x + w / 2, 0, h, z - d / 2, z + d / 2, opt.wall || 'plaster');
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) D(G.box, M.wood, x + sx * (w / 2 + .05), h / 2, z + sz * (d / 2 + .05), 0, .5, h, .5);
-      D(G.box, M.wood, x, .5, z, 0, w + .2, 1, d + .2);                                   // dark base band
+      D(G.box, M.stone, x, .35, z, 0, w + .7, .7, d + .7);                                // stone footing
+      D(G.box, M.wood, x, 1.2, z, 0, w + .2, 1, d + .2);                                  // dark wainscot
+      D(G.box, M.wood, x, h - .35, z, 0, w + .25, .35, d + .25);                          // top beam
+      for (let k = 1; k < Math.floor(w / 4); k++) for (const sz of [-1, 1]) D(G.box, M.wood, x - w / 2 + k * w / Math.floor(w / 4), h / 2, z + sz * (d / 2 + .04), 0, .25, h, .2, false);   // posts
+      for (let k = 1; k < Math.floor(d / 4); k++) for (const sx of [-1, 1]) D(G.box, M.wood, x + sx * (w / 2 + .04), h / 2, z - d / 2 + k * d / Math.floor(d / 4), 0, .2, h, .25, false);
       const f = { n: [0, 1], s: [0, -1], e: [1, 0], w: [-1, 0] }[face], fx = x + f[0] * (w / 2 + .06), fz = z + f[1] * (d / 2 + .06), along = f[0] ? 0 : 1;
+      for (const sg of [-1, 1]) {                                                         // lattice windows on the side walls
+        if (along) D(G.box, M.lattice, x + sg * (w / 2 + .08), h * .55, z + (rng() - .5) * d * .3, 0, .1, 1.4, Math.min(2.4, d * .4), false);
+        else D(G.box, M.lattice, x + (rng() - .5) * w * .3, h * .55, z + sg * (d / 2 + .08), 0, Math.min(2.4, w * .4), 1.4, .1, false);
+      }
+      { const vw = along ? w : d, vx = fx + f[0] * 1.2, vz = fz + f[1] * 1.2;                // veranda (engawa) along the front, step-able
+        B(vx - (along ? vw / 2 : 1.1), vx + (along ? vw / 2 : 1.1), 0, .55, vz - (along ? 1.1 : vw / 2), vz + (along ? 1.1 : vw / 2), 'wood'); }
       D(G.box, M.paper, fx, h * .45, fz, 0, along ? Math.min(w * .5, 8) : .1, h * .45, along ? .1 : Math.min(d * .5, 8));   // lit shoji
       if (opt.noren) D(G.box, M[opt.noren], fx + f[0] * .3, h * .62, fz + f[1] * .3, 0, along ? 5 : .08, 1.6, along ? .08 : 5);
       let top = roof(x, h, z, w, d, opt.rh || Math.min(w, d) * .28, opt.roof);
+      D(G.box, M.roofDark, x, top + .15, z, 0, w > d ? w * .55 : .6, .5, w > d ? .6 : d * .55);    // ridge
+      if (rng() < .35 && !opt.noProps) { const sx = x + (rng() - .5) * w, sz = z + (along ? -f[1] : 1) * (d / 2 + 1.2); barrel(sx, sz); if (rng() < .6) crate(sx + 1.6, sz); }
       if (opt.second) { B(x - w * .3, x + w * .3, h + .5, h + 5, z - d * .3, z + d * .3, opt.wall || 'plaster'); top = roof(x, h + 5, z, w * .6, d * .6, Math.min(w, d) * .2, opt.roof); }
       return top;
     }
@@ -54,10 +90,34 @@
     }
     function spot(x, y, z, kind, label, face) { info.spots.push({ x, y, z, kind, label, face }); }
     function path(x0, x1, z0, z1, y = 0) { D(G.plane, M.dirt, (x0 + x1) / 2, y + .03, (z0 + z1) / 2, 0, x1 - x0, 1, z1 - z0, false); }
+    function barrel(x, z, y = 0) { B(x - .55, x + .55, y, y + 1.2, z - .55, z + .55, 'wood', { hide: true }); D(G.cyl, M.wood, x, y + .6, z, rng() * 3, 1.1, 1.2, 1.1); D(G.cyl, M.metal, x, y + .9, z, 0, 1.14, .08, 1.14, false); D(G.cyl, M.metal, x, y + .3, z, 0, 1.14, .08, 1.14, false); }
+    function crate(x, z, y = 0, s = 1) { B(x - .5 * s, x + .5 * s, y, y + s, z - .5 * s, z + .5 * s, 'wood'); }
+    function bush(x, z, s = 1, y = 0) { for (let i = 0; i < 3; i++) D(G.ball, i % 2 ? M.leaf2 : M.leaf, x + (rng() - .5) * 1.6 * s, y + .5 * s, z + (rng() - .5) * 1.6 * s, 0, (1.6 + rng()) * s, (1.1 + rng() * .5) * s, (1.6 + rng()) * s); }
+    function fence(x0, z0, x1, z1, y = 0) { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0), n = Math.ceil(L / 2.4);
+      for (let i = 0; i <= n; i++) { const t = i / n; D(G.box, M.wood, x0 + (x1 - x0) * t, y + .6, z0 + (z1 - z0) * t, a, .18, 1.2, .18); }
+      for (const hy of [.45, .95]) D(G.box, M.wood, (x0 + x1) / 2, y + hy, (z0 + z1) / 2, a, .08, .1, L); }
+    function stall(x, z, ry, cloth) { // yatai: counter, posts, cloth canopy, a lantern and goods
+      const c = Math.cos(ry), s2 = Math.sin(ry), P = (dx, dz) => [x + dx * c + dz * s2, z - dx * s2 + dz * c];
+      const [ax, az] = P(0, .4); B(ax - (c ? 1.7 : .6), ax + (c ? 1.7 : .6), 0, 1.05, az - (c ? .6 : 1.7), az + (c ? .6 : 1.7), 'wood');
+      for (const dx of [-1.6, 1.6]) for (const dz of [-.9, .9]) { const [px, pz] = P(dx, dz); D(G.box, M.wood, px, 1.3, pz, ry, .14, 2.6, .14); }
+      const [rx, rz] = P(0, 0); D(G.box, M[cloth], rx, 2.65, rz, ry, 3.8, .12, 2.4); const [fx, fz] = P(0, -1.2); D(G.box, M[cloth], fx, 2.3, fz, ry, 3.8, .6, .06, false);
+      const [lx, lz] = P(1.5, -1.25); D(G.ball, M.paper, lx, 1.9, lz, 0, .45, .6, .45, false);
+      for (let i = 0; i < 4; i++) { const [gx, gz] = P(-1.2 + i * .8, .4); D(G.ball, M[['red', 'straw', 'leaf2', 'paper'][i]], gx, 1.15, gz, 0, .45, .25, .45, false); }
+    }
+    function nobori(x, z, cloth, y = 0) { D(G.cyl, M.wood, x, y + 2.5, z, 0, .1, 5, .1); D(G.box, M[cloth], x + .45, y + 3, z, 0, .8, 3.2, .04, false); }
+    function well(x, z) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; D(G.box, M.stone, x + Math.cos(a) * 1.1, .45, z + Math.sin(a) * 1.1, -a, .5, .9, .9); }
+      B(x - 1.3, x + 1.3, 0, .9, z - 1.3, z + 1.3, 'stone', { hide: true }); D(G.disc, M.water, x, .7, z, 0, .9, 1, .9, false);
+      for (const sx of [-1, 1]) D(G.box, M.wood, x + sx * 1.1, 1.6, z, 0, .16, 2.2, .16); D(G.box, M.wood, x, 2.7, z, 0, 2.6, .16, .16); D(G.roof, M.roof, x, 3.1, z, 0, 3, .8, 2.2); }
+    function cart(x, z, ry) { D(G.box, M.wood, x, .9, z, ry, 1.6, .3, 2.8); for (const sx of [-1, 1]) D(G.cyl, M.wood, x + sx * .95 * Math.cos(ry), .6, z - sx * .95 * Math.sin(ry), ry, 1.2, .12, 1.2);
+      D(G.ball, M.straw, x, 1.3, z, ry, 1.3, .7, 2.2); B(x - 1, x + 1, 0, 1.4, z - 1, z + 1, 'wood', { hide: true }); }
+    function laundry(x, z, ry, n = 4) { const c = Math.cos(ry), s2 = Math.sin(ry); for (const k of [-1, 1]) D(G.box, M.wood, x + k * 3 * c, 1.3, z - k * 3 * s2, 0, .12, 2.6, .12);
+      D(G.box, M.wood, x, 2.5, z, ry, 6, .05, .05, false); for (let i = 0; i < n; i++) { const t = -2.2 + i * 4.4 / (n - 1); D(G.box, M[['clothW', 'clothB', 'clothR', 'clothY'][i % 4]], x + t * c, 2, z - t * s2, ry, 1, 1, .04, false); } }
+    const pots = info.pots = [], reqs = info.reqs = [], courses = info.courses = [];
+    const pot = (x, y, z) => pots.push([x, y, z]);
 
     // ---- roads
     path(-5, 5, -160, -28); path(28, 150, -6, 6); path(-60, -28, 6, 14); path(-75, -5, -94, -88); path(-5, 5, 28, 43);
-    D(G.disc, M.stone, 0, .04, 0, 0, 30, 1, 30, false);                                    // central plaza
+    D(G.disc, M.plaza, 0, .04, 0, 0, 30, 1, 30, false);                                    // central plaza
 
     // ---- the great sakura in the plaza (climb the branches; a coin on top)
     B(-1.4, 1.4, 0, 13, -1.4, 1.4, 'bark'); D(G.cyl, M.bark, 0, 7, 0, 0, 3.4, 14, 3.4);
@@ -87,7 +147,7 @@
 
     // ---- homes west of the plaza and around the south road
     house(-42, 26, 14, 12, 6, 'e'); house(-42, 2, 14, 12, 6, 'e', { second: true }); house(-42, -24, 14, 12, 6, 'e');
-    house(-26, -60, 14, 12, 6, 'e'); house(26, -60, 14, 12, 6, 'w'); house(-26, -86, 14, 12, 6, 'e', { second: true }); house(26, -88, 16, 12, 6, 'w');
+    house(-26, -60, 14, 12, 6, 'e'); house(26, -60, 14, 12, 6, 'w'); const catTop = house(-26, -86, 14, 12, 6, 'e', { second: true }); house(26, -88, 16, 12, 6, 'w');
     house(50, -50, 12, 10, 5, 'w'); house(40, 50, 14, 12, 6, 's'); house(64, 56, 12, 10, 5, 's');
     for (const [x, z] of [[-20, -40], [20, -40], [-20, -110], [20, -112], [32, 32], [-30, 40], [-55, -60], [60, -75]]) sakura(x, z, 1 + rng() * .3);
 
@@ -133,10 +193,59 @@
     for (const [x, z] of [[20, 100], [95, 100], [-75, 100], [140, 150], [-10, 150]]) sakura(x, z, 1.2, 16);
     for (const [x, z] of [[0, 90], [-20, 160], [90, 160], [150, 95]]) pine(x, z, 1.1, 16);
 
+    // ---- lived-in details: stalls, banners, wells, carts, laundry, bushes, fences
+    const tip = (x, z, ry, cloth, line, y = 0) => { stall(x, z, ry, cloth); const c = Math.cos(ry), s2 = Math.sin(ry); info.spots.push({ x: x - 1.9 * s2, y, z: z - 1.9 * c, kind: 'tip', label: '屋台', line, kx: x + 1.4 * s2, kz: z + 1.4 * c }); };
+    tip(21, -21, Math.PI * .75, 'clothR', '焼き団子はいかが？ ……そうそう、池の底にかんざしを落とした娘さんが困ってたよ。');
+    tip(-21, -21, -Math.PI * .75, 'clothB', '壺を見かけたら斬ってごらん。小判が入ってることがあるのさ。');
+    tip(-21, 21, -Math.PI * .25, 'clothY', '飛脚の兄ちゃんが屋根の上を走る修行をしてるよ。東の通りの入口さ。');
+    tip(21, 21, Math.PI * .25, 'purple', '物見櫓の鷹匠の爺さま、空に輪っかを浮かべて弟子を鍛えてるんだと。');
+    tip(-10, -72, -Math.PI / 2, 'clothR', '竹林で凧が引っかかったって、子どもが泣いてたよ。');
+    tip(10, -104, Math.PI / 2, 'clothW', '南の大門の上に、何か光る物が見えた気がするねえ。');
+    tip(-58, 22, -Math.PI / 2, 'clothB', '滝の裏には洞があるって話だ。濡れてもいいならね。');
+    tip(-62, -100, Math.PI, 'clothY', '道場の師範は的当ての記録にうるさいよ。');
+    tip(122, -100, 0, 'clothW', '湯上がりの一杯は格別さ。温泉に浸かると次の任務で体が丈夫になるよ。');
+    for (const [x, z, c] of [[56.5, 10, 'red'], [40.5, 10, 'red'], [61.5, -10, 'noren'], [78.5, -10, 'purple'], [-66, -106, 'clothW'], [-94, -106, 'clothW'], [116, 0, 'clothR'], [36, -10, 'clothY']]) nobori(x, z, c);
+    for (const z of [100, 120, 136]) { nobori(113, z, 'red', 16); nobori(131, z, 'red', 16); }
+    well(-28, -36); well(36, -34);
+    cart(10, -34, .3); cart(146, -4, 1.2); cart(-64, -78, 2.2);
+    laundry(-42, -44, 0); laundry(40, -72, Math.PI / 2); laundry(-50, -10, Math.PI / 2, 3);
+    for (const [x, z] of [[-30, -28], [30, -28], [-34, 30], [34, 30], [-30, 0], [30, 30], [-58, -30], [-58, 50], [-58, 66], [-140, -40], [-56, -8], [12, -50], [-12, -40],
+      [16, -150], [-18, -146], [60, -40], [74, -40], [88, 30], [116, 30], [150, 30], [150, -30], [-70, -140], [-90, -140], [-150, -130], [-120, -140], [-100, -100]]) bush(x, z, .8 + rng() * .5);
+    for (const [x, z] of [[-60, 90], [-20, 96], [40, 96], [80, 100], [100, 150], [-80, 150], [20, 160], [-140, 100], [-150, 140], [150, 140]]) bush(x, z, 1 + rng() * .5, 16);
+    fence(-19, -48, -33, -48); fence(-19, -72, -33, -72); fence(19, -72, 33, -72); fence(19, -46, 33, -46); fence(-150, -150, -110, -150); fence(-50, -150, -15, -150);
+    // rice paddies (south-west): shallow water, raised banks you can walk, rows of rice, a scarecrow and a hut
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+      const x0 = -158 + i * 18, z0 = -104 + j * 19, x1 = x0 + 16, z1 = z0 + 17;
+      D(G.plane, M.paddy, (x0 + x1) / 2, .12, (z0 + z1) / 2, 0, x1 - x0, 1, z1 - z0, false);
+      B(x0 - 1, x1 + 1, 0, .3, z0 - 1, z0, 'dirt'); B(x0 - 1, x1 + 1, 0, .3, z1, z1 + 1, 'dirt'); B(x0 - 1, x0, 0, .3, z0, z1, 'dirt'); B(x1, x1 + 1, 0, .3, z0, z1, 'dirt');
+      for (let a = 1; a < 8; a++) for (let b = 1; b < 8; b++) for (const o of [-.15, .15]) D(G.cone, M.rice, x0 + a * 2 + o, .45, z0 + b * 2.1 - o, 0, .22, .75, .22, false);
+    }
+    { const x = -122, z = -84; D(G.cyl, M.wood, x, 1.3, z, 0, .12, 2.6, .12); D(G.box, M.wood, x, 2.1, z, 0, 2, .12, .12); D(G.box, M.clothB, x, 1.8, z, 0, 1, .9, .3); D(G.ball, M.paper, x, 2.6, z, 0, .55, .55, .55); D(G.cone, M.straw, x, 3, z, 0, 1.2, .5, 1.2); }
+    house(-150, -116, 8, 6, 3.6, 'n', { wall: 'wood', roof: 'straw', noProps: true });
+
+    // ---- breakable pots (koban inside), villagers' requests, and two training courses
+    for (const p of [[22, 0, -26], [-24, 0, -26], [-48, 0, 14], [-36, 0, -34], [12, 0, -60], [-12, 0, -128], [48, 0, 25.5], [-99, 2.5, 10], [-90, 0, 83], [60, 16, 108],
+      [-25, 16, 112], [112, 16, 136], [112, 0, -104], [-80, 0, -102], [-110, 0, -62], [145, 0, 2], [92, 0, -26], [-6, 13.8, -155]]) pot(...p);
+    reqs.push({ id: 'cat', name: '迷い猫', who: 'おばあさん', at: [-34, 0, -44], item: [-26, catTop + .5, -86], kind: 'cat',
+      ask: 'うちのタマが、また屋根に登って降りてこないんだよ。南の通りの二階建ての屋根だと思うんだけどねえ……', got: 'タマを見つけた！ おばあさんに知らせよう', done: 'まあタマ！ ありがとう、これはお礼だよ。' });
+    reqs.push({ id: 'kanzashi', name: 'かんざし探し', who: '町娘', at: [-53, 0, 34], item: [-100, -7.4, 45], kind: 'kanzashi',
+      ask: '橋の上から池にかんざしを落としてしまって……。池の底、橋の北のあたりだと思うの。潜って探してくれない？', got: '赤いかんざしを拾った！ 町娘に届けよう', done: 'これです！ 母の形見なの……本当にありがとう。' });
+    reqs.push({ id: 'kite', name: '凧あげ', who: '子ども', at: [96, 0, -48], item: [118, 30, -80], kind: 'kite',
+      ask: 'ぼくの凧が竹林のてっぺんに引っかかっちゃった！ 高すぎて取れないよう。', got: '凧を取り返した！ 子どもに返そう', done: 'わあい！ 忍者ってすごいや！ これあげる！' });
+    reqs.push({ id: 'letter', name: '手紙のお届け', who: '飛脚見習い', at: [64, 0, -4], item: [131, 16, 141], kind: 'npc',
+      ask: '社の巫女さまにこの手紙を届けてほしいんです。高台の東の端、鳥居の先です。', got: '巫女さまに手紙を渡した！ 飛脚見習いに伝えよう', done: '助かりました！ これ、お駄賃です。' });
+    courses.push({ id: 'roof', name: '屋根渡り', who: '飛脚', at: [32, 0, -3], limit: 45,
+      rings: [[48, 12, 17], [49, 12, -17], [68, 12, 17], [70, 12, -17], [86, 19, 18], [90, 13, -18], [104, 12, 17], [108, 12, -17], [132, 14, 12], [140, 23, 12]],
+      ask: '屋根の上の輪を順にくぐって、鍛冶屋の煙突まで駆け抜けるのさ。45秒以内なら上出来だ。' });
+    courses.push({ id: 'sky', name: '鷹の輪くぐり', who: '鷹匠の爺', at: [-20, 0, -133], limit: 75,
+      rings: [[-30, 28, -118], [-60, 34, -98], [-98, 38, -70], [-118, 40, -22], [-100, 36, 22], [-62, 32, 42], [-24, 30, 12], [0, 27, -20], [0, 23, -62], [-22, 20, -104]],
+      ask: '空の輪をくぐって里を一回りじゃ。クナイ、凧、鷹、何を使ってもよい。75秒以内に戻ってこれるかの？' });
+
     // ---- people walking around (paths are loops of points)
     info.walkers = [
       [[-18, -18], [18, -18], [18, 18], [-18, 18]], [[30, 0], [120, 0]], [[0, -140], [0, -30]], [[-55, -40], [-55, 30]],
-      [[12, -40], [12, -130], [-12, -130], [-12, -40]], [[100, -40], [40, -40]], [[-60, 90, 16], [40, 90, 16], [40, 150, 16]], [[-90, -90], [-60, -90]]
+      [[12, -40], [12, -130], [-12, -130], [-12, -40]], [[100, -40], [40, -40]], [[-60, 90, 16], [40, 90, 16], [40, 150, 16]], [[-90, -90], [-60, -90]],
+      [[40, 4], [140, -4]], [[-130, -110], [-104, -64]], [[80, 100, 16], [140, 100, 16]], [[-28, 10], [-55, -30]], [[3, -60], [3, -150]], [[60, 30], [150, 30]]
     ];
     info.targets = [[0, 22, 0], [60, 62, 128], [-30, 26, -140], [0, 18, -150], [-96, 7, 10], [-93, 2.5, 80], [140, 24, 12], [122, 27, 112],
       [-40, 30, 126], [48, 12, 17], [126, 6, -115], [-80, 18, -122]];

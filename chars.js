@@ -20,9 +20,16 @@
       wrap: 0x9aa58a, metal: 0xb9c0c7, glove: 0x2a2530, head: 'band', blade: 'kama', chain: 'band', male: true
     },
     kuno: {
-      name: 'くノ一', tag: '桜。桜柄の振袖に背中の大きな帯結び、花のかんざしと高い結い髪',
-      scale: 0.95, build: 0.86, cloth: 0xffe6ef, cloth2: 0xff8fb3, accent: 0xe8336d, skin: 0xfde3d2,
-      wrap: 0xffffff, metal: 0xe3e7ec, glove: 0xfde3d2, head: 'hair', blade: 'kodachi', chain: 'tail', dual: true, hair: 0x3a2240
+      name: 'くノ一', tag: '宵藍。藍の上衣に紅の帯、高い結い髪にリボンと金のかんざし、二刀の小太刀',
+      scale: 0.95, build: 0.86, cloth: 0x2b3566, cloth2: 0x1d2140, accent: 0xd23c4a, skin: 0xf6d5c0,
+      wrap: 0x1b1c26, metal: 0xe3e7ec, glove: 0xf6d5c0, head: 'hair', blade: 'kodachi', chain: 'tail', dual: true, hair: 0x2a1c22,
+      trim: 0xe9c46a, orn: 'bead',
+      // outfits (呉服屋 で着替え)
+      looks: [
+        { look: '宵藍', tag: '宵藍。藍の上衣に紅の帯、高い結い髪にリボンと金のかんざし、二刀の小太刀' },
+        { look: '紅椿', tag: '紅椿。黒の上衣に深紅の袴、金の縁取りと椿の髪飾り', cloth: 0x1f1d26, cloth2: 0x8c1d2e, accent: 0xb3202f, trim: 0xd9a63a, wrap: 0x15151b, hair: 0x1a1216, orn: 'camellia' },
+        { look: '若竹', tag: '若竹。青竹色の上衣に生成りの袴、橙の帯と組紐', cloth: 0x3f7a6a, cloth2: 0xe9dfc6, accent: 0xe8823a, trim: 0xf4e2b0, wrap: 0x2d3a36, hair: 0x3a2618, orn: 'cord' }
+      ]
     },
     taka: {
       name: '鷹匠', tag: '笠と蓑。山に暮らす忍びで、革の籠手に相棒の鷹を乗せる',
@@ -47,6 +54,28 @@
     m.castShadow = o.shadow !== false; p.add(m); return m;
   }
   const box = (w, h, d) => new T.BoxGeometry(w, h, d);
+  function bangsGeo() { // a shell over the forehead whose lower edge falls in soft pointed clumps
+    const R = .118, ts = .1 * PI, tl = .28 * PI, ps = PI * .5 - 1.55, pl = 3.1;
+    const g = new T.SphereGeometry(R, 48, 10, ps, pl, ts, tl), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const t = (Math.acos(cl(y / R, -1, 1)) - ts) / tl, k = (Math.atan2(z, -x) - ps) / pl, c = Math.abs(k - .5);
+      const tooth = 1 - Math.pow(Math.abs(Math.sin((k - .03) * PI * 9)), .45);
+      y -= t * t * (.006 + .022 * tooth * (1 - c * .8) + (c > .3 ? .07 * (c - .3) / .2 : 0));
+      const h = Math.hypot(x, z) || 1e-6, need = Math.sqrt(Math.max(0, .1145 * .1145 - y * y)) + .003 * t, f = Math.max(1, need / h);
+      p.setXYZ(i, x * f, y, z * f);
+    }
+    g.computeVertexNormals(); return g;
+  }
+  function faceGeo() { // head with softer cheeks and a small, slightly forward chin (instead of a plain ball)
+    const g = new T.SphereGeometry(.108, 28, 22), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const t = Math.max(0, -y / .108), f = Math.max(0, z / .108);
+      x *= 1 - .3 * t * t; z *= 1 - .14 * t * t; z += .012 * t * t * f; y += .006 * t * t;
+      p.setXYZ(i, x, y, z);
+    }
+    g.computeVertexNormals(); return g;
+  }
   const sph = (r, ws = 16, hs = 12, ps = 0, pl = TAU, ts = 0, tl = PI) => new T.SphereGeometry(r, ws, hs, ps, pl, ts, tl);
   const cyl = (rt, rb, h, s = 12, open = false) => new T.CylinderGeometry(rt, rb, h, s, 1, open);
 
@@ -57,7 +86,7 @@
       this.p = []; this.q = []; this.meshes = []; this.group = new T.Group(); this.ok = false;
       for (let i = 0; i <= n; i++) { this.p.push(new V()); this.q.push(new V()); }
       for (let i = 0; i < n; i++) {
-        const w = wid * (1 - (i / n) * (o.taper || 0)), m = new T.Mesh(box(w, o.thick || .014, len * 1.08), mat);
+        const w = wid * (1 - (i / n) * (o.taper || 0)), m = new T.Mesh(o.round ? new T.SphereGeometry(.5, 10, 8).scale(w, (o.thick || .014) * (1 - (i / n) * (o.taper || 0) * .5), len * 2.1) : box(w, o.thick || .014, len * 1.08), mat);
         m.castShadow = true; this.group.add(m); this.meshes.push(m);
       }
     }
@@ -121,8 +150,10 @@
   }
 
   // ---------- body ----------
-  function build(key) {
-    const d = DEFS[key] || DEFS.iga, S = d.scale, B = d.build;
+  function build(key, look) {
+    let d = DEFS[key] || DEFS.iga;
+    if (d.looks) d = Object.assign({}, d, d.looks[look | 0] || d.looks[0]);
+    const S = d.scale, B = d.build;
     const mc = std(d.cloth, .85), mc2 = std(d.cloth2, .82), ma = std(d.accent, .6), ms = std(d.skin, .62), mm = std(d.metal, .28, .85),
       mw = std(d.wrap, .9), mdk = std(0x111318, .55), mg = std(d.glove, .7), mhair = std(d.hair || 0x15110f, .5), meye = std(0x121214, .3), mwhite = std(0xf3efe6, .5);
     const root = new T.Group(), body = G(root, 0, .95 * S, 0); body.scale.setScalar(S);
@@ -144,42 +175,60 @@
     M(box(.035, .26, .01), mc2, J.chest, -.03, .13, .13 * B, { r: [0, 0, .42] });
     // belt / obi
     if (key === 'kuno') {
-      M(cyl(.152 * B, .15 * B, .13, 20), ma, J.spine, 0, .03, 0, { s: [1, 1, .82] });
-      M(cyl(.156 * B, .156 * B, .02, 20), mdk, J.spine, 0, .03, 0, { s: [1, 1, .84] });
-      const bow = G(J.spine, 0, .05, -.13);                                         // obi bow at the back
+      const mt = std(d.trim, .45, .3);
+      M(cyl(.15 * B, .148 * B, .12, 20), ma, J.spine, 0, .04, 0, { s: [1, 1, .82] });                              // obi
+      M(cyl(.152 * B, .152 * B, .012, 20), mt, J.spine, 0, .04, 0, { s: [1, 1, .84] });                             // obi cord
+      M(box(.03, .03, .012), mt, J.spine, .04, .04, .125);
+      const bow = G(J.spine, 0, .06, -.12);                                         // obi bow at the back
       for (const sg of [1, -1]) {
-        M(sph(.11, 14, 10), ma, bow, sg * .13, .04, -.03, { s: [1.15, .75, .35], r: [0, 0, sg * .45] });
-        M(box(.06, .22, .015), ma, bow, sg * .07, -.13, -.03, { r: [0, 0, sg * .35] });
+        M(sph(.075, 14, 10), ma, bow, sg * .085, .03, -.02, { s: [1.2, .7, .35], r: [0, 0, sg * .35] });
+        M(box(.05, .16, .012), ma, bow, sg * .045, -.1, -.03, { r: [0, 0, sg * .22] });
       }
-      M(sph(.045, 10, 8), std(0xffd34d, .5), bow, 0, .01, -.04);
-      M(cyl(.154 * B, .152 * B, .015, 20), std(0xffd34d, .5), J.spine, 0, .03, 0, { s: [1, 1, .85] });          // obi cord
-      M(new T.CylinderGeometry(.155 * B, .3, .3, 22, 1, true), mc2, J.pelvis, 0, -.16, 0, { s: [1, 1, .85] });   // pleated skirt
-      M(new T.TorusGeometry(.3, .012, 6, 28), ma, J.pelvis, 0, -.31, 0, { r: [PI / 2, 0, 0], s: [1, .85, 1] });
-      const kz = G(J.head, -.075, .19, .02);                                                                      // sakura kanzashi
-      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; M(sph(.017, 8, 6), std(0xff7fa8, .6), kz, Math.cos(a) * .018, Math.sin(a) * .018, .01); }
-      M(sph(.01, 6, 5), std(0xffe08a, .5), kz, 0, 0, .02);
-      for (let i = 0; i < 3; i++) { M(cyl(.002, .002, .06 + i * .02, 4), std(0xd9a520, .4, .6), kz, .012 + i * .01, -.04 - i * .01, 0); M(sph(.006, 6, 5), std(0xff7fa8, .6), kz, .012 + i * .01, -.075 - i * .02, 0); }
+      M(sph(.032, 10, 8), mt, bow, 0, .02, -.035, { s: [1, 1, .7] });
+      // short pleated hakama skirt (flat-shaded folds) with a trimmed hem
+      const sk = new T.MeshStandardMaterial({ color: new T.Color(d.cloth2).convertSRGBToLinear(), roughness: .85, flatShading: true });
+      M(new T.CylinderGeometry(.152 * B, .27, .27, 14, 1, true), sk, J.pelvis, 0, -.15, 0, { s: [1, 1, .86] });
+      M(new T.TorusGeometry(.27, .009, 5, 28), mt, J.pelvis, 0, -.285, 0, { r: [PI / 2, 0, 0], s: [1, .86, 1] });
+      // hair ornament
+      const kz = G(J.head, -.095, .17, -.05); kz.rotation.set(0, -.4, .5);
+      M(cyl(.003, .003, .13, 5), std(0xd9a520, .35, .7), kz, 0, 0, 0, { r: [0, 0, 1.2] });
+      if (d.orn === 'camellia') {
+        for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; M(sph(.019, 8, 6), std(0xc4142a, .55), kz, Math.cos(a) * .017, Math.sin(a) * .017, .02, { s: [1, 1, .5] }); }
+        M(sph(.011, 8, 6), std(0xffd34d, .5), kz, 0, 0, .028);
+        M(sph(.016, 6, 5), std(0x2f5a2a, .7), kz, .03, -.02, .005, { s: [1.4, .6, .3] });
+      } else if (d.orn === 'cord') {
+        M(new T.TorusGeometry(.016, .005, 5, 12), ma, kz, 0, 0, .015);
+        for (const sg of [1, -1]) M(cyl(.004, .004, .06, 5), ma, kz, sg * .01, -.04, .012);
+      } else {
+        M(sph(.016, 10, 8), std(0xc8283a, .3), kz, -.05, .02, .01);
+        for (let i = 0; i < 2; i++) { M(cyl(.0015, .0015, .04 + i * .015, 4), std(0xd9a520, .35, .7), kz, .045 + i * .012, -.03 - i * .007, 0); M(sph(.006, 6, 5), mt, kz, .045 + i * .012, -.055 - i * .015, 0); }
+      }
     } else {
       M(cyl(.148 * B, .145 * B, .06, 20), key === 'taka' ? std(0x5a3a22, .7) : key === 'koga' ? ma : mw, J.spine, 0, .01, 0, { s: [1, 1, .84] });
       if (key === 'iga') M(box(.05, .05, .02), ma, J.spine, .06, .01, .125, { r: [0, 0, .3] });
     }
     // neck and head
     M(cyl(.045, .052, .1, 10), key === 'kuno' ? ms : mc, J.neck, 0, .02, 0);
-    M(sph(.108, 20, 16), ms, J.head, 0, .1, 0, { s: [.93, 1.05, 1] });
+    M(d.male ? sph(.108, 20, 16) : faceGeo(), ms, J.head, 0, .1, 0, { s: [.93, 1.05, 1] });
     for (const sg of [1, -1]) {
       if (d.male) {
         M(sph(.012, 10, 8), meye, J.head, sg * .037, .098, .101, { s: [1.15, .85, .45] });
         M(sph(.0035, 6, 5), mwhite, J.head, sg * .033, .101, .106);
         M(box(.04, .012, .012), std(0x1a1418, .6), J.head, sg * .04, .116, .101, { r: [0, 0, sg * .32] });          // heavy angled brow
       } else {
-        M(sph(.012, 10, 8), meye, J.head, sg * .036, .097, .101, { s: [.95, 1.3, .45] });
-        M(sph(.004, 6, 5), mwhite, J.head, sg * .032, .102, .107);
-        M(box(.012, .003, .003), meye, J.head, sg * .05, .108, .1, { r: [0, 0, sg * .6] });                          // lashes
-        M(box(.03, .005, .006), mhair, J.head, sg * .038, .121, .1, { r: [0, 0, -sg * .1] });
-        M(sph(.012, 8, 6), std(0xff9aa8, .8), J.head, sg * .055, .075, .09, { s: [1.2, .55, .3] });                  // soft cheeks
+        const ey = G(J.head, sg * .037, .09, .098); ey.rotation.set(0, sg * .3, 0);                            // eye follows the curve of the face
+        M(sph(.0148, 12, 10), std(0x2a1a1e, .3), ey, 0, 0, 0, { s: [1, 1.36, .32] });                             // dark-brown oval eye
+        M(sph(.0042, 6, 5), mwhite, ey, -sg * .004, .007, .005);                                               // one highlight
+        M(new T.TorusGeometry(.0175, .0024, 4, 12, PI * .8), meye, ey, 0, .002, .003, { r: [0, 0, PI * .1], s: [1, 1.12, .5] });   // upper lid line
+        M(box(.008, .0026, .004), meye, ey, sg * .019, .006, .001, { r: [0, 0, sg * .45] });                      // small outer flick
+        M(new T.TorusGeometry(.02, .0019, 4, 10, PI * .5), mhair, J.head, sg * .037, .104, .098, { r: [0, sg * .3, PI * .25] });         // thin soft brow
+        M(sph(.013, 8, 6), std(0xf2a0a0, .9), J.head, sg * .052, .07, .088, { s: [1.3, .6, .25], r: [0, sg * .5, 0] }); // blush
       }
     }
-    if (!d.male) M(new T.TorusGeometry(.012, .003, 5, 10, PI), std(0x9a3a4a, .6), J.head, 0, .063, .104, { r: [0, 0, PI] });
+    if (!d.male) {
+      M(sph(.005, 6, 5), std(0xe8b8a0, .7), J.head, 0, .077, .107, { s: [.8, .7, .5] });                                         // tiny nose
+      M(box(.014, .0035, .004), std(0xb04a55, .6), J.head, 0, .058, .1);                                         // small closed mouth
+    }
 
     if (d.head === 'hood' || d.head === 'kasa') {
       M(sph(.122, 22, 12, 0, TAU, 0, PI * .44), mc, J.head, 0, .1, 0, { s: [.95, 1.05, 1.02] });             // hood top
@@ -196,11 +245,20 @@
       M(sph(.115, 22, 10, 0, TAU, PI * .55, PI * .4), mc2, J.head, 0, .1, 0, { s: [.96, 1.05, 1.03] });          // half mask
     }
     if (d.head === 'hair') {
-      M(sph(.12, 22, 12, 0, TAU, 0, PI * .46), mhair, J.head, 0, .1, 0, { s: [.96, 1.07, 1.05] });
-      M(sph(.12, 22, 12, PI, PI, PI * .4, PI * .42), mhair, J.head, 0, .1, 0, { s: [.96, 1.07, 1.05] });
-      M(box(.18, .05, .03), mhair, J.head, 0, .165, .095, { r: [-.35, 0, 0] });                                   // bangs
-      M(box(.04, .12, .03), mhair, J.head, .095, .09, .05, { r: [0, 0, .12] }); M(box(.04, .12, .03), mhair, J.head, -.095, .09, .05, { r: [0, 0, -.12] });
-      M(new T.TorusGeometry(.03, .012, 6, 14), ma, J.head, 0, .2, -.09, { r: [.9, 0, 0] });                        // hair tie
+      M(sph(.122, 24, 14, 0, TAU, 0, PI * .36), mhair, J.head, 0, .098, -.004, { s: [.98, 1.08, 1.05] });       // cap
+      M(sph(.122, 24, 14, PI * .95, PI * 1.1, PI * .3, PI * .55), mhair, J.head, 0, .1, -.006, { s: [.98, 1.05, 1.05] });  // back and sides
+      // bangs: soft strands fanned across the forehead, parted a little off center
+      const strand = prof([[0, .01], [.02, 0], [.024, -.03], [.016, -.065], [.004, -.09], [0, -.094]], 8);
+      M(bangsGeo(), mhair, J.head, 0, .1, 0, { s: [.95, 1.05, 1.02] });
+      // side locks framing the face
+      for (const sg of [1, -1]) {
+        const lk = G(J.head, sg * .1, .13, .03); lk.rotation.set(-.12, 0, sg * .08);
+        M(strand, mhair, lk, 0, .02, 0, { s: [1.15, 1.75, .6], r: [0, 0, -sg * .06] });
+      }
+      // high ponytail knot with a ribbon bow
+      M(sph(.045, 12, 10), mhair, J.head, 0, .205, -.085);
+      M(cyl(.028, .032, .025, 12), ma, J.head, 0, .2, -.115, { r: [1.1, 0, 0] });
+      for (const sg of [1, -1]) M(sph(.04, 10, 8), ma, J.head, sg * .048, .225, -.115, { s: [1.25, .75, .35], r: [0, 0, sg * .3] });
     }
     if (d.head === 'kasa') {
       const hat = G(J.head, 0, .2, 0); hat.rotation.x = -.08;
@@ -225,10 +283,11 @@
         M(prof([[.078, -.24], [.08, -.2], [.07, -.04], [.062, 0]]), mg, el, 0, 0, 0);
         M(cyl(.082, .082, .025, 14), std(0x4a2e1a, .7), el, 0, -.2, 0);
       } else if (key === 'kuno') {
-        M(box(.05, .34, .2), mc, el, 0, -.1, -.07);                                                        // long furisode sleeve
-        M(box(.052, .018, .2), ma, el, 0, -.27, -.07);
-        M(sph(.016, 8, 6), std(0xff9fc0, .7), el, .027, -.08, -.06, { s: [.4, 1, 1] });
-        M(prof([[.046, -.215], [.048, -.12], [.044, -.06]]), mc, el, 0, 0, 0);                              // arm cover
+        M(prof([[.044, -.215], [.047, -.12], [.044, -.03]]), mdk, el, 0, 0, 0);                             // fitted arm guard
+        M(cyl(.048, .048, .014, 12), std(d.trim, .45, .3), el, 0, -.2, 0);
+        const sl = G(el, 0, .01, 0);                                                                         // short flared sleeve
+        M(new T.CylinderGeometry(.06, .095, .15, 14, 1, true), new T.MeshStandardMaterial({ color: new T.Color(d.cloth).convertSRGBToLinear(), roughness: .85, side: T.DoubleSide }), sl, 0, -.06, -.012);
+        M(new T.TorusGeometry(.095, .007, 5, 18), ma, sl, 0, -.135, -.012, { r: [PI / 2, 0, 0] });
       } else {
         M(prof([[.052 * B, -.22], [.056 * B, -.12], [.05 * B, -.04]]), key === 'iga' ? mm : std(0x5a3c24, .75), el, 0, 0, 0);   // tekko guard
         M(cyl(.058 * B, .058 * B, .02, 14), mdk, el, 0, -.215, 0);
@@ -248,7 +307,7 @@
       M(prof([[.05 * B, -.39], [.062 * B, -.3], [.066 * B, -.16], [.058 * B, -.06]]), mw, kn, 0, 0, 0);              // leg wraps
       for (let i = 0; i < 4; i++) M(cyl(.064 * B, .064 * B, .006, 14), mdk, kn, 0, -.1 - i * .075, 0, { r: [.18, 0, 0] });
       M(box(.085, .06, .2), mdk, an, 0, -.03, .045);
-      if (key === 'kuno') { M(box(.09, .015, .22), std(0xc9a46a, .8), an, 0, -.065, .045); M(cyl(.066 * B, .066 * B, .02, 14), ma, kn, 0, -.06, 0); }                                                               // tabi
+      if (key === 'kuno') { M(box(.09, .015, .22), std(0xc9a46a, .8), an, 0, -.065, .045); M(cyl(.066 * B, .066 * B, .02, 14), std(d.trim, .45, .3), kn, 0, -.06, 0); }                                                               // tabi
       M(box(.03, .045, .04), mdk, an, .022 * (s === 'L' ? 1 : -1), -.035, .15);
     }
 
@@ -291,9 +350,9 @@
       chains.push(new Chain(J.head, new V(.03, .135, -.11), 4, .08, .035, ma, new V(.3, -.3, -1), { stiff: .06 }));
       chains.push(new Chain(J.head, new V(-.03, .135, -.11), 4, .08, .035, ma, new V(-.3, -.35, -1), { stiff: .06 }));
     } else if (d.chain === 'tail') {
-      chains.push(new Chain(J.head, new V(0, .2, -.11), 8, .075, .075, mhair, new V(0, -.5, -1), { stiff: .055, taper: .6, thick: .05 }));
-      chains.push(new Chain(J.head, new V(.02, .21, -.1), 3, .06, .03, ma, new V(.4, -.6, -1), { stiff: .06 }));
-      chains.push(new Chain(J.head, new V(-.02, .21, -.1), 3, .06, .03, ma, new V(-.4, -.6, -1), { stiff: .06 }));
+      chains.push(new Chain(J.head, new V(0, .21, -.12), 8, .07, .08, mhair, new V(0, -.35, -1), { stiff: .055, taper: .7, thick: .065, round: true }));
+      chains.push(new Chain(J.head, new V(.025, .2, -.125), 3, .06, .028, ma, new V(.35, -.8, -.6), { stiff: .06 }));
+      chains.push(new Chain(J.head, new V(-.025, .2, -.125), 3, .06, .028, ma, new V(-.35, -.8, -.6), { stiff: .06 }));
     }
     const chainGroup = new T.Group(); for (const c of chains) chainGroup.add(c.group);
     root.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
