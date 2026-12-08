@@ -12,12 +12,17 @@
     iga: {
       name: '伊賀流', tag: '紅襟。黒紺の頭巾と口布に赤い襟巻き、忍刀を背負う王道の忍び',
       scale: 1, build: 1.05, cloth: 0x1f2a44, cloth2: 0x2d3c5e, accent: 0xe0412f, skin: 0xefc7a8,
-      wrap: 0x8a94a6, metal: 0xcfd8e3, glove: 0x15181f, head: 'hood', blade: 'ninjato', chain: 'scarf', male: true
+      wrap: 0x8a94a6, metal: 0xcfd8e3, glove: 0x15181f, head: 'hood', blade: 'ninjato', chain: 'scarf', male: true,
+      looks: [{ look: '紅襟', tag: '紅襟。黒紺の頭巾と口布に赤い襟巻き、忍刀を背負う王道の忍び' },
+        { look: '白夜', gacha: true, tag: '白夜（福引き）。白銀の装束に蒼い襟巻き', cloth: 0xd8dde6, cloth2: 0xaab3c2, accent: 0x2f6fd0, wrap: 0x56607a, glove: 0x2a2f3a },
+        { look: '紅蓮', gacha: true, tag: '紅蓮（福引き）。焦げ茶の装束に金の襟巻き', cloth: 0x2a1416, cloth2: 0x4a201e, accent: 0xffb02e, wrap: 0x6b3a2a }]
     },
     koga: {
       name: '甲賀流', tag: 'からくり。額にゴーグル、道具入れの帯と鎖鎌の大柄な職人',
       scale: 1.04, build: 1.16, cloth: 0x4f5a2e, cloth2: 0x68763d, accent: 0xf0a830, skin: 0xe6b994,
-      wrap: 0x9aa58a, metal: 0xb9c0c7, glove: 0x2a2530, head: 'band', blade: 'kama', chain: 'band', male: true
+      wrap: 0x9aa58a, metal: 0xb9c0c7, glove: 0x2a2530, head: 'band', blade: 'kama', chain: 'band', male: true,
+      looks: [{ look: 'からくり', tag: 'からくり。額にゴーグル、道具入れの帯と鎖鎌の大柄な職人' },
+        { look: '鋼', gacha: true, tag: '鋼（福引き）。鉄色の作業着に橙の鉢巻', cloth: 0x4a5058, cloth2: 0x626a74, accent: 0xff7a1a, wrap: 0x8a9098 }]
     },
     kuno: {
       name: 'くノ一', tag: '宵藍。藍の上衣に紅の帯、高い結い髪にリボンと金のかんざし、二刀の小太刀',
@@ -28,13 +33,16 @@
       looks: [
         { look: '宵藍', tag: '宵藍。藍の上衣に紅の帯、高い結い髪にリボンと金のかんざし、二刀の小太刀' },
         { look: '紅椿', tag: '紅椿。黒の上衣に深紅の袴、金の縁取りと椿の髪飾り', cloth: 0x1f1d26, cloth2: 0x8c1d2e, accent: 0xb3202f, trim: 0xd9a63a, wrap: 0x15151b, hair: 0x1a1216, orn: 'camellia' },
-        { look: '若竹', tag: '若竹。青竹色の上衣に生成りの袴、橙の帯と組紐', cloth: 0x3f7a6a, cloth2: 0xe9dfc6, accent: 0xe8823a, trim: 0xf4e2b0, wrap: 0x2d3a36, hair: 0x3a2618, orn: 'cord' }
+        { look: '若竹', tag: '若竹。青竹色の上衣に生成りの袴、橙の帯と組紐', cloth: 0x3f7a6a, cloth2: 0xe9dfc6, accent: 0xe8823a, trim: 0xf4e2b0, wrap: 0x2d3a36, hair: 0x3a2618, orn: 'cord' },
+        { look: '白雪', gacha: true, tag: '白雪（福引き）。白の上衣に空色の袴、藍の帯', cloth: 0xf0f2f6, cloth2: 0x8fb8e0, accent: 0x2f5fa8, trim: 0xc8d2e2, wrap: 0x2a3346, hair: 0x2a2a3a, orn: 'bead' }
       ]
     },
     taka: {
       name: '鷹匠', tag: '笠と蓑。山に暮らす忍びで、革の籠手に相棒の鷹を乗せる',
       scale: 1.01, build: 1.05, cloth: 0x36513a, cloth2: 0x4c6f50, accent: 0xc8862e, skin: 0xe6bf9c,
-      wrap: 0x9aaa94, metal: 0xc9ced3, glove: 0x2a2530, head: 'kasa', blade: 'nata', chain: 'none', perch: true, male: true
+      wrap: 0x9aaa94, metal: 0xc9ced3, glove: 0x2a2530, head: 'kasa', blade: 'nata', chain: 'none', perch: true, male: true,
+      looks: [{ look: '笠と蓑', tag: '笠と蓑。山に暮らす忍びで、革の籠手に相棒の鷹を乗せる' },
+        { look: '秋霜', gacha: true, tag: '秋霜（福引き）。紅葉色の装束に金の帯', cloth: 0x6a3f22, cloth2: 0x8a5a30, accent: 0xe0c060, wrap: 0xb8a078 }]
     }
   };
 
@@ -456,6 +464,15 @@
         set('pelvis', 0, .2 * k * s, 0); set('spine', .06 + .32 * k, 0, 0); set('chest', .02 * Math.sin(t * 2.1) * id + .06 * k, -.28 * k * s, 0);
         set('neck', -.12 * k, 0, 0); set('head', -.12 * k, .12 * Math.sin(t * .45) * id, 0);
         p.y = .045 * k * Math.cos(2 * this.ph) - .03 * k;
+        // ninja run: at full speed the body leans far forward and both arms trail straight back
+        const nr = sm(cl((st.spd - 6) / 5, 0, 1));
+        if (nr > 0) {
+          const N = { spine: [.62, 0, 0], chest: [.18, -.08 * s, 0], neck: [-.42, 0, 0], head: [-.38, 0, 0], pelvis: [0, .12 * s, 0],
+            shL: [1.08 + .05 * s, 0, .2], elL: [-.12, 0, 0], haL: [.45, 0, 0], shR: [1.08 - .05 * s, 0, -.2], elR: [-.12, 0, 0], haR: [.45, 0, 0],
+            hipL: [-1.25 * s - .25, 0, .04], hipR: [1.25 * s - .25, 0, -.04] };
+          for (const n in N) for (let i = 0; i < 3; i++) p[n][i] = mix(p[n][i], N[n][i], nr);
+          p.y -= .08 * nr;
+        }
         // character idle personality
         if (id > .01) {
           const I = {};
@@ -493,10 +510,10 @@
       } else if (m === 'dash') {
         set('shL', -3.0, 0, .12); set('elL', 0, 0, 0); set('shR', -3.0, 0, -.12); set('elR', 0, 0, 0);
         set('hipL', .06, 0, .03); set('hipR', .06, 0, -.03); set('knL', .1, 0, 0); set('knR', .1, 0, 0); set('anL', .7, 0, 0); set('anR', .7, 0, 0); set('neck', -.5, 0, 0);
-      } else if (m === 'snork') {
-        const s = Math.sin(t * 2.4);
+      } else if (m === 'snork') {                                       // floating on the back, head first; flutter kick while moving
+        const s = Math.sin(t * 2.4), mv = cl((st.swim || 0) / 4, 0, 1), kk = Math.sin(t * (4 + 8 * mv)) * (.12 + .32 * mv);
         set('shL', .1, 0, .38 + .14 * s); set('elL', -.35, 0, 0); set('shR', -1.9, 0, .28); set('elR', -1.95, 0, 0);
-        set('hipL', .18 * Math.sin(t * 2), 0, .05); set('knL', .25, 0, 0); set('hipR', -.18 * Math.sin(t * 2), 0, -.05); set('knR', .25, 0, 0);
+        set('hipL', kk, 0, .05); set('knL', .15 + .2 * Math.max(0, kk), 0, 0); set('hipR', -kk, 0, -.05); set('knR', .15 + .2 * Math.max(0, -kk), 0, 0);
         set('anL', .6, 0, 0); set('anR', .6, 0, 0); set('neck', -.35, 0, 0); set('head', -.2, 0, 0);
       } else if (m === 'carry') {
         const s = Math.sin(t * 2.2);

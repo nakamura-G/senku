@@ -204,6 +204,10 @@
     tip(-58, 22, -Math.PI / 2, 'clothB', '滝の裏には洞があるって話だ。濡れてもいいならね。');
     tip(-62, -100, Math.PI, 'clothY', '道場の師範は的当ての記録にうるさいよ。');
     tip(122, -100, 0, 'clothW', '湯上がりの一杯は格別さ。温泉に浸かると次の任務で体が丈夫になるよ。');
+    // 福引き所 (gacha booth) by the south road: a lottery drum on the counter
+    stall(-15, -31, -Math.PI / 2, 'clothR'); D(G.cyl, M.red, -14.6, 1.6, -31.6, 0, 1, .9, 1); D(G.box, M.wood, -14.6, 1.6, -30.9, 0, .1, .1, .7); D(G.ball, M.paper, -14, 1.25, -30.2, 0, .3, .3, .3);
+    nobori(-12.6, -28.6, 'clothY'); nobori(-12.6, -33.4, 'clothY');
+    info.spots.push({ x: -13.1, y: 0, z: -31, kx: -16.4, kz: -31, kind: 'gacha', label: '福引き所' });
     for (const [x, z, c] of [[56.5, 10, 'red'], [40.5, 10, 'red'], [61.5, -10, 'noren'], [78.5, -10, 'purple'], [-66, -106, 'clothW'], [-94, -106, 'clothW'], [116, 0, 'clothR'], [36, -10, 'clothY']]) nobori(x, z, c);
     for (const z of [100, 120, 136]) { nobori(113, z, 'red', 16); nobori(131, z, 'red', 16); }
     well(-28, -36); well(36, -34);
