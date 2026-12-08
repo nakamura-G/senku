@@ -1,12 +1,17 @@
-// 閃駆 offline cache. Bump VERSION when you upload a new index.html.
-const VERSION = 'senku-v14';
+// 閃駆 offline cache.
+// Updates: the page itself is always fetched fresh from the network (bypassing the
+// browser's HTTP cache) when online, and falls back to the cached copy offline.
+// Bump VERSION on every release so the new service worker installs and old caches are cleared.
+const VERSION = 'senku-v15';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(FILES.map(u => new Request(u, {cache: 'reload'}))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
@@ -14,11 +19,15 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  const save = res => { const c = res.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return res; };
-  // Pages: network first so updates show up; cache when offline.
-  if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(save).catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('./index.html'))));
+  const save = (key, res) => { if (res && res.ok) { const c = res.clone(); caches.open(VERSION).then(x => x.put(key, c)); } return res; };
+  const url = new URL(e.request.url);
+  const isPage = e.request.mode === 'navigate' || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));
+  if (isPage) {
+    // Network first, never from the HTTP cache, so a relaunch always gets the latest version.
+    e.respondWith(fetch(e.request.url, {cache: 'no-store'})
+      .then(res => save('./index.html', res))
+      .catch(() => caches.match('./index.html').then(r => r || caches.match('./'))));
     return;
   }
-  e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request).then(save)));
+  e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request).then(res => save(e.request, res))));
 });

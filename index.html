@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
     <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ先で爆発）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
   </ul>
-</div><p id="ver">Ver 0.13</p></div>
+</div><p id="ver">Ver 0.13.1</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -494,5 +494,14 @@ function frame(now){requestAnimationFrame(frame);const rdt=Math.min((now-last)/1
 requestAnimationFrame(frame);
 }catch(e){__err(e&&e.message||String(e))}
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>
+// Update flow: on launch (and when the app comes back to the foreground) ask for the latest service worker.
+// If a newer version takes over while the title screen is showing, reload once so the new version appears right away.
+if('serviceWorker' in navigator){
+ const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{const ov=document.getElementById('ov');if(hadCtrl&&!reloaded&&ov&&!ov.hidden){reloaded=true;location.reload()}});
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}));
+}
+</script>
 </body></html>
