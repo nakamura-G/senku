@@ -77,10 +77,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>壁</b>空中で壁に触れると張り付く。跳で反対側へ壁蹴り、スティックを壁と逆に倒すと離れる</li>
     <li><b>鷹</b>鷹を呼んで掴まり、空を飛ぶ（約7秒）。視点の向きへ進み、スティック上で加速・下で減速、左右で横移動。跳で手を離す。使ったあと15秒待ち</li>
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
+    <li><b>術</b>キャラごとの属性忍術（ボタンの字が属性）。伊賀＝火遁・豪火球（当たると爆発）／甲賀＝土遁・岩槍（前へ岩の槍が走り、敵を打ち上げる）／くノ一＝風遁・鎌鼬（前方へ風の刃）／鷹匠＝雷遁・雷鳥（近くの敵4体に落雷、しびれる）。11秒待ち</li>
+    <li><b>分</b>影分身の術。分身が2体出て9秒間いっしょに戦い、敵の弾を引きつける（当たると消える）。18秒待ち</li>
+    <li><b>数</b>攻撃が当たると与えたダメージの数字が出る。赤く大きい数字は暗殺、金色は不意打ち</li>
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）／鎖鎌（通り道を斬って戻る。最初に捕まえた敵を目の前へ引き寄せ、ひるませる）／吹き矢（気づかれずに眠らせる）／煙玉（煙の中は敵から見えない）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.23</p></div>
+</div><p id="ver">Ver 0.24</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -132,7 +135,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rotlock{display:grid}}
 
-.pop{position:absolute;left:0;top:0;font-weight:900;font-size:20px;text-shadow:0 0 4px #000,0 1px 3px #000;white-space:nowrap;pointer-events:none}.pop.big{font-size:28px;letter-spacing:.08em}
+.pop{position:absolute;left:0;top:0;font-weight:900;font-size:20px;text-shadow:0 0 4px #000,0 1px 3px #000;white-space:nowrap;pointer-events:none}.pop.big{font-size:28px;letter-spacing:.08em}.pop.dmg{font-size:17px;font-style:italic;-webkit-text-stroke:.5px #000}.pop.dmg.big{font-size:26px}
 #dlg .gball{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;box-shadow:inset -2px -2px 3px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.5)}
 #wheel{position:absolute;left:50%;top:50%;width:0;height:0}#wheel div{position:absolute;left:-34px;top:-30px;width:68px;height:60px;border-radius:14px;background:rgba(10,16,26,.72);border:1.5px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 #wheel b{font-size:22px;line-height:1.1}#wheel .cur{border-color:#ffd88a}#wheel .sel{background:var(--acc);border-color:#fff}
@@ -184,6 +187,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <div class="btn sm" id="bSwap" style="left:22px;top:152px">替</div>
     <div class="btn sm" id="bMizu" style="left:22px;top:60px">蜘</div>
     <div class="btn sm" id="bHawk" style="left:238px;top:32px">鷹</div>
+    <div class="btn sm" id="bJutsu" style="left:100px;top:28px">火</div>
+    <div class="btn sm" id="bClone" style="left:178px;top:8px">分</div>
     <div id="pip"><i></i><i></i><i></i></div>
     <div class="btn" id="bWarp" style="left:162px;top:66px">飛<small>ワープ</small></div>
     <div class="btn" id="bSkill" style="left:228px;top:104px">技<small>回転/墜</small></div>
@@ -373,7 +378,7 @@ const charTag=k=>{const d=NinjaRig.DEFS[k];return d.looks?(d.looks[charLook]||d.
 const lookOwned=(k,i)=>{const L=NinjaRig.DEFS[k].looks;return !L||!L[i]||!L[i].gacha||(save.looks.includes(k+':'+i))};
 let rig=NinjaRig.build(charKey,charLook);pl.add(rig.root);scene.add(rig.chainGroup);
 function setChar(k,look){if(!NinjaRig.DEFS[k])return;if(look!=null)charLook=look;else if(k!==charKey)charLook=0;charKey=k;rig.dispose();rig=NinjaRig.build(k,charLook);pl.add(rig.root);scene.add(rig.chainGroup);try{localStorage.setItem('senku-char',k);localStorage.setItem('senku-look',charLook)}catch(_){}
- document.querySelectorAll('#chars button,#mChars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));$('ctag').textContent=charTag(k);showT=0}
+ document.querySelectorAll('#chars button,#mChars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));$('ctag').textContent=charTag(k);showT=0;const J=JUTSU[k];if(J)$('bJutsu').textContent=J.ic}
 const kite=new THREE.Group(),kiteRoot=new THREE.Group();
 {const sh=new THREE.Shape();sh.moveTo(0,1.1);sh.lineTo(.85,0);sh.lineTo(0,-1.25);sh.lineTo(-.85,0);sh.closePath();
  const sail=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0xe9e1cd,side:THREE.DoubleSide,roughness:.8}));sail.castShadow=true;
@@ -464,10 +469,10 @@ function spawnEnemy(kind,at){const r=srng,wet=kind==='water',boss=kind==='boss',
  if(wet)cm.color.setHex(0x1d4a52);const ring=new THREE.Mesh(eRing,bm(tgt?0x7fe0ff:wet?0x3ad0c8:boss?0xffc23a:0xff5a36,.9)),eye=new THREE.Mesh(eEye,new THREE.MeshBasicMaterial({color:boss?0xff3a2a:0xbfefff}));eye.position.z=.68;g.add(core,ring,eye);
  if(boss){const r2=new THREE.Mesh(eRing,bm(0xff5a36,.8));r2.rotation.y=Math.PI/2;r2.scale.setScalar(1.2);g.add(r2);g.scale.setScalar(2.3)}scene.add(g);
  const hp=tgt?1:boss?36+12*st:3+st;enemies.push({g,cm,ring,eye,col:wet?0x3ad0c8:boss?0xffc23a:0xff5a36,aware:boss,yaw:r()*TAU,stun:0,lost:0,wet,boss,tgt,pos:new V(),base,hp,max:hp,r:boss?2.4:1.05,t:Math.random()*9,ph:Math.random()*TAU,s:.4+Math.random()*.5,R:boss?8:3+Math.random()*6,cd:2+Math.random()*3,sum:10,fl:0,dead:false})}
-function damage(e,n,melee){if(e.dead)return;
- if(melee&&!e.tgt){if(!e.aware&&!e.boss){n=e.hp;popText(e.pos,'暗殺',0xff3a2a,true);hitStop=Math.max(hitStop,.16);flash('fl',.6);score+=300}
-  else if(behind(e)||e.stun>0){n*=2;popText(e.pos,'不意打ち',0xffd24a,true);hitStop=Math.max(hitStop,.11);score+=100}}
- e.hp-=n;e.fl=1;hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.22);sfx('hit');burst(e.pos,6,9);if(e.hp<=0)kill(e);else{if(e.sleep){e.stun=0;e.sleep=false}alertE(e)}}
+function damage(e,n,melee,col){if(e.dead)return;let dc=col||0xffffff,big=false;
+ if(melee&&!e.tgt){if(!e.aware&&!e.boss){n=e.hp;popText(e.pos,'暗殺',0xff3a2a,true);hitStop=Math.max(hitStop,.16);flash('fl',.6);score+=300;dc=0xff3a2a;big=true}
+  else if(behind(e)||e.stun>0){n*=2;popText(e.pos,'不意打ち',0xffd24a,true);hitStop=Math.max(hitStop,.11);score+=100;dc=0xffd24a;big=true}}
+ dmgNum(e.pos,n,dc,big);e.hp-=n;e.fl=1;hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.22);sfx('hit');burst(e.pos,6,9);if(e.hp<=0)kill(e);else{if(e.sleep){e.stun=0;e.sleep=false}alertE(e)}}
 function kill(e){e.dead=true;scene.remove(e.g);burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;score+=(e.boss?3000:100)*chain;
  if(run&&!e.tgt)run.koban+=e.boss?150:3+run.star;
  if(SC.kyu&&run&&++run.kc%3===0&&P.hp<P.hpMax){P.hp++;ringFX(P.pos.clone().add(new V(0,1,0)),1.8,0x7dff9a)}
@@ -484,9 +489,10 @@ function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0)),sm=inSmoke(P.p
  const left=enemies.filter(e=>!e.dead&&!e.tgt);if(run&&left.length&&left.length<=3&&left.some(e=>!e.aware)){for(const e of left)e.aware=true;banner('残りの敵がこちらに気づいた')}
  for(const e of enemies){if(e.dead)continue;e.t+=dt;if(e.tgt){e.pos.copy(e.base);e.pos.y+=Math.sin(e.t*2)*.3;e.g.position.copy(e.pos);e.g.lookAt(pc);e.ring.rotation.x+=dt*3;e.fl=Math.max(0,e.fl-dt*6);e.cm.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);continue}
   const stun=e.stun>0;if(stun){e.stun-=dt;if(e.stun<=0)e.sleep=false}
-  const tp=pc.clone().sub(e.base),dist=tp.length(),toP=pc.clone().sub(e.pos),dP=toP.length(),hz=new V(toP.x,0,toP.z).normalize(),ang=Math.acos(Math.max(-1,Math.min(1,efwd(e).dot(hz))));
+  const tg=decoyFor(e,pc),dec=tg!==pc;
+  const tp=tg.clone().sub(e.base),dist=tp.length(),toP=tg.clone().sub(e.pos),dP=toP.length(),hz=new V(toP.x,0,toP.z).normalize(),ang=Math.acos(Math.max(-1,Math.min(1,efwd(e).dot(hz))));
   if(e.boss)e.aware=true;
-  if(!e.aware&&!stun&&!P.hidden&&!sm&&(!e.wet||inPool(P.pos))&&(dP<12||dP<42&&ang<.8))alertE(e);
+  if(!e.aware&&!stun&&(dec&&dP<30||!P.hidden&&!sm&&(!e.wet||inPool(P.pos))&&(dP<12||dP<42&&ang<.8)))alertE(e);
   if(e.aware&&!e.boss){if(P.hidden||sm){e.lost+=dt;if(e.lost>2.5){e.aware=false;popText(e.pos,'？',0xbfd0e0)}}else e.lost=0}
   if(e.pull){e.pull.t-=dt;e.base.lerp(e.pull.to,1-Math.exp(-14*dt));if(e.pull.t<=0)e.pull=null}
   else if(!stun){if(e.aware){if(dist>(e.wet?8:30)&&(!e.wet||inPool(P.pos)))e.base.addScaledVector(tp.normalize(),(e.wet?4:3)*dt)}else if(dist>70&&!e.wet)e.base.addScaledVector(tp.normalize(),1.2*dt)}
@@ -501,14 +507,70 @@ function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0)),sm=inSmoke(P.p
   e.ring.rotation.x+=dt*(stun?.6:3);e.fl=Math.max(0,e.fl-dt*6);e.cm.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);
   {const c=stun?0x6c7c96:e.aware?e.col:0xdde6ee;if(e.ringC!==c){e.ringC=c;e.ring.material.color.setHex(c);e.ring.material.opacity=e.aware&&!stun?.9:.55;e.eye.material.color.setHex(stun?0x55606e:e.aware?(e.boss?0xff3a2a:0xffb36b):0xbfefff)}}
   if(e.boss&&!stun){e.sum-=dt;if(e.sum<=0){e.sum=13;if(enemies.filter(o=>!o.dead&&!o.boss).length<6){spawnEnemy();spawnEnemy()}}}
-  e.cd-=dt;if(e.cd<0&&e.aware&&!stun&&ang<.5&&!P.hidden&&!sm&&(!e.wet||inPool(P.pos))&&dP<(e.wet?32:e.boss?80:55)){e.cd=(e.boss?2.1:2.4+Math.random()*2.2)*(run?1-run.i*.06:1);const d0=toP.clone().normalize();
+  e.cd-=dt;if(e.cd<0&&e.aware&&!stun&&ang<.5&&(dec||!P.hidden&&!sm&&(!e.wet||inPool(P.pos)))&&dP<(e.wet?32:e.boss?80:55)){e.cd=(e.boss?2.1:2.4+Math.random()*2.2)*(run?1-run.i*.06:1);const d0=toP.clone().normalize();
    for(const a of e.boss?[-.36,-.18,0,.18,.36]:[0]){const m=new THREE.Mesh(orbG,e.wet?bubM:orbM);m.position.copy(e.pos);if(e.boss)m.scale.setScalar(1.5);scene.add(m);
     orbs.push({m,v:d0.clone().applyAxisAngle(new V(0,1,0),a).multiplyScalar(e.wet?9:e.boss?17:15),life:5})}}}
  for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;o.m.position.addScaledVector(o.v,dt);const p=o.m.position;let gone=o.life<=0||boxes.some(b=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.max.y&&p.z>b.min.z&&p.z<b.max.z);
+  if(!gone)for(const c of clones)if(!c.gone&&p.distanceTo(c.pos.clone().add(new V(0,.9,0)))<1){gone=true;poofClone(c)}
   if(!gone&&P.inv<=0&&!(P.dsh>0)&&p.distanceTo(pc)<.9){gone=true;hurt()}if(gone){scene.remove(o.m);orbs.splice(i,1)}}}
+// ---- 分身の術: 2 clones that run at enemies, slash them and draw their fire (a hit makes a clone vanish in smoke)
+const clones=[];let cloneCd=0,jutsuCd=0;const CLONE_CD=18,JUTSU_CD=11;
+function decoyFor(e,pc){let best=pc,bd=pc.distanceTo(e.pos);for(const c of clones){if(c.gone)continue;const q=c.pos.clone().add(new V(0,.9,0)),d=q.distanceTo(e.pos)*.8;if(d<bd){bd=d;best=q}}return best}
+function poofClone(c){if(c.gone)return;c.gone=true;const p=c.pos.clone().add(new V(0,1,0));for(let i=0;i<6;i++)burst(p,3,4);ringFX(p,2.2,0xf2f2f2);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,transparent:true,opacity:.8,depthWrite:false}));sp.position.copy(p);scene.add(sp);addFx(sp,.5,(o,k)=>{o.scale.setScalar(2+k*4);o.material.opacity=.8*(1-k)});
+ c.rig.root.traverse(o=>{if(o.isMesh){o.geometry.dispose()}});c.rig.dispose();scene.remove(c.g);sfx('swish')}
+function bunshin(){if(state!=='play'||cloneCd>0||P.water==='swim')return;cloneCd=CLONE_CD;for(const c of clones)poofClone(c);clones.length=0;
+ const f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),r=new V(f.z,0,-f.x);
+ for(const sg of[-1,1]){const g=new THREE.Group(),rg=NinjaRig.build(charKey,charLook);g.add(rg.root);scene.add(g,rg.chainGroup);
+  const c={g,rig:rg,pos:P.pos.clone().addScaledVector(r,sg*1.8),vel:new V(),life:9,cd:.3+Math.random()*.3,combo:0,face:P.facing,side:sg,gone:false};g.position.copy(c.pos);clones.push(c);
+  const p=c.pos.clone().add(new V(0,1,0));burst(p,10,6);ringFX(p,2,0xffffff)}
+ popText(P.pos.clone().add(new V(0,1.2,0)),'影分身の術',0xffffff,true);sfx('warp');rig.play('spin')}
+function updClones(dt){$('bClone').style.setProperty('--c',Math.max(0,cloneCd/CLONE_CD));cloneCd-=dt;
+ for(const c of clones){if(c.gone)continue;c.life-=dt;if(c.life<=0){poofClone(c);continue}
+  let t=null,bd=60;for(const e of enemies){if(e.dead)continue;const d=e.pos.distanceTo(c.pos);if(d<bd){bd=d;t=e}}
+  let goal;if(t){const off=new V(Math.sin(c.side*1.3+c.life),0,Math.cos(c.side*1.3+c.life)).multiplyScalar(1.6);goal=t.pos.clone().add(off);goal.y=t.pos.y-.9}
+  else{const f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),r=new V(f.z,0,-f.x);goal=P.pos.clone().addScaledVector(r,c.side*2.2).addScaledVector(f,-1.2)}
+  const d=goal.clone().sub(c.pos),l=d.length(),sp=Math.min(t?18:15,l*4);c.vel.lerp(d.normalize().multiplyScalar(l>.3?sp:0),1-Math.exp(-8*dt));c.pos.addScaledVector(c.vel,dt);
+  if(!t){c.pos.y+=(P.pos.y-c.pos.y)*(1-Math.exp(-6*dt))}
+  const hv=Math.hypot(c.vel.x,c.vel.z);if(t){c.face=Math.atan2(t.pos.x-c.pos.x,t.pos.z-c.pos.z)}else if(hv>1)c.face=Math.atan2(c.vel.x,c.vel.z);
+  c.cd-=dt;if(t&&bd<3.2&&c.cd<=0){c.cd=.42;c.rig.play('slash'+(c.combo++%3));slashFX(c.combo%3);damage(t,1,false,0xd8e8ff)}
+  c.g.position.copy(c.pos);c.g.rotation.set(0,c.face,0);const air=t&&Math.abs(c.pos.y-(P.onGround?P.pos.y:c.pos.y))>1.2;
+  c.rig.update(dt,{mode:air?'air':'ground',spd:air?0:hv,vy:c.vel.y,aim:false,aimPitch:0,pitch:0,perch:false})}
+ for(let i=clones.length-1;i>=0;i--)if(clones[i].gone)clones.splice(i,1)}
+function clearClones(){for(const c of clones)poofClone(c);clones.length=0}
+// ---- 属性忍術 (one element per character): 伊賀=火遁 豪火球 / 甲賀=土遁 岩槍 / くノ一=風遁 鎌鼬 / 鷹匠=雷遁 雷鳥
+const JUTSU={iga:{ic:'火',name:'火遁・豪火球',col:0xff6a1a},koga:{ic:'土',name:'土遁・岩槍',col:0xc8a060},kuno:{ic:'風',name:'風遁・鎌鼬',col:0x9fffd0},taka:{ic:'雷',name:'雷遁・雷鳥',col:0xbfd8ff}};
+const jballs=[];
+function jutsu(){if(state!=='play'||jutsuCd>0)return;const J=JUTSU[charKey];if(!J)return;if(P.water==='swim'&&charKey!=='taka')return;jutsuCd=JUTSU_CD;
+ popText(P.pos.clone().add(new V(0,1.3,0)),J.name,J.col,true);rig.play('throw',.02);const o=P.pos.clone().add(new V(0,1.2,0)),aimP=aimTarget(),dir=aimP.clone().sub(o).normalize();P.facing=Math.atan2(dir.x,dir.z);
+ if(charKey==='iga'){const m=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),new THREE.MeshBasicMaterial({color:0xffa040}));const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a10,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(5);m.add(sp);
+  m.position.copy(o).addScaledVector(dir,1.5);scene.add(m);jballs.push({m,dir,dist:0});sfx('boom')}
+ else if(charKey==='koga'){const f=new V(dir.x,0,dir.z).normalize();for(let i=0;i<9;i++)setTimeout(()=>{if(state!=='play'&&state!=='pause')return;const p=P.pos.clone().addScaledVector(f,3+i*2.6);p.y=groundY(p);rockSpike(p,i)},i*55);sfx('boom');shake=.5}
+ else if(charKey==='kuno'){for(let a=-2;a<=2;a++)spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a*.16),0x9fffd0);for(let a=-2;a<=2;a++)spawnBlade(o.clone().add(new V(0,.5,0)),dir.clone().applyAxisAngle(new V(0,1,0),a*.16+.08),0x9fffd0);
+  const hf=new V(dir.x,0,dir.z).normalize(),hits=enemies.filter(e=>{if(e.dead)return false;const v=e.pos.clone().sub(P.pos),d=v.length();if(d>34)return false;v.y=0;return v.normalize().dot(hf)>.86&&Math.abs(e.pos.y-P.pos.y)<14});
+  const nb=shuris.length;for(let i=shuris.length-10;i<nb;i++)if(shuris[i])hits.forEach(e=>shuris[i].hit.add(e));
+  hits.forEach(e=>setTimeout(()=>{if(e.dead||(state!=='play'&&state!=='pause'))return;damage(e,3,false,0x9fffd0);e.stun=Math.max(e.stun||0,.8);burst(e.pos,8,8)},e.pos.distanceTo(P.pos)/70*1000));
+  const p=o.clone().addScaledVector(dir,2);ringFX(p,4,0x9fffd0);sfx('swish')}
+ else{const ts=enemies.filter(e=>!e.dead&&e.pos.distanceTo(P.pos)<45).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos)).slice(0,4);
+  for(const e of ts){bolt(e.pos);damage(e,3,false,0xbfd8ff);if(!e.dead){e.stun=Math.max(e.stun,1.6)}}if(!ts.length)bolt(aimP);flash('fl',.4);sfx('boom');shake=.4}}
+function groundY(p){const h=cast(p.clone().add(new V(0,30,0)),new V(0,-1,0),80,false);return h?p.y+30-h.t:0}
+const spikeG=new THREE.ConeGeometry(1,1,6);let spikeM=null;
+function rockSpike(p,i){spikeM=spikeM||MSM(0x8a7458,{roughness:.9});const m=new THREE.Mesh(spikeG,spikeM);m.position.copy(p);m.rotation.set((Math.random()-.5)*.4,Math.random()*3,(Math.random()-.5)*.4);m.castShadow=true;scene.add(m);burst(p.clone().add(new V(0,.5,0)),5,6);
+ addFx(m,1.6,(o,k)=>{const u=k<.12?k/.12:k>.8?(1-k)/.2:1;o.scale.set(1.1*u+.01,(4.5+i%3)*u+.01,1.1*u+.01);o.position.y=p.y+(4.5+i%3)*u*.5});
+ for(const e of enemies)if(!e.dead&&Math.hypot(e.pos.x-p.x,e.pos.z-p.z)<3.4&&e.pos.y<p.y+9){damage(e,3,false,0xe0c080);if(!e.dead){e.base.y+=3;e.stun=Math.max(e.stun,.8)}}
+ potHit(p.clone().add(new V(0,1,0)),2)}
+function bolt(p){const top=p.clone().add(new V((Math.random()-.5)*6,40,(Math.random()-.5)*6)),pts=[];for(let i=0;i<=10;i++){const q=top.clone().lerp(p,i/10);if(i&&i<10)q.add(new V((Math.random()-.5)*2.2,0,(Math.random()-.5)*2.2));pts.push(q)}
+ const g=new THREE.BufferGeometry().setFromPoints(pts),l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xe8f2ff,transparent:true}));scene.add(l);addFx(l,.35,(o,k)=>{o.material.opacity=1-k;if(k>=1)o.geometry.dispose()});ringFX(p,3,0xbfd8ff);burst(p,10,12)}
+function updJutsu(dt){jutsuCd-=dt;$('bJutsu').style.setProperty('--c',Math.max(0,jutsuCd/JUTSU_CD));
+ for(let i=jballs.length-1;i>=0;i--){const b=jballs[i],st=32*dt,h=cast(b.m.position,b.dir,st+1,false);let hitE=enemies.find(e=>!e.dead&&e.pos.distanceTo(b.m.position)<e.r+1.3);
+  b.m.position.addScaledVector(b.dir,st);b.dist+=st;b.m.rotation.y+=dt*8;if(Math.random()<.6)burst(b.m.position,1,3);
+  if(hitE||h||b.dist>45){const p=b.m.position.clone();scene.remove(b.m);jballs.splice(i,1);ringFX(p,7,0xff6a1a);ringFX(p,5,0xffd080);burst(p,30,16);flash('fl',.3);shake=.6;sfx('boom');
+   for(const e of enemies)if(!e.dead&&e.pos.distanceTo(p)<7+e.r)damage(e,4,false,0xff8a3a);potHit(p,7)}}}
 // floating words over enemies (！, 不意打ち, 暗殺 …)
 const pops=[];
-function popText(p,t,col=0xffffff,big){const el=document.createElement('div');el.className='pop'+(big?' big':'');el.textContent=t;el.style.color='#'+col.toString(16).padStart(6,'0');$('hud').appendChild(el);pops.push({el,p:p.clone().add(new V(0,1.6,0)),t:0})}
+function popText(p,t,col=0xffffff,big,cls){const el=document.createElement('div');el.className='pop'+(big?' big':'')+(cls?' '+cls:'');el.textContent=t;el.style.color='#'+col.toString(16).padStart(6,'0');$('hud').appendChild(el);pops.push({el,p:p.clone().add(new V(0,1.6,0)),t:0})}
+// damage numbers: jittered so several hits stay readable; bigger for 暗殺 / 不意打ち
+function dmgNum(p,n,col,big){const q=p.clone().add(new V((Math.random()-.5)*1.4,(Math.random()-.2)*.8-.6,(Math.random()-.5)*1.4));popText(q,String(n),col,false,big?'dmg big':'dmg')}
 function updPops(dt){for(let i=pops.length-1;i>=0;i--){const o=pops[i];o.t+=dt;o.p.y+=dt*1.2;const v=o.p.clone().project(camera);
  if(o.t>1||v.z>1){o.el.remove();pops.splice(i,1);continue}o.el.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-50%) scale(${1+Math.max(0,.25-o.t)*2})`;o.el.style.opacity=Math.min(1,(1-o.t)*3)}}
 let dashCd=0;const om=k=>save.omamori.includes(k);const dashWait=()=>(SC.shippu?.28:.55)*(om('shun')?.85:1),airMax=()=>SC.tengu?3:2;
@@ -714,8 +776,8 @@ bindBtn('bAtk',attack,'atk');bindBtn('bDash',dash);
  b.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)<22)sw.sel=-1;else{const n=WEAP.length;sw.sel=((Math.round(Math.atan2(dx,-dy)/(TAU/n))%n)+n)%n}hl(sw.sel)});
  const end=e=>{if(!sw||e.pointerId!==sw.id)return;b.classList.remove('on');wh.hidden=true;const s=sw.sel;sw=null;if(e.type==='pointerup'&&state==='play')setW(s<0?(wi+1)%WEAP.length:s)};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}bindBtn('bMizu',toggleMizu);bindBtn('bHawk',summonHawk);bindBtn('bJump',jump,'jump');
 {const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;if(WEAP[wi].id==='bomb'&&bombsOut().length>=2){detonate();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}if(stopK()){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}b.classList.add('on');aim.id=e.pointerId;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
- const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(lastWarp()));
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='shift')dash();if(k==='j')attack();if(k==='k'){if(WEAP[wi].id==='bomb'&&bombsOut().length>=2)detonate();else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')summonHawk();if(k==='l')warpTo(lastWarp());if(k==='u')skill()});
+ const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bJutsu',jutsu);bindBtn('bClone',bunshin);bindBtn('bWarp',()=>warpTo(lastWarp()));
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='shift')dash();if(k==='j')attack();if(k==='k'){if(WEAP[wi].id==='bomb'&&bombsOut().length>=2)detonate();else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')summonHawk();if(k==='l')warpTo(lastWarp());if(k==='u')skill();if(k==='f')jutsu();if(k==='g')bunshin()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto,#menu .panel,#pick .panel,#dlg .panel')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
@@ -741,7 +803,7 @@ function todaySeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth
 function applyTheme(T){FOG=T.fog;fogFar=T.far||230;renderer.toneMappingExposure=T.exp||1;tintFar(T.fog,T.hi);scene.fog.color.setHex(FOG);scene.fog.near=45;scene.fog.far=fogFar;scene.background.setHex(FOG);sky.visible=true;uwOn=false;$('uw').style.opacity=0;
  sky.material.uniforms.lo.value.setHex(T.fog);sky.material.uniforms.hi.value.setHex(T.hi);mats.forEach((m,i)=>m.color.setHex(T.tint[i]).convertSRGBToLinear().multiplyScalar(1.3));mGround.color.setHex(T.ground).convertSRGBToLinear().multiplyScalar(1.3)}
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(bannerT);bannerT=setTimeout(()=>b.style.opacity=0,2400)}
-function clearActors(){if(kama){scene.remove(kama.g,kama.ch);kama=null}darts.forEach(a=>scene.remove(a.m));darts.length=0;smokeBalls.forEach(b=>scene.remove(b.m));smokeBalls.length=0;smokes.forEach(s=>s.sp.forEach(o=>scene.remove(o)));smokes.length=0;pops.forEach(o=>o.el.remove());pops.length=0;enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];removeExit()}
+function clearActors(){clearClones();jballs.forEach(b=>scene.remove(b.m));jballs.length=0;if(kama){scene.remove(kama.g,kama.ch);kama=null}darts.forEach(a=>scene.remove(a.m));darts.length=0;smokeBalls.forEach(b=>scene.remove(b.m));smokeBalls.length=0;smokes.forEach(s=>s.sp.forEach(o=>scene.remove(o)));smokes.length=0;pops.forEach(o=>o.el.remove());pops.length=0;enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];removeExit()}
 function resetPlayer(){lastSafe.set(0,.01,0);Object.assign(P,{dsh:0,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;hawkCd=0;hawkM.visible=false;
  Object.assign(P,{hawk:null,water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false,dash:0});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);yaw=0;pitch=.12;camPos.set(0,3,-6)}
 function reset(){clearActors();resetPlayer();P.hp=10;score=0;chain=0;wave=0;waveT=.6;playT=0}
@@ -1063,7 +1125,7 @@ function update(dt,rdt){playT+=rdt;dashCd-=dt;$('bDash').style.setProperty('--c'
  if(bamboo.visible){const m=rig.mouth();bamboo.position.copy(m);bamboo.rotation.set(0,0,0);bamboo.scale.set(1,Math.max(.3,WY+.45-m.y),1)}pl.visible=!(P.inv>0&&Math.floor(P.inv*20)%2);
  tail.rotation.x=Math.min(.9,Math.hypot(P.vel.x,P.vel.z)*.04+Math.max(0,P.vel.y)*.03);
  kiteRoot.visible=P.glide;if(P.glide){kite.rotation.z=Math.sin(playT*3)*.12;tail.rotation.x=1.1}
- updK(dt);updHook(dt);updKama(dt);updDarts(dt);updSmoke(dt);hawkCd-=dt;updHawk(dt);updShuri(dt);updEnemies(dt);
+ updClones(dt);updJutsu(dt);updK(dt);updHook(dt);updKama(dt);updDarts(dt);updSmoke(dt);hawkCd-=dt;updHawk(dt);updShuri(dt);updEnemies(dt);
  if(run){if(waveT>0){waveT-=dt;if(waveT<=0)spawnWave()}
   else if(!exitO&&!run.done&&!run.over&&enemies.every(e=>e.dead)){if(wave<stageWaves())waveT=1.6;else if(theme().boss){run.done=true;run.endT=2.2}else openExit()}
   if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){runEnd(!run.over);return}}
