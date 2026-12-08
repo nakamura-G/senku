@@ -65,6 +65,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>飛</b>最後に投げたクナイへ瞬間移動（着いた直後は一瞬静止）</li>
     <li><b>斬</b>近くの敵へ踏み込み斬り（長押しで連撃）</li>
     <li><b>跳</b>ジャンプ（空中で1回）。押し続けると凧で滑空</li>
+    <li><b>駆</b>小さな爆風とともに一瞬で前へ踏み込むダッシュ（空中でも可）。スティックを倒した方向へ、倒していなければ向いている方向へ。ダッシュ中は敵の弾が当たらない</li>
     <li><b>水</b>池の上を走れるが、だんだん沈む。沈むと泳ぎになる。ふだんは水面すぐ下で仰向けに浮かび、竹筒で息をする（敵に見つからない）。視点を下に向けて前進すると潜り、潜ったあとは視点の向きへ自由に泳げる。跳を押し続けると浮上、浅い所で跳なら水から飛び出す。技で水中突進（敵を貫く）。深い所や攻撃中は息が減る（約14秒）。池の底には水中の敵がいる</li>
     <li><b>蜘</b>水蜘蛛のオン／オフ。オンなら水の上を沈まずに歩ける（少し遅くなる）</li>
     <li><b>壁</b>空中で壁に触れると張り付く。跳で反対側へ壁蹴り、スティックを壁と逆に倒すと離れる</li>
@@ -72,7 +73,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
     <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
   </ul>
-</div><p id="ver">Ver 0.18</p></div>
+</div><p id="ver">Ver 0.19</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -140,7 +141,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <div id="mks"></div>
   <div id="joy"><div id="knob"></div></div>
   <div id="pad">
-    <div class="btn" id="bJump" style="left:76px;top:206px">跳<small>ジャンプ</small></div>
+    <div class="btn" id="bJump" style="left:86px;top:212px">跳<small>ジャンプ</small></div>
+    <div class="btn sm" id="bDash" style="left:24px;top:222px">駆</div>
     <div class="btn" id="bThrow" style="left:82px;top:112px">投<small id="wname">クナイ</small></div>
     <div class="btn sm" id="bSwap" style="left:22px;top:152px">替</div>
     <div class="btn sm" id="bMizu" style="left:22px;top:60px">蜘</div>
@@ -219,7 +221,7 @@ const kite=new THREE.Group(),kiteRoot=new THREE.Group();
  const sail=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0xe9e1cd,side:THREE.DoubleSide,roughness:.8}));sail.castShadow=true;
  const mark=new THREE.Mesh(new THREE.CircleGeometry(.36,20),new THREE.MeshStandardMaterial({color:0xff5a36,side:THREE.DoubleSide}));mark.position.z=.01;
  kite.add(sail,mark,new THREE.Mesh(new THREE.BoxGeometry(.05,2.35,.05),mDark),new THREE.Mesh(new THREE.BoxGeometry(1.7,.05,.05),mDark))}
-kite.position.set(0,1.2,0);kite.rotation.x=Math.PI/2;kite.scale.set(1.25,1.15,1);
+kite.position.set(0,1.5,-.05);kite.rotation.x=Math.PI/2;kite.scale.set(1.25,1.15,1);
 const kStr=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(0,2.15,.05),new V(0,2.9,-.5)]),new THREE.LineBasicMaterial({color:0x1b2230}));
 kStr.visible=false;kiteRoot.add(kite,kStr);kiteRoot.visible=false;pl.add(kiteRoot);
 const bambooG=new THREE.CylinderGeometry(.05,.05,1,8);bambooG.translate(0,.5,0);const bamboo=new THREE.Mesh(bambooG,new THREE.MeshStandardMaterial({color:0x6f9a3c,roughness:.6}));bamboo.visible=false;bamboo.castShadow=true;scene.add(bamboo);
@@ -305,8 +307,16 @@ function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0));
   e.cd-=dt;if(e.cd<0&&!P.hidden&&(!e.wet||inPool(P.pos))&&e.pos.distanceTo(pc)<(e.wet?32:55)){e.cd=2.4+Math.random()*2.2;const m=new THREE.Mesh(orbG,e.wet?bubM:orbM);m.position.copy(e.pos);scene.add(m);
    orbs.push({m,v:pc.clone().sub(e.pos).normalize().multiplyScalar(e.wet?9:15),life:5})}}
  for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;o.m.position.addScaledVector(o.v,dt);const p=o.m.position;let gone=o.life<=0||boxes.some(b=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.max.y&&p.z>b.min.z&&p.z<b.max.z);
-  if(!gone&&P.inv<=0&&p.distanceTo(pc)<.9){gone=true;hurt()}if(gone){scene.remove(o.m);orbs.splice(i,1)}}}
-function animMode(){if(carrying())return 'carry';if(hook&&hook.state==='pull')return 'pull';if(P.hang>0)return 'hang';if(P.cling)return 'cling';
+  if(!gone&&P.inv<=0&&!(P.dsh>0)&&p.distanceTo(pc)<.9){gone=true;hurt()}if(gone){scene.remove(o.m);orbs.splice(i,1)}}}
+let dashCd=0;
+function dash(){if(state!=='play'||dashCd>0||carrying()||P.water==='swim'||P.slam)return;
+ let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
+ const d=fwd().multiplyScalar(-jy).add(rgt().multiplyScalar(jx));if(d.lengthSq()<.04)d.set(Math.sin(P.facing),0,Math.cos(P.facing));d.y=0;d.normalize();
+ if(P.cling){d.copy(P.cling.n);P.cling=null;clingCd=.3}
+ if(hook)removeHook();P.hang=0;P.glide=false;P.lunge=0;dashCd=.55;P.dsh=.16;P.dshV=d.clone().multiplyScalar(40);P.facing=Math.atan2(d.x,d.z);
+ const c=P.pos.clone().add(new V(0,.5,0));ringFX(c,2.2,0xffffff);ringFX(c,1.4,0xffb07a);burst(c.addScaledVector(d,-.4),10,7);
+ trailFX(P.pos.clone().add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)).addScaledVector(d,6.2));fovKick=Math.max(fovKick,9);shake=Math.max(shake,.12);sfx('swish')}
+function animMode(){if(P.dsh>0)return 'dodge';if(carrying())return 'carry';if(hook&&hook.state==='pull')return 'pull';if(P.hang>0)return 'hang';if(P.cling)return 'cling';
  if(P.water==='swim'&&P.leap<=0)return P.dash>0?'dash':P.snork?'snork':'swim';if(P.slam)return 'slam';if(P.lunge>0)return 'lunge';if(P.glide)return 'glide';if(P.onGround)return 'ground';return 'air'}
 let godMode=false;
 function hurt(){if(godMode)return;rig.play('hurt');P.hp--;P.inv=1;shake=.45;flash('hv',1);sfx('boom');if(P.hp<=0)gameOver()}
@@ -453,17 +463,17 @@ function up(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').style
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
-bindBtn('bAtk',attack,'atk');bindBtn('bSwap',swapW);bindBtn('bMizu',toggleMizu);bindBtn('bHawk',summonHawk);bindBtn('bJump',jump,'jump');
+bindBtn('bAtk',attack,'atk');bindBtn('bDash',dash);bindBtn('bSwap',swapW);bindBtn('bMizu',toggleMizu);bindBtn('bHawk',summonHawk);bindBtn('bJump',jump,'jump');
 {const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;if(WEAP[wi].id==='bomb'&&bombsOut().length>=2){detonate();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}if(stopK()){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}b.classList.add('on');aim.id=e.pointerId;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
  const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(lastWarp()));
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k'){if(WEAP[wi].id==='bomb'&&bombsOut().length>=2)detonate();else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')summonHawk();if(k==='l')warpTo(lastWarp());if(k==='u')skill()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='shift')dash();if(k==='j')attack();if(k==='k'){if(WEAP[wi].id==='bomb'&&bombsOut().length>=2)detonate();else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')summonHawk();if(k==='l')warpTo(lastWarp());if(k==='u')skill()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto,#menu .panel')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
 // ---- game flow
 let state='title';
 function reset(){enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];
- Object.assign(P,{hp:10,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;hawkCd=0;hawkM.visible=false;Object.assign(P,{hawk:null,water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);score=0;chain=0;wave=0;waveT=.6;playT=0;yaw=0;pitch=.12}
+ Object.assign(P,{dsh:0,hp:10,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;hawkCd=0;hawkM.visible=false;Object.assign(P,{hawk:null,water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);score=0;chain=0;wave=0;waveT=.6;playT=0;yaw=0;pitch=.12}
 function releaseInputs(){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();keys.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))}
 function openMenu(){if(state!=='play')return;releaseInputs();state='pause';$('menu').hidden=false;$('mResume').focus()}
 function closeMenu(){if(state!=='pause')return;$('menu').hidden=true;state='play';last=performance.now()}
@@ -472,7 +482,7 @@ function gameOver(){state='over';$('hud').hidden=true;$('ov').hidden=false;$('su
  const st=$('stats');st.hidden=false;st.textContent=`得点 ${score.toLocaleString()}　到達 第${wave}波　時間 ${Math.floor(playT/60)}:${String(Math.floor(playT%60)).padStart(2,'0')}`;$('go').textContent='もう一度'}
 $('go').addEventListener('click',()=>{initAudio();try{ac&&ac.resume()}catch(e){}reset();state='play';$('ov').hidden=true;$('hud').hidden=false});
 
-function update(dt,rdt){playT+=rdt;atkCd-=dt;skCd-=dt;throwCd-=dt;comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
+function update(dt,rdt){playT+=rdt;dashCd-=dt;$('bDash').style.setProperty('--c',Math.max(0,dashCd/.55));atkCd-=dt;skCd-=dt;throwCd-=dt;comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
  if(holds.atk)attack();
  let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
  if(keys.has('arrowleft'))yaw+=rdt*2.6;if(keys.has('arrowright'))yaw-=rdt*2.6;if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+rdt*1.8);if(keys.has('arrowdown'))pitch=Math.max(-1.25,pitch-rdt*1.8);
@@ -480,6 +490,7 @@ function update(dt,rdt){playT+=rdt;atkCd-=dt;skCd-=dt;throwCd-=dt;comboT-=dt;P.i
  P.glide=(holds.jump||keys.has(' '))&&!P.onGround&&P.vel.y<0&&!P.slam&&P.lunge<=0&&P.hang<=0&&!P.cling&&P.water!=='swim'&&!carrying();
  if(hook&&hook.state==='pull'){if(carrying())releaseHawk();P.glide=false;P.cling=null;hook.t+=dt;const tp=hookTarget(),d=tp.sub(P.pos.clone().add(new V(0,.9,0))),l=d.length();
   if(l<1.9||hook.t>1.6)hookArrive();else P.vel.copy(d.normalize().multiplyScalar(Math.min(52,12+l*6)))}
+ else if(P.dsh>0){P.dsh-=dt;P.glide=false;P.vel.copy(P.dshV);if(P.dsh<=0){P.vel.x*=.3;P.vel.z*=.3;P.vel.y=0}}
  else if(carrying()){P.glide=false;P.cling=null;const d=camDir(),spd=22+(-jy)*9,tv=d.multiplyScalar(spd).addScaledVector(rgt(),jx*9);tv.y=Math.max(-12,Math.min(14,tv.y+1.2));
   P.vel.lerp(tv,1-Math.exp(-3*dt));if(Math.hypot(P.vel.x,P.vel.z)>1)P.facing=Math.atan2(P.vel.x,P.vel.z)}
  else if(P.hang>0){P.hang-=dt;P.vel.set(0,0,0);if(P.hang<=0)P.vel.copy(P.hangV)}

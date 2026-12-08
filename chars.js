@@ -415,9 +415,9 @@
         set('spine', mix(.18, .05, f), 0, 0); set('head', mix(.1, -.15, f), 0, 0);
       } else if (m === 'glide') {                                       // flying squirrel: body flat under the kite, hands and feet on its corners
         const sw = Math.sin(t * 2.2);
-        set('shL', -.35, 0, 1.45); set('elL', -.12, 0, 0); set('haL', 0, 0, .3); set('shR', -.35, 0, -1.45); set('elR', -.12, 0, 0); set('haR', 0, 0, -.3);
-        set('hipL', .12 + .05 * sw, 0, .5); set('knL', .22, 0, 0); set('anL', .7, 0, 0); set('hipR', .12 - .05 * sw, 0, -.5); set('knR', .22, 0, 0); set('anR', .7, 0, 0);
-        set('spine', -.12, 0, 0); set('chest', -.05, 0, .04 * sw); set('neck', -.55, 0, 0); set('head', -.35, 0, 0); set('pelvis', 0, 0, -.04 * sw);
+        set('shL', .55, 0, 1.3); set('elL', -.1, 0, 0); set('haL', .4, 0, .2); set('shR', .55, 0, -1.3); set('elR', -.1, 0, 0); set('haR', .4, 0, -.2);
+        set('hipL', .45 + .05 * sw, 0, .45); set('knL', .15, 0, 0); set('anL', .7, 0, 0); set('hipR', .45 - .05 * sw, 0, -.45); set('knR', .15, 0, 0); set('anR', .7, 0, 0);
+        set('spine', .05, 0, 0); set('chest', 0, 0, .04 * sw); set('neck', -.25, 0, 0); set('head', -.1, 0, 0); set('pelvis', 0, 0, -.04 * sw);
       } else if (m === 'cling') {
         set('hipL', -1.25, 0, .3); set('knL', 2.0, 0, 0); set('anL', .55, 0, 0); set('hipR', -1.0, 0, -.18); set('knR', 1.7, 0, 0); set('anR', .4, 0, 0);
         set('spine', .35, 0, 0); set('chest', .12, 0, 0); set('shR', -2.35, 0, -.35); set('elR', -.55, 0, 0); set('shL', -1.25, 0, .5); set('elL', -1.15, 0, 0); set('head', -.4, .25, 0);
@@ -450,6 +450,9 @@
       } else if (m === 'slam') {
         set('shR', -2.9, 0, -.12); set('elR', -.12, 0, 0); set('shL', -2.9, 0, .12); set('elL', -.12, 0, 0);
         set('hipL', -1.35, 0, .15); set('knL', 2.05, 0, 0); set('hipR', -1.2, 0, -.15); set('knR', 1.95, 0, 0); set('spine', .4, 0, 0); set('neck', .2, 0, 0);
+      } else if (m === 'dodge') {
+        set('spine', .7, 0, 0); set('chest', .15, 0, 0); set('neck', -.45, 0, 0); set('shL', 1.15, 0, .3); set('elL', -.25, 0, 0); set('shR', 1.15, 0, -.3); set('elR', -.25, 0, 0);
+        set('hipL', -1.1, 0, .06); set('knL', 1.2, 0, 0); set('anL', .3, 0, 0); set('hipR', .5, 0, -.06); set('knR', .9, 0, 0); set('anR', .45, 0, 0); p.y = -.22;
       } else if (m === 'lunge') {
         set('spine', .55, 0, 0); set('chest', .2, -.3, 0); set('shR', .95, 0, -.35); set('elR', -.4, 0, 0); set('shL', -1.25, 0, .35); set('elL', -.5, 0, 0);
         set('hipL', -1.05, 0, .05); set('knL', .45, 0, 0); set('hipR', .75, 0, -.05); set('knR', 1.05, 0, 0); set('anR', .4, 0, 0); p.y = -.15;
