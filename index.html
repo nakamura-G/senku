@@ -49,6 +49,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>飛</b>最後に投げたクナイへ瞬間移動（着いた直後は一瞬静止）</li>
     <li><b>斬</b>近くの敵へ踏み込み斬り（長押しで連撃）</li>
     <li><b>跳</b>ジャンプ（空中で1回）。押し続けると凧で滑空</li>
+    <li><b>水</b>池の上を走れるが、だんだん沈む。沈むと泳ぎになり、水面近くでは竹筒で息ができて敵に見つからない。深く潜ると息が減る。泳ぎ中は跳で水から飛び出し、技で潜る</li>
+    <li><b>蜘</b>水蜘蛛のオン／オフ。オンなら水の上を沈まずに歩ける（少し遅くなる）</li>
     <li><b>壁</b>空中で壁に触れると張り付く。跳で反対側へ壁蹴り、スティックを壁と逆に倒すと離れる</li>
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
     <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ先で爆発）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
@@ -56,7 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <p id="err" hidden></p>
   <button id="go">はじめる</button>
   <p id="note">ホーム画面から開くと全画面になります。一度オンラインで開けば機内モードでも遊べます。クナイは壁に刺さるか、遠くまで飛ぶと空中に止まります。敵に刺さったクナイへ飛ぶと自動で斬ります。横向き推奨。</p>
-</div><p id="ver">Ver 0.10</p></div>
+</div><p id="ver">Ver 0.11</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -81,6 +83,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 .btn small{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10px;font-weight:500;opacity:.75}
 .btn.on{background:rgba(255,90,54,.6);transform:scale(.93)}
 .btn.sm{width:50px;height:50px;margin:-25px 0 0 -25px;font-size:19px}
+.btn.lit{background:rgba(255,90,54,.6);border-color:#ffb36b}
+#uw{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(30,110,140,.15),rgba(10,50,70,.55));opacity:0;transition:opacity .2s;z-index:3}
 .mk.bomb{border-color:#ffd23a}.mk.bomb.next{border-color:#ffd23a;box-shadow:0 0 12px #ffd23a}
 .btn.big{width:92px;height:92px;margin:-46px 0 0 -46px;font-size:36px;border-color:rgba(255,90,54,.85)}
 .btn::after{content:"";position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.6) calc(var(--c,0)*360deg),transparent 0);pointer-events:none}
@@ -96,9 +100,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rotlock{display:grid}}
 </style>
-<div id="fl"></div><div id="hv"></div>
+<div id="uw"></div><div id="fl"></div><div id="hv"></div>
 <div id="hud" hidden>
-  <div id="top"><div class="bar"><i id="hp"></i></div><span id="sc">0</span><span id="ch"></span><span id="wv"></span></div>
+  <div id="top"><div class="bar"><i id="hp"></i></div><div class="bar" id="brw" hidden style="width:min(22vw,120px)"><i id="br" style="background:linear-gradient(90deg,#5ec8f0,#c8f3ff)"></i></div><span id="sc">0</span><span id="ch"></span><span id="wv"></span></div>
   <div id="xh"></div>
   <div id="mks"></div>
   <div id="joy"><div id="knob"></div></div>
@@ -106,6 +110,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <div class="btn" id="bJump" style="left:76px;top:206px">跳<small>ジャンプ</small></div>
     <div class="btn" id="bThrow" style="left:82px;top:112px">投<small id="wname">クナイ</small></div>
     <div class="btn sm" id="bSwap" style="left:22px;top:152px">替</div>
+    <div class="btn sm" id="bMizu" style="left:22px;top:60px">蜘</div>
     <div id="pip"><i></i><i></i><i></i></div>
     <div class="btn" id="bWarp" style="left:162px;top:66px">飛<small>ワープ</small></div>
     <div class="btn" id="bSkill" style="left:228px;top:104px">技<small>回転/墜</small></div>
@@ -153,11 +158,19 @@ function addBox(cx,cy,cz,w,h,d,m,sh=true){const g=new THREE.BoxGeometry(w,h,d),u
  const ms=new THREE.Mesh(g,m);ms.position.set(cx,cy,cz);ms.castShadow=sh;ms.receiveShadow=true;scene.add(ms);
  boxes.push({min:new V(cx-w/2,cy-h/2,cz-d/2),max:new V(cx+w/2,cy+h/2,cz+d/2)})}
 let seed=11;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-addBox(0,-1,0,264,2,264,mGround,false);
+const PX1=30,PX2=90,PZ1=-90,PZ2=-30,WY=-1;
+const inPool=p=>p.x>PX1&&p.x<PX2&&p.z>PZ1&&p.z<PZ2,nearPool=(x,z)=>x>PX1-9&&x<PX2+9&&z>PZ1-9&&z<PZ2+9;
+addBox((-132+PX1)/2,-5,0,PX1+132,10,264,mGround,false);addBox((PX2+132)/2,-5,0,132-PX2,10,264,mGround,false);
+addBox((PX1+PX2)/2,-5,(-132+PZ1)/2,PX2-PX1,10,PZ1+132,mGround,false);addBox((PX1+PX2)/2,-5,(PZ2+132)/2,PX2-PX1,10,132-PZ2,mGround,false);
+addBox((PX1+PX2)/2,-8.5,(PZ1+PZ2)/2,PX2-PX1,1,PZ2-PZ1,mat(gridTex('#8a7d5e','#6f6449')),false);
+const waterTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#2b7894';g.fillRect(0,0,128,128);g.strokeStyle='rgba(200,240,255,.35)';g.lineWidth=1.5;
+ for(let i=0;i<40;i++){const x=Math.random()*128,y=Math.random()*128,r=4+Math.random()*12;g.beginPath();g.ellipse(x,y,r,r*.35,0,0,Math.PI);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(8,8);t.encoding=THREE.sRGBEncoding;return t})();
+const water=new THREE.Mesh(new THREE.PlaneGeometry(PX2-PX1,PZ2-PZ1),new THREE.MeshStandardMaterial({map:waterTex,color:0x9fdcf0,transparent:true,opacity:.78,roughness:.12,metalness:.25,side:THREE.DoubleSide,depthWrite:false}));
+water.rotation.x=-Math.PI/2;water.position.set((PX1+PX2)/2,WY,(PZ1+PZ2)/2);water.receiveShadow=true;scene.add(water);
 for(const[x,z,w,d]of[[0,132,264,4],[0,-132,264,4],[132,0,4,264],[-132,0,4,264]])addBox(x,30,z,w,60,d,mats[2]);
-for(let i=0;i<48;i++){const x=(rnd()-.5)*220,z=(rnd()-.5)*220;if(Math.hypot(x,z)<16){i--;continue}const h=8+rnd()**2*46;addBox(x,h/2,z,3+rnd()*6,h,3+rnd()*6,mats[i%3])}
+for(let i=0;i<48;i++){const x=(rnd()-.5)*220,z=(rnd()-.5)*220;if(Math.hypot(x,z)<16||nearPool(x,z)){i--;continue}const h=8+rnd()**2*46;addBox(x,h/2,z,3+rnd()*6,h,3+rnd()*6,mats[i%3])}
 for(let i=0;i<30;i++){const x=(rnd()-.5)*200,z=(rnd()-.5)*200;addBox(x,10+rnd()*30,z,5+rnd()*7,1.2,5+rnd()*7,mats[(i+1)%3])}
-for(let i=0;i<22;i++){const x=(rnd()-.5)*200,z=(rnd()-.5)*200;if(Math.hypot(x,z)<10)continue;const h=1+rnd()*3;addBox(x,h/2,z,4+rnd()*8,h,4+rnd()*8,mats[1])}
+for(let i=0;i<22;i++){const x=(rnd()-.5)*200,z=(rnd()-.5)*200;if(Math.hypot(x,z)<10||nearPool(x,z))continue;const h=1+rnd()*3;addBox(x,h/2,z,4+rnd()*8,h,4+rnd()*8,mats[1])}
 
 // ---- player
 const mDark=new THREE.MeshStandardMaterial({color:0x1b2230,roughness:.6}),mAcc=new THREE.MeshStandardMaterial({color:0xff5a36,emissive:0x5a1400,roughness:.5});
@@ -173,8 +186,10 @@ const kite=new THREE.Group(),kiteRoot=new THREE.Group();
 kite.position.set(0,2.9,-.5);kite.rotation.x=-1.2;
 const kStr=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(0,1.45,.15),new V(0,2.9,-.5)]),new THREE.LineBasicMaterial({color:0x1b2230}));
 kiteRoot.add(kite,kStr);kiteRoot.visible=false;pl.add(kiteRoot);
+const bamboo=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.9,8),new THREE.MeshStandardMaterial({color:0x6f9a3c,roughness:.6}));bamboo.position.set(.2,2.45,.12);bamboo.visible=false;pl.add(bamboo);
+const floats=new THREE.Group();for(const x of[-.24,.24]){const f=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.1,16),new THREE.MeshStandardMaterial({color:0x9a7a4e,roughness:.8}));f.position.set(x,.05,0);floats.add(f)}floats.visible=false;pl.add(floats);
 scene.add(pl);
-const P={pos:new V(),vel:new V(),onGround:false,air:1,hp:10,inv:0,facing:0,slam:false,lunge:0,lv:new V(),hang:0,hangV:new V(),glide:false,cling:null};let clingCd=0;
+const P={pos:new V(),vel:new V(),onGround:false,air:1,hp:10,inv:0,facing:0,slam:false,lunge:0,lv:new V(),hang:0,hangV:new V(),glide:false,cling:null,water:"none",sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false};let clingCd=0,mizu=false,rippleT=0,uwOn=false;
 const R=.35,H=1.7;
 const ovl=(b,p)=>p.x+R>b.min.x&&p.x-R<b.max.x&&p.y+H>b.min.y&&p.y<b.max.y&&p.z+R>b.min.z&&p.z-R<b.max.z;
 function moveAxis(ax,d){if(!d)return false;P.pos[ax]+=d;let hit=false;
@@ -247,7 +262,7 @@ function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0));
  for(const e of enemies){if(e.dead)continue;e.t+=dt;const tp=pc.clone().sub(e.base);const dist=tp.length();if(dist>30)e.base.addScaledVector(tp.normalize(),3*dt);
   e.pos.set(e.base.x+Math.cos(e.t*e.s+e.ph)*e.R,e.base.y+Math.sin(e.t*1.7+e.ph)*1.2,e.base.z+Math.sin(e.t*e.s+e.ph)*e.R);
   e.g.position.copy(e.pos);e.g.lookAt(pc);e.ring.rotation.x+=dt*3;e.fl=Math.max(0,e.fl-dt*6);e.cm.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);
-  e.cd-=dt;if(e.cd<0&&e.pos.distanceTo(pc)<55){e.cd=2.4+Math.random()*2.2;const m=new THREE.Mesh(orbG,orbM);m.position.copy(e.pos);scene.add(m);
+  e.cd-=dt;if(e.cd<0&&!P.hidden&&e.pos.distanceTo(pc)<55){e.cd=2.4+Math.random()*2.2;const m=new THREE.Mesh(orbG,orbM);m.position.copy(e.pos);scene.add(m);
    orbs.push({m,v:pc.clone().sub(e.pos).normalize().multiplyScalar(15),life:5})}}
  for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;o.m.position.addScaledVector(o.v,dt);const p=o.m.position;let gone=o.life<=0||boxes.some(b=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.max.y&&p.z>b.min.z&&p.z<b.max.z);
   if(!gone&&P.inv<=0&&p.distanceTo(pc)<.9){gone=true;hurt()}if(gone){scene.remove(o.m);orbs.splice(i,1)}}}
@@ -284,6 +299,8 @@ function throwK(fd,bomb){if(throwCd>0)return;throwCd=.16;if(kunais.length>=3)rem
 const tagG=new THREE.PlaneGeometry(.16,.3),tagM=new THREE.MeshBasicMaterial({color:0xffe3a0,side:THREE.DoubleSide});
 const WEAP=[{id:'kunai',name:'クナイ',range:62,col:0xff7a4a},{id:'bomb',name:'爆符',range:62,col:0xffd23a},{id:'hook',name:'鉤縄',range:45,col:0xd9c39a},{id:'shuri',name:'手裏剣',range:58,col:0xbfe3ff}];
 let wi=0,bombCd=0;
+function toggleMizu(){mizu=!mizu;$('bMizu').classList.toggle('lit',mizu);floats.visible=mizu;sfx('throw')}
+function splash(p){const c=new V(p.x,WY+.05,p.z);ringFX(c,3,0xd8f4ff);burst(c,14,9);sfx('swish')}
 function swapW(){wi=(wi+1)%WEAP.length;$('wname').textContent=WEAP[wi].name;aimLn.material.color.setHex(WEAP[wi].col);sfx('throw')}
 function throwW(fd){const w=WEAP[wi];
  if(w.id==='kunai')throwK(fd);
@@ -355,10 +372,10 @@ function attack(){if(atkCd>0||state!=='play')return;atkCd=.24;combo=comboT>0?(co
 function doSlash(){const f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),c=P.pos.clone().add(new V(0,1,0)).addScaledVector(f,1.3);
  slashFX(combo);for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<2.7+e.r)damage(e,combo===2?2:1);
  for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<3){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1)}}
-function skill(){if(skCd>0||state!=='play')return;skCd=2.2;
+function skill(){if(state==='play'&&P.water==='swim'){P.dive=.8;return}if(skCd>0||state!=='play')return;skCd=2.2;
  if(P.onGround){const c=P.pos.clone().add(new V(0,.9,0));ringFX(c,5.5,0xffffff);ringFX(c,4);sfx('swish');for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<5.5+e.r)damage(e,2)}
  else{P.cling=null;P.slam=true;P.lunge=0;P.hang=0;P.vel.set(0,-50,0);sfx('warp')}}
-function jump(){if(state!=='play')return;P.hang=0;if(P.cling){const n=P.cling.n;P.cling=null;clingCd=.28;P.vel.copy(n).multiplyScalar(10);P.vel.y=12.5;P.facing=Math.atan2(n.x,n.z);ringFX(P.pos.clone().add(new V(0,1,0)),1.4,0xffffff);sfx('swish');return}if(hook&&hook.state==='pull'){removeHook();P.vel.y=Math.max(P.vel.y,10);return}if(P.onGround){P.vel.y=13.5;P.onGround=false}else if(P.air>0){P.air--;P.vel.y=12.5;ringFX(P.pos.clone(),1.6,0xffffff)}}
+function jump(){if(state!=='play')return;P.hang=0;if(P.water==='swim'){if(P.pos.y+1.6>WY-1.9){P.vel.y=12.5;P.leap=.55;P.dive=0;splash(P.pos)}else P.vel.y=6;return}if(P.cling){const n=P.cling.n;P.cling=null;clingCd=.28;P.vel.copy(n).multiplyScalar(10);P.vel.y=12.5;P.facing=Math.atan2(n.x,n.z);ringFX(P.pos.clone().add(new V(0,1,0)),1.4,0xffffff);sfx('swish');return}if(hook&&hook.state==='pull'){removeHook();P.vel.y=Math.max(P.vel.y,10);return}if(P.onGround){P.vel.y=13.5;P.onGround=false}else if(P.air>0){P.air--;P.vel.y=12.5;ringFX(P.pos.clone(),1.6,0xffffff)}}
 
 // ---- input
 const holds={atk:false,jump:false},aim={id:null,x:0,y:0,yaw:0,pitch:0},joy={id:null,x0:0,y0:0,x:0,y:0},cams=new Map(),keys=new Set();
@@ -374,7 +391,7 @@ function up(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').style
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
-bindBtn('bAtk',attack,'atk');bindBtn('bSwap',swapW);bindBtn('bJump',jump,'jump');
+bindBtn('bAtk',attack,'atk');bindBtn('bSwap',swapW);bindBtn('bMizu',toggleMizu);bindBtn('bJump',jump,'jump');
 {const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;if(stopK()){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}b.classList.add('on');aim.id=e.pointerId;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
  const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(kunais[kunais.length-1]));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k'){if(!stopK())throwW()}if(k==='q')swapW();if(k==='l')warpTo(kunais[kunais.length-1]);if(k==='u')skill()});
@@ -384,7 +401,7 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});doc
 // ---- game flow
 let state='title';
 function reset(){enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];
- Object.assign(P,{hp:10,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);score=0;chain=0;wave=0;waveT=.6;playT=0;yaw=0;pitch=.12}
+ Object.assign(P,{hp:10,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;Object.assign(P,{water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);score=0;chain=0;wave=0;waveT=.6;playT=0;yaw=0;pitch=.12}
 function gameOver(){state='over';$('hud').hidden=true;$('ov').hidden=false;$('sub').textContent='倒れた。';$('howto').hidden=true;$('note').hidden=true;
  const st=$('stats');st.hidden=false;st.textContent=`得点 ${score.toLocaleString()}　到達 第${wave}波　時間 ${Math.floor(playT/60)}:${String(Math.floor(playT%60)).padStart(2,'0')}`;$('go').textContent='もう一度'}
 $('go').addEventListener('click',()=>{initAudio();try{ac&&ac.resume()}catch(e){}reset();state='play';$('ov').hidden=true;$('hud').hidden=false});
@@ -393,13 +410,15 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
  if(holds.atk)attack();
  let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
  if(keys.has('arrowleft'))yaw+=rdt*2.6;if(keys.has('arrowright'))yaw-=rdt*2.6;if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+rdt*1.8);if(keys.has('arrowdown'))pitch=Math.max(-1.25,pitch-rdt*1.8);
- const w=fwd().multiplyScalar(-jy).add(rgt().multiplyScalar(jx)),wl=Math.min(1,w.length()),sp=14.5;
- P.glide=(holds.jump||keys.has(' '))&&!P.onGround&&P.vel.y<0&&!P.slam&&P.lunge<=0&&P.hang<=0&&!P.cling;
+ const w=fwd().multiplyScalar(-jy).add(rgt().multiplyScalar(jx)),wl=Math.min(1,w.length()),sp=14.5*(P.water==='run'?1-P.sink*.45:P.water==='mizu'?.62:1);P.leap-=dt;
+ P.glide=(holds.jump||keys.has(' '))&&!P.onGround&&P.vel.y<0&&!P.slam&&P.lunge<=0&&P.hang<=0&&!P.cling&&P.water!=='swim';
  if(hook&&hook.state==='pull'){P.glide=false;P.cling=null;hook.t+=dt;const tp=hookTarget(),d=tp.sub(P.pos.clone().add(new V(0,.9,0))),l=d.length();
   if(l<1.9||hook.t>1.6)hookArrive();else P.vel.copy(d.normalize().multiplyScalar(Math.min(52,12+l*6)))}
  else if(P.hang>0){P.hang-=dt;P.vel.set(0,0,0);if(P.hang<=0)P.vel.copy(P.hangV)}
  else if(P.cling){const n=P.cling.n;P.cling.t+=dt;P.vel.set(0,-Math.min(1.2,P.cling.t*.25),0);P.facing=Math.atan2(-n.x,-n.z);P.air=Math.max(P.air,1);
   const pr=P.pos.clone().addScaledVector(n,-.06);if(!boxes.some(b=>ovl(b,pr))||(wl>.3&&w.dot(n)>.6)||P.onGround)P.cling=null}
+ else if(P.water==='swim'&&P.leap<=0){const a=1-Math.exp(-4*dt);P.vel.x+=(w.x*6.5-P.vel.x)*a;P.vel.z+=(w.z*6.5-P.vel.z)*a;
+  if(P.dive>0){P.dive-=dt;P.vel.y+=(-7-P.vel.y)*a}else{const err=(WY-.8)-(P.pos.y+1.6);P.vel.y+=(Math.max(-4,Math.min(4,err*2.5))-P.vel.y)*(1-Math.exp(-3*dt))}}
  else if(P.glide){const g=wl>.1?w.clone():new V(P.vel.x,0,P.vel.z);if(g.lengthSq()<.01)g.set(Math.sin(P.facing),0,Math.cos(P.facing));g.normalize();
   const a=1-Math.exp(-2.2*dt);P.vel.x+=(g.x*17-P.vel.x)*a;P.vel.z+=(g.z*17-P.vel.z)*a;P.vel.y+=(-1.1-P.vel.y)*(1-Math.exp(-5*dt))}
  else if(P.lunge>0){P.lunge-=dt;P.vel.copy(P.lv);if(P.lunge<=0)P.vel.multiplyScalar(.12)}
@@ -410,7 +429,20 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
  if(pend>0){pend-=dt;if(pend<=0){pend=-1;doSlash()}}
  const was=P.onGround,n=Math.ceil(P.vel.length()*dt/.25)||1,h=dt/n;P.onGround=false;
  let wn=null;clingCd-=dt;for(let i=0;i<n;i++){if(moveAxis('x',P.vel.x*h)){wn=new V(-Math.sign(P.vel.x),0,0);P.vel.x=0}if(moveAxis('z',P.vel.z*h)){wn=new V(0,0,-Math.sign(P.vel.z));P.vel.z=0}if(moveAxis('y',P.vel.y*h)){if(P.vel.y<0)P.onGround=true;P.vel.y=0}}
- if(wn&&!P.onGround&&!P.cling&&clingCd<=0&&P.lunge<=0&&!P.slam&&P.hang<=0&&!(hook&&hook.state==='pull')&&P.vel.y<7){P.cling={n:wn,t:0};P.air=2;P.vel.set(0,0,0);P.glide=false;burst(P.pos.clone().add(new V(0,1,0)).addScaledVector(wn,-.3),5,4);sfx('throw')}
+ if(wn&&!P.onGround&&!P.cling&&clingCd<=0&&P.water!=='swim'&&P.lunge<=0&&!P.slam&&P.hang<=0&&!(hook&&hook.state==='pull')&&P.vel.y<7){P.cling={n:wn,t:0};P.air=2;P.vel.set(0,0,0);P.glide=false;burst(P.pos.clone().add(new V(0,1,0)).addScaledVector(wn,-.3),5,4);sfx('throw')}
+ {let st='none';const hs=Math.hypot(P.vel.x,P.vel.z),ft=P.pos.y;
+  if(inPool(P.pos)&&!P.cling){
+   if(mizu&&ft<=WY+.05&&ft>WY-1.6&&P.vel.y<=0){P.pos.y=WY;P.vel.y=0;P.onGround=true;st='mizu';P.sink=0}
+   else if(!mizu&&P.water!=='swim'&&ft<=WY+.05&&ft>WY-1.6&&P.vel.y<=0&&P.vel.y>-20&&P.sink<1){P.sink=Math.min(1,P.sink+dt*(hs>7?.32:1.3));P.pos.y=WY-P.sink*1.2;P.vel.y=0;
+    if(P.sink>=1)st='swim';else{st='run';P.onGround=true}}
+   else if(ft<WY-.1)st='swim'}
+  if(st==='swim'&&P.water!=='swim'&&P.water!=='run'){splash(P.pos);P.vel.multiplyScalar(.35)}
+  if(st==='swim')P.sink=1;else if(st!=='run')P.sink=Math.max(0,P.sink-dt*1.5);
+  if(st==='run'||st==='mizu'){rippleT-=dt;if(rippleT<=0){rippleT=hs>2?.09:.5;ringFX(new V(P.pos.x,WY+.05,P.pos.z),st==='run'?1.3:.9,0xd8f4ff)}}
+  P.water=st;
+  const hd=P.pos.y+1.6,under=inPool(P.pos)&&hd<WY,snork=under&&WY-hd<1.5&&st==='swim';bamboo.visible=snork;P.hidden=snork;
+  if(under&&!snork){P.breath-=dt/7;if(P.breath<=0){P.breath=0;P.drownT-=dt;if(P.drownT<=0){P.drownT=1;hurt()}}}else{P.breath=Math.min(1,P.breath+dt*.6);P.drownT=1}
+  $('brw').hidden=P.breath>=1&&!under;$('br').style.width=P.breath*100+'%'}
  if(P.onGround){P.air=1;if(P.slam){P.slam=false;const c=P.pos.clone().add(new V(0,.5,0));ringFX(c,7,0xffffff);ringFX(c,5);burst(c,16,12);shake=.6;sfx('boom');
   for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<7.5+e.r)damage(e,2)}}
  pl.position.copy(P.pos);pl.rotation.y=P.facing;pl.visible=!(P.inv>0&&Math.floor(P.inv*20)%2);
@@ -428,7 +460,8 @@ try{portrait.addEventListener('change',onRot)}catch(_){portrait.addListener(onRo
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const rdt=Math.min((now-last)/1000,.05);last=now;let dt=rdt;if(hitStop>0){hitStop-=rdt;dt*=.06}if(aim.id!==null&&state==='play')dt*=.3;
  if(portrait.matches){}else if(state==='play')update(dt,rdt);else{yaw+=rdt*.12;pl.position.copy(P.pos)}
- updateCamera(rdt);updAim();updFx(dt);sky.position.copy(camera.position);
+ updateCamera(rdt);updAim();updFx(dt);waterTex.offset.x+=rdt*.015;waterTex.offset.y+=rdt*.008;
+ {const cu=inPool(camera.position)&&camera.position.y<WY;if(cu!==uwOn){uwOn=cu;scene.fog.color.setHex(cu?0x1d5670:FOG);scene.fog.near=cu?1:45;scene.fog.far=cu?38:230;sky.visible=!cu;$('uw').style.opacity=cu?1:0}}sky.position.copy(camera.position);
  sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
  renderer.render(scene,camera);if(state==='play')updMarkers()}
 requestAnimationFrame(frame);
