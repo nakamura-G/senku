@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <ul id="howto" hidden>
     <li><b>里</b>「はじめる」で閃の里へ。近くで「話す」：任務所（任務を受ける）、道具屋・茶屋（次の任務の持ち物）、鍛冶屋（小判で永続強化）、呉服屋（着替え）、道場（的当て）、頭領の屋敷（記録）、社（おみくじ）。温泉や隠し小判（12枚）もある</li>
     <li><b>依</b>里の「！」の人は頼みごと（依頼）を持っている。受けると目当ての場所が画面の「依」の印で示される。壺は斬るかクナイで割ると小判が出ることも。「輪」の人は輪くぐりの修行（屋根渡り／鷹の輪くぐり）。「福」の福引き所では小判で色違いの装束やお守りが当たる。</li>
-    <li><b>旅</b>5つの地を順に抜ける。各地で敵を全滅させると出口（光の柱）が開く。出口に触れると巻物を1つ選べる。最後の地で城主を倒せば任務達成。倒れたら最初から。地形は毎回ちがう（「今日の任務」は今日だけ同じ）</li>
+    <li><b>旅</b>5つの地を順に抜ける。各地で敵を全滅させると出口（光の柱）が開く。出口に触れると巻物を1つ選べる。最後の地で城主を倒せば任務達成。倒れたら最初から。地形は毎回ちがう</li>
     <li><b>左</b>画面左側をドラッグで移動</li>
     <li><b>右</b>画面右側をドラッグで視点</li>
     <li><b>投</b>押したままドラッグで線の向きを変え、離すと線のとおりに飛ぶ。飛んでいる途中でもう一度押すと、その場で空中に止まる（最大3本）</li>
@@ -83,7 +83,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、敵の方へ少し曲がって飛び、貫通。1枚2ダメージ）／鎖鎌（鎌は手に持ったまま、鎖の先の分銅を投げる。当たった敵に鎖を巻きつけて引き寄せ、鎌で斬る。投を押している間は分銅を頭上で振り回し、近くの敵を打つ）／吹き矢（気づかれずに眠らせる）／煙玉（煙の中は敵から見えない）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.25</p></div>
+</div><p id="ver">Ver 0.26</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -1063,8 +1063,7 @@ function openDlg(title,note,rows,foot){state='shop';$('hud').hidden=true;$('dlg'
 function closeDlg(){if(state!=='shop')return;$('dlg').hidden=true;$('hud').hidden=false;state='play';last=performance.now()}
 const buy=(cost,fn)=>()=>{if(save.koban<cost){$('dlgN').textContent='小判が足りない…';return}save.koban-=cost;fn();saveNow();sfx('hit')};
 const MISSION_KIND=['盗賊の討伐','密書の奪還','山賊の掃討','からくり兵の破壊','城主の首を取れ','妖しの球の調査'];
-function boardMissions(){const r=makeRng(hashSeed(todaySeed(),save.board,31)),out=[],ks=[...MISSION_KIND];for(let i=0;i<3;i++){const seed=1+Math.floor(r()*999999),star=i+1;out.push({seed,star,name:ks.splice(Math.floor(r()*ks.length),1)[0]})}
- out.push({seed:todaySeed(),star:2,daily:true,name:'今日の任務（今日は誰でも同じ地形）'});return out}
+function boardMissions(){const r=makeRng(hashSeed(todaySeed(),save.board,31)),out=[],ks=[...MISSION_KIND];for(let i=0;i<3;i++){const seed=1+Math.floor(r()*999999),star=i+1;out.push({seed,star,name:ks.splice(Math.floor(r()*ks.length),1)[0]})}return out}
 function regionsOf(seed){const r=makeRng(hashSeed(seed,99)),o=['take','machi','mizu','shima'];for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 const MULT=[1,1.5,2.2],stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function carryText(){const it=[];if(save.items.doll)it.push('身代わり人形');if(save.items.copy)it.push('巻物の写し');if(save.items.dango)it.push('三色団子');if(save.onsen)it.push('温泉の加護');if(save.fortune>1)it.push(`おみくじ（小判×${save.fortune}）`);
