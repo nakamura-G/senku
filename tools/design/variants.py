@@ -1,0 +1,38 @@
+SAKURA=dict(label='桜くノ一',note='桜柄の振袖に背中の大きな帯結び。花のかんざしと高い結い髪',main='#ffe6ef',main2='#ff8fb3',acc='#e8336d',skin='#fde3d2',hair='#3a2240',eye='#e0457b',
+      hair_style='pony',bangs='swept',face='open',mouth='open',cute=True,sleeve='furisode',skirt='pleat',skirt_col='m2',skirt_trim='#e8336d',sakura='#ff9fc0',obi_bow=True,obi_h=.26,belt='a',obi_cord='#ffd34d',
+      collar='#e8336d',legs='socks',wrap='#ffffff',pants='m',zori=True,weapon='kodachi',saya='#7a1f3d',acc_list=['kanzashi'],kanzashi='#ff6f9f',bare_hands=True)
+M=dict(male=True,build=1.12)
+V={
+'kuno':[SAKURA,
+ dict(label='藤のくノ一',note='藤色の振袖にお団子ふたつ。垂れ下がる藤の花かんざしと扇',main='#e9defa',main2='#9b7fd9',acc='#6f4fc4',skin='#fde3d2',hair='#2f2140',eye='#8a5cff',
+      hair_style='odango',bangs='blunt',face='open',mouth='open',cute=True,sleeve='furisode',skirt='pleat',skirt_col='m2',skirt_trim='#6f4fc4',sakura='#c9b2ff',obi_bow=True,obi_h=.24,belt='a',obi_cord='#ffd34d',
+      collar='#6f4fc4',legs='socks',wrap='#ffffff',pants='m',zori=True,weapon='fan',acc_list=['kanzashi'],kanzashi='#b48cff',bare_hands=True),
+ dict(label='金魚のくノ一',note='赤と白の金魚柄。ひれのような大きなリボンのサイドテールに鈴',main='#fff4ef',main2='#f04a3a',acc='#e3262f',skin='#fde3d2',hair='#2a1a1a',eye='#ff4a4a',
+      hair_style='side',bangs='swept',face='open',mouth='cat',cute=True,sleeve='furisode',skirt='pleat',skirt_col='m2',skirt_trim='#ffffff',dots='#f04a3a',obi_bow=True,obi_h=.22,belt='#ffcf3f',obi_cord='#e3262f',
+      collar='#e3262f',legs='socks',wrap='#ffffff',pants='m',zori=True,weapon='kodachi',saya='#7a1010',acc_list=['ribbon','bells_hair'],ribbon='#ff5a5a',bare_hands=True,bells=True),
+ dict(label='雪うさぎのくノ一',note='長い耳の白い頭巾に紅白の装束。ふわふわの襟巻きと苦無',main='#ffffff',main2='#e8e6f0',acc='#e3262f',skin='#fde3d2',hair='#3a2a30',eye='#e3262f',
+      hair_style='short',headwear='hoodbunny',face='open',mouth='open',cute=True,sleeve='normal',skirt='pleat',skirt_col='a',skirt_trim='#ffffff',obi_h=.2,belt='#e3262f',obi_cord='#ffd34d',collar='#e3262f',
+      legs='socks',wrap='#ffffff',pants='m2',guard='#e3262f',glove='#ffffff',weapon='kunai',back='scarf',acc_list=[]),
+],
+'iga':[
+ dict(M,label='伊賀・紅襟',note='黒紺の頭巾と口布、赤い襟巻き。鋭い目つきの王道の忍び',main='#1f2a44',main2='#2d3c5e',acc='#e0412f',skin='#efc7a8',hair='#1a1622',eye='#c0392b',headwear='hood',face='mask',weapon='ninjato',back='scarf',belt='#2a2530',collar='#3c4d74'),
+ dict(M,label='伊賀・白狼',note='銀の逆立つ髪に白装束、氷色の長い襟巻き。冷たい目の一匹狼',main='#e9eef4',main2='#9fb0c4',acc='#4aa8e8',skin='#efcbb0',hair='#d5dde6',eye='#2f8fd8',hair_style='short',bangs='spiky',face='open',mouth='smirk',
+      weapon='ninjato',saya='#2a3448',back='scarf_long',belt='#2a3448',collar='#4aa8e8',wrap='#2a3448',guard='#2a3448',glove='#2a3448',brow='#8a98a8'),
+ dict(M,label='伊賀・黒金',note='黒と金の装束に鬼の口当て。夜に溶ける暗殺者',main='#18161c',main2='#2a2630',acc='#e8b83a',skin='#ecc4a4',hair='#18161c',eye='#e8b83a',headwear='hood',face='oni',mask_col='#b8251f',weapon='ninjato',saya='#e8b83a',
+      back='scarf',belt='#e8b83a',collar='#e8b83a',guard='#e8b83a',wrap='#4a4452',crest='#e8b83a'),
+],
+'koga':[
+ dict(M,label='甲賀・からくり',note='額にゴーグル、道具入れの帯と鎖鎌。無口な道具の職人',main='#4f5a2e',main2='#68763d',acc='#f0a830',skin='#e6b994',hair='#3b2a1e',eye='#d38b1c',hair_style='short',bangs='spiky',headwear='goggle',face='mask',mask_col='#3b3a2a',
+      weapon='kama',back='band',belt='a',bandolier='pouch',guard='#6b4428',build=1.18),
+ dict(M,label='甲賀・火薬師',note='赤い手ぬぐいに焙烙玉をずらり。不敵に笑う爆破担当',main='#8a3a22',main2='#5a2a1c',acc='#d8342c',skin='#e3b48c',hair='#2a1f18',eye='#e86a1a',hair_style='short',bangs='spiky',headwear='bandana',face='open',mouth='grin',
+      weapon='kama',belt='#2a2530',bandolier='bomb',guard='#3a2a20',collar='#f0a830',build=1.18),
+ dict(M,label='甲賀・鉄壁',note='鈍色の籠手と鎖の襟、黒い口布。大柄な守りの忍び',main='#3a3f48',main2='#2a2e36',acc='#9aa4b0',skin='#e0b28c',hair='#20242a',eye='#9a6af0',hair_style='short',bangs='spiky',face='mask',mask_col='#15171c',
+      weapon='kunai',back='band',belt='#9aa4b0',guard='#9aa4b0',glove='#15171c',collar='#9aa4b0',wrap='#5a606a',build=1.25),
+],
+'taka':[
+ dict(M,label='鷹匠・笠と蓑',note='笠と蓑の山の忍び。籠手に相棒の鷹',main='#36513a',main2='#4c6f50',acc='#c8862e',skin='#e6bf9c',hair='#2c2420',eye='#3d8a5a',headwear='kasa',face='mask',mask_col='#4a3a2c',hawk=True,back='mino',belt='#6b4428',guard='#6b4428'),
+ dict(M,label='鷹匠・烏天狗',note='黒い羽の外套に天狗面、逆立つ黒髪。黒い鷹を従える',main='#1e1c26',main2='#2e2a38',acc='#3a3448',skin='#ecc4a4',hair='#14121a',eye='#d8342c',hair_style='short',bangs='spiky',face='open',mouth='smirk',hawk=True,hawk_col='#2a2630',hawk_head='#d8342c',
+      back='feather',belt='#d8342c',guard='#d8342c',collar='#d8342c',acc_list=['tengu']),
+ dict(M,label='鷹匠・雪山',note='毛皮の頭巾と外套。白い鷹と雪山を渡る寡黙な狩人',main='#5a6a7a',main2='#46525e',acc='#b9aa98',skin='#eec9ae',hair='#3a2e26',eye='#4a8ac8',headwear='furhood',face='mask',mask_col='#46525e',hawk=True,hawk_col='#e8e4dc',hawk_head='#f6f3ee',
+      back='fur',belt='#6b4428',guard='#6b4428',wrap='#8a7a68'),
+]}

@@ -88,6 +88,14 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 デザインの決定稿（2D）は claude.ai のデザインキャンバス「閃駆 キャラデザ案」の「決定稿」ボード。性能差はまだ付けていない。
 
+### キャラデザの進め方（2Dの案出し）
+
+- 正面図はコードで描く：`tools/design/gen2.py`（描画）、`tools/design/variants.py`（各案の配色・髪型・装備の設定）。
+- `python3 tools/design/make_sheet.py` で `docs/design/characters.html`（決定稿＋全案の一覧）を作る。プッシュすると作者がiPhoneで
+  https://nakamura-g.github.io/senku/docs/design/characters.html を開いて見られる。新しい案を出すときは variants.py に追加して一覧を作り直し、
+  作者に選んでもらってから3D（chars.js）に反映する。作者に見せる前に、ヘッドレスChromeでスクリーンショットを撮って自分でも確認する。
+- 3Dの見た目は `tools/shot.py` か、chars.js の4人を並べて撮って確認する。
+
 ## はまりどころ（過去の不具合）
 
 - CSSで `display` を指定した要素は `hidden` 属性が効かない → `[hidden]{display:none!important}` を消さない。
