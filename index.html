@@ -24,12 +24,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(100deg,rgba(8,12,20,.88),rgba(8,12,20,.55) 60%,rgba(8,12,20,.2));overflow:auto}
+#ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(100deg,rgba(8,12,20,.88),rgba(8,12,20,.55) 60%,rgba(8,12,20,.2))}
 #ov .in{max-width:760px;width:100%}
-#ov h1{font:900 clamp(44px,9vw,84px)/1 "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;margin:0;letter-spacing:.04em}
+#ov h1{font:900 clamp(38px,9vh,76px)/1 "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;margin:0;letter-spacing:.04em}
 #ov h1 span{color:var(--acc)}
 #ov p.sub{margin:.4em 0 1em;font-size:17px;opacity:.85}
-#ov ul{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 22px;font-size:14px}
+#ov ul{list-style:none;margin:0;display:grid;gap:7px;font-size:13px;line-height:1.5;max-height:calc(100dvh - 40px);overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px}
+#ov .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px 28px;align-items:center;max-width:1000px;width:100%;max-height:100%}
+#ov .in:has(#howto[hidden]){grid-template-columns:1fr;max-width:520px}
+#ov .lead{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 #ov li b{display:inline-block;min-width:2.2em;color:var(--acc);font-weight:900}
 #go{font:700 18px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;color:#fff;background:var(--acc);border:0;border-radius:999px;padding:12px 34px;min-height:48px;cursor:pointer}
 #go:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -39,9 +42,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 #err{background:#3a0d0d;border:1px solid #ff5a36;border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 </style>
 <div id="ov"><div class="in">
+ <div class="lead">
   <h1>閃<span>駆</span></h1>
   <p class="sub" id="sub">投げて、飛んで、斬る。高機動アクションの試作版</p>
   <p id="stats" hidden></p>
+  <p id="err" hidden></p>
+  <button id="go">はじめる</button>
+  <p id="note">ホーム画面から開くと全画面。一度オンラインで開けば機内モードでも遊べます。操作説明は右側をスクロール。</p>
+ </div>
   <ul id="howto">
     <li><b>左</b>画面左側をドラッグで移動</li>
     <li><b>右</b>画面右側をドラッグで視点</li>
@@ -52,13 +60,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>水</b>池の上を走れるが、だんだん沈む。沈むと泳ぎになり、水面近くでは竹筒で息ができて敵に見つからない。深く潜ると息が減る。泳ぎ中は跳で水から飛び出し、技で潜る</li>
     <li><b>蜘</b>水蜘蛛のオン／オフ。オンなら水の上を沈まずに歩ける（少し遅くなる）</li>
     <li><b>壁</b>空中で壁に触れると張り付く。跳で反対側へ壁蹴り、スティックを壁と逆に倒すと離れる</li>
+    <li><b>鷹</b>鷹を呼んで掴まり、空を飛ぶ（約7秒）。視点の向きへ進み、スティック上で加速・下で減速、左右で横移動。跳で手を離す。使ったあと15秒待ち</li>
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
     <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ先で爆発）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
   </ul>
-  <p id="err" hidden></p>
-  <button id="go">はじめる</button>
-  <p id="note">ホーム画面から開くと全画面になります。一度オンラインで開けば機内モードでも遊べます。クナイは壁に刺さるか、遠くまで飛ぶと空中に止まります。敵に刺さったクナイへ飛ぶと自動で斬ります。横向き推奨。</p>
-</div><p id="ver">Ver 0.11</p></div>
+</div><p id="ver">Ver 0.12</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -396,7 +402,7 @@ bindBtn('bAtk',attack,'atk');bindBtn('bSwap',swapW);bindBtn('bMizu',toggleMizu);
  const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(kunais[kunais.length-1]));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k'){if(!stopK())throwW()}if(k==='q')swapW();if(k==='l')warpTo(kunais[kunais.length-1]);if(k==='u')skill()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
 // ---- game flow
 let state='title';
