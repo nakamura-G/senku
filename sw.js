@@ -1,5 +1,5 @@
 // 閃駆 offline cache. Bump VERSION when you upload a new index.html.
-const VERSION = 'senku-v10';
+const VERSION = 'senku-v11';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
