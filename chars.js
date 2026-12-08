@@ -10,24 +10,24 @@
   // ---------- characters ----------
   const DEFS = {
     iga: {
-      name: '伊賀流', tag: '黒装束に赤い襟巻き。忍刀を背負う正統派の忍び',
-      scale: 1, build: 1, cloth: 0x1b2232, cloth2: 0x232c3f, accent: 0xd23c26, skin: 0xe2b896,
-      wrap: 0x39435a, metal: 0xc3ccd6, glove: 0x15181f, head: 'hood', blade: 'ninjato', chain: 'scarf'
+      name: '伊賀流', tag: '紅襟。黒紺の頭巾と口布に赤い襟巻き、忍刀を背負う王道の忍び',
+      scale: 1, build: 1.05, cloth: 0x1f2a44, cloth2: 0x2d3c5e, accent: 0xe0412f, skin: 0xefc7a8,
+      wrap: 0x8a94a6, metal: 0xcfd8e3, glove: 0x15181f, head: 'hood', blade: 'ninjato', chain: 'scarf', male: true
     },
     koga: {
-      name: '甲賀流', tag: '鉢巻に鎖鎌、道具を詰めた帯。がっしりした体格',
-      scale: 1.03, build: 1.13, cloth: 0x4a4932, cloth2: 0x3d3c29, accent: 0xd39a36, skin: 0xd8a882,
-      wrap: 0x6d6a4c, metal: 0xaab0b6, glove: 0x5a3c24, head: 'band', blade: 'kama', chain: 'band'
+      name: '甲賀流', tag: 'からくり。額にゴーグル、道具入れの帯と鎖鎌の大柄な職人',
+      scale: 1.04, build: 1.16, cloth: 0x4f5a2e, cloth2: 0x68763d, accent: 0xf0a830, skin: 0xe6b994,
+      wrap: 0x9aa58a, metal: 0xb9c0c7, glove: 0x2a2530, head: 'band', blade: 'kama', chain: 'band', male: true
     },
     kuno: {
-      name: 'くノ一', tag: '二刀の小太刀と長い黒髪。しなやかで素早い身のこなし',
-      scale: 0.95, build: 0.86, cloth: 0x2a1f36, cloth2: 0x3b2b4c, accent: 0xd43470, skin: 0xefc6a6,
-      wrap: 0x221a2c, metal: 0xd3d8de, glove: 0x2a1f36, head: 'hair', blade: 'kodachi', chain: 'tail', dual: true
+      name: 'くノ一', tag: '桜。桜柄の振袖に背中の大きな帯結び、花のかんざしと高い結い髪',
+      scale: 0.95, build: 0.86, cloth: 0xffe6ef, cloth2: 0xff8fb3, accent: 0xe8336d, skin: 0xfde3d2,
+      wrap: 0xffffff, metal: 0xe3e7ec, glove: 0xfde3d2, head: 'hair', blade: 'kodachi', chain: 'tail', dual: true, hair: 0x3a2240
     },
     taka: {
-      name: '鷹匠', tag: '笠と蓑をまとい、革の籠手に鷹を乗せた山の忍び',
-      scale: 1.01, build: 1, cloth: 0x3c4a2c, cloth2: 0x4e4130, accent: 0xb5752f, skin: 0xd9ab84,
-      wrap: 0x6b5a3e, metal: 0xb3b8bd, glove: 0x6a4428, head: 'kasa', blade: 'nata', chain: 'none', perch: true
+      name: '鷹匠', tag: '笠と蓑。山に暮らす忍びで、革の籠手に相棒の鷹を乗せる',
+      scale: 1.01, build: 1.05, cloth: 0x36513a, cloth2: 0x4c6f50, accent: 0xc8862e, skin: 0xe6bf9c,
+      wrap: 0x9aaa94, metal: 0xc9ced3, glove: 0x2a2530, head: 'kasa', blade: 'nata', chain: 'none', perch: true, male: true
     }
   };
 
@@ -124,10 +124,10 @@
   function build(key) {
     const d = DEFS[key] || DEFS.iga, S = d.scale, B = d.build;
     const mc = std(d.cloth, .85), mc2 = std(d.cloth2, .82), ma = std(d.accent, .6), ms = std(d.skin, .62), mm = std(d.metal, .28, .85),
-      mw = std(d.wrap, .9), mdk = std(0x111318, .55), mg = std(d.glove, .7), mhair = std(0x15110f, .5), meye = std(0x121214, .3), mwhite = std(0xf3efe6, .5);
+      mw = std(d.wrap, .9), mdk = std(0x111318, .55), mg = std(d.glove, .7), mhair = std(d.hair || 0x15110f, .5), meye = std(0x121214, .3), mwhite = std(0xf3efe6, .5);
     const root = new T.Group(), body = G(root, 0, .95 * S, 0); body.scale.setScalar(S);
     const J = { body };
-    J.pelvis = G(body); J.spine = G(J.pelvis, 0, .07, 0); J.chest = G(J.spine, 0, .2, 0); J.neck = G(J.chest, 0, .27, 0); J.head = G(J.neck, 0, .075, 0); J.head.scale.setScalar(1.1);
+    J.pelvis = G(body); J.spine = G(J.pelvis, 0, .07, 0); J.chest = G(J.spine, 0, .2, 0); J.neck = G(J.chest, 0, .27, 0); J.head = G(J.neck, 0, .075, 0); J.head.scale.setScalar(1.28);
     const sw = .185 * B, hw = .095 * B;
     J.shL = G(J.chest, sw, .2, 0); J.elL = G(J.shL, 0, -.28, 0); J.haL = G(J.elL, 0, -.245, 0);
     J.shR = G(J.chest, -sw, .2, 0); J.elR = G(J.shR, 0, -.28, 0); J.haR = G(J.elR, 0, -.245, 0);
@@ -147,9 +147,18 @@
       M(cyl(.152 * B, .15 * B, .13, 20), ma, J.spine, 0, .03, 0, { s: [1, 1, .82] });
       M(cyl(.156 * B, .156 * B, .02, 20), mdk, J.spine, 0, .03, 0, { s: [1, 1, .84] });
       const bow = G(J.spine, 0, .05, -.13);                                         // obi bow at the back
-      M(sph(.07, 12, 8), ma, bow, .07, .02, -.02, { s: [1, .7, .4], r: [0, 0, .5] });
-      M(sph(.07, 12, 8), ma, bow, -.07, .02, -.02, { s: [1, .7, .4], r: [0, 0, -.5] });
-      M(sph(.035, 10, 8), ma, bow, 0, .01, -.03);
+      for (const sg of [1, -1]) {
+        M(sph(.11, 14, 10), ma, bow, sg * .13, .04, -.03, { s: [1.15, .75, .35], r: [0, 0, sg * .45] });
+        M(box(.06, .22, .015), ma, bow, sg * .07, -.13, -.03, { r: [0, 0, sg * .35] });
+      }
+      M(sph(.045, 10, 8), std(0xffd34d, .5), bow, 0, .01, -.04);
+      M(cyl(.154 * B, .152 * B, .015, 20), std(0xffd34d, .5), J.spine, 0, .03, 0, { s: [1, 1, .85] });          // obi cord
+      M(new T.CylinderGeometry(.155 * B, .3, .3, 22, 1, true), mc2, J.pelvis, 0, -.16, 0, { s: [1, 1, .85] });   // pleated skirt
+      M(new T.TorusGeometry(.3, .012, 6, 28), ma, J.pelvis, 0, -.31, 0, { r: [PI / 2, 0, 0], s: [1, .85, 1] });
+      const kz = G(J.head, -.075, .19, .02);                                                                      // sakura kanzashi
+      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; M(sph(.017, 8, 6), std(0xff7fa8, .6), kz, Math.cos(a) * .018, Math.sin(a) * .018, .01); }
+      M(sph(.01, 6, 5), std(0xffe08a, .5), kz, 0, 0, .02);
+      for (let i = 0; i < 3; i++) { M(cyl(.002, .002, .06 + i * .02, 4), std(0xd9a520, .4, .6), kz, .012 + i * .01, -.04 - i * .01, 0); M(sph(.006, 6, 5), std(0xff7fa8, .6), kz, .012 + i * .01, -.075 - i * .02, 0); }
     } else {
       M(cyl(.148 * B, .145 * B, .06, 20), key === 'taka' ? std(0x5a3a22, .7) : key === 'koga' ? ma : mw, J.spine, 0, .01, 0, { s: [1, 1, .84] });
       if (key === 'iga') M(box(.05, .05, .02), ma, J.spine, .06, .01, .125, { r: [0, 0, .3] });
@@ -157,10 +166,20 @@
     // neck and head
     M(cyl(.045, .052, .1, 10), key === 'kuno' ? ms : mc, J.neck, 0, .02, 0);
     M(sph(.108, 20, 16), ms, J.head, 0, .1, 0, { s: [.93, 1.05, 1] });
-    M(box(.024, .012, .01), meye, J.head, .038, .098, .1); M(box(.024, .012, .01), meye, J.head, -.038, .098, .1);
-    M(box(.008, .007, .005), mwhite, J.head, .043, .1, .106); M(box(.008, .007, .005), mwhite, J.head, -.033, .1, .106);
-    M(box(.034, .008, .01), key === 'kuno' ? mhair : mc, J.head, .04, .118, .1, { r: [0, 0, -.12] });
-    M(box(.034, .008, .01), key === 'kuno' ? mhair : mc, J.head, -.04, .118, .1, { r: [0, 0, .12] });
+    for (const sg of [1, -1]) {
+      if (d.male) {
+        M(sph(.012, 10, 8), meye, J.head, sg * .037, .098, .101, { s: [1.15, .85, .45] });
+        M(sph(.0035, 6, 5), mwhite, J.head, sg * .033, .101, .106);
+        M(box(.04, .012, .012), std(0x1a1418, .6), J.head, sg * .04, .116, .101, { r: [0, 0, sg * .32] });          // heavy angled brow
+      } else {
+        M(sph(.012, 10, 8), meye, J.head, sg * .036, .097, .101, { s: [.95, 1.3, .45] });
+        M(sph(.004, 6, 5), mwhite, J.head, sg * .032, .102, .107);
+        M(box(.012, .003, .003), meye, J.head, sg * .05, .108, .1, { r: [0, 0, sg * .6] });                          // lashes
+        M(box(.03, .005, .006), mhair, J.head, sg * .038, .121, .1, { r: [0, 0, -sg * .1] });
+        M(sph(.012, 8, 6), std(0xff9aa8, .8), J.head, sg * .055, .075, .09, { s: [1.2, .55, .3] });                  // soft cheeks
+      }
+    }
+    if (!d.male) M(new T.TorusGeometry(.012, .003, 5, 10, PI), std(0x9a3a4a, .6), J.head, 0, .063, .104, { r: [0, 0, PI] });
 
     if (d.head === 'hood' || d.head === 'kasa') {
       M(sph(.122, 22, 12, 0, TAU, 0, PI * .44), mc, J.head, 0, .1, 0, { s: [.95, 1.05, 1.02] });             // hood top
@@ -172,6 +191,7 @@
       M(sph(.118, 20, 10, 0, TAU, 0, PI * .43), mhair, J.head, 0, .1, 0, { s: [.95, 1.06, 1.02] });
       for (let i = 0; i < 7; i++) { const a = -1.1 + i * .37; M(new T.ConeGeometry(.03, .09, 5), mhair, J.head, Math.sin(a) * .07, .205, Math.cos(a) * .05 - .02, { r: [-.5 + Math.cos(a) * .3, 0, -Math.sin(a) * .6] }); }
       M(cyl(.118, .118, .03, 22, true), ma, J.head, 0, .135, 0, { s: [.96, 1, 1.03] });                          // headband
+      for (const sg of [1, -1]) { M(cyl(.03, .03, .02, 14), std(0x9fe0ff, .15, .3), J.head, sg * .04, .15, .112, { r: [PI / 2, 0, 0] }); M(new T.TorusGeometry(.031, .006, 6, 16), std(0xd8a030, .4, .6), J.head, sg * .04, .15, .121); }
       M(box(.05, .022, .01), mm, J.head, 0, .135, .118);                                                         // metal plate
       M(sph(.115, 22, 10, 0, TAU, PI * .55, PI * .4), mc2, J.head, 0, .1, 0, { s: [.96, 1.05, 1.03] });          // half mask
     }
@@ -181,7 +201,6 @@
       M(box(.18, .05, .03), mhair, J.head, 0, .165, .095, { r: [-.35, 0, 0] });                                   // bangs
       M(box(.04, .12, .03), mhair, J.head, .095, .09, .05, { r: [0, 0, .12] }); M(box(.04, .12, .03), mhair, J.head, -.095, .09, .05, { r: [0, 0, -.12] });
       M(new T.TorusGeometry(.03, .012, 6, 14), ma, J.head, 0, .2, -.09, { r: [.9, 0, 0] });                        // hair tie
-      M(sph(.115, 22, 10, 0, TAU, PI * .58, PI * .36), std(d.cloth2, .8), J.head, 0, .1, 0, { s: [.97, 1.05, 1.04] }); // half mask
     }
     if (d.head === 'kasa') {
       const hat = G(J.head, 0, .2, 0); hat.rotation.x = -.08;
@@ -206,7 +225,9 @@
         M(prof([[.078, -.24], [.08, -.2], [.07, -.04], [.062, 0]]), mg, el, 0, 0, 0);
         M(cyl(.082, .082, .025, 14), std(0x4a2e1a, .7), el, 0, -.2, 0);
       } else if (key === 'kuno') {
-        M(new T.CylinderGeometry(.05, .075, .12, 14, 1, true), std(d.cloth2, .8), sh, 0, -.25, 0);          // flared sleeve end
+        M(box(.05, .34, .2), mc, el, 0, -.1, -.07);                                                        // long furisode sleeve
+        M(box(.052, .018, .2), ma, el, 0, -.27, -.07);
+        M(sph(.016, 8, 6), std(0xff9fc0, .7), el, .027, -.08, -.06, { s: [.4, 1, 1] });
         M(prof([[.046, -.215], [.048, -.12], [.044, -.06]]), mc, el, 0, 0, 0);                              // arm cover
       } else {
         M(prof([[.052 * B, -.22], [.056 * B, -.12], [.05 * B, -.04]]), key === 'iga' ? mm : std(0x5a3c24, .75), el, 0, 0, 0);   // tekko guard
@@ -220,13 +241,14 @@
     // legs
     for (const s of ['L', 'R']) {
       const hp = J['hip' + s], kn = J['kn' + s], an = J['an' + s];
-      M(limbGeo(.09 * B, .072 * B, .41), mc2, hp, 0, -.02, 0);
+      M(limbGeo(.09 * B, .072 * B, .41), key === 'kuno' ? mc : mc2, hp, 0, -.02, 0);
       M(sph(.064 * B, 12, 8), mc2, kn);
       if (key === 'koga') M(sph(.06, 12, 8, 0, TAU, 0, PI / 2), std(0x5a3c24, .7), kn, 0, 0, .025, { r: [PI / 2, 0, 0], s: [1, 1, .6] });
       M(limbGeo(.062 * B, .045 * B, .4), mc2, kn, 0, -.01, 0);
       M(prof([[.05 * B, -.39], [.062 * B, -.3], [.066 * B, -.16], [.058 * B, -.06]]), mw, kn, 0, 0, 0);              // leg wraps
       for (let i = 0; i < 4; i++) M(cyl(.064 * B, .064 * B, .006, 14), mdk, kn, 0, -.1 - i * .075, 0, { r: [.18, 0, 0] });
-      M(box(.085, .06, .2), mdk, an, 0, -.03, .045);                                                               // tabi
+      M(box(.085, .06, .2), mdk, an, 0, -.03, .045);
+      if (key === 'kuno') { M(box(.09, .015, .22), std(0xc9a46a, .8), an, 0, -.065, .045); M(cyl(.066 * B, .066 * B, .02, 14), ma, kn, 0, -.06, 0); }                                                               // tabi
       M(box(.03, .045, .04), mdk, an, .022 * (s === 'L' ? 1 : -1), -.035, .15);
     }
 

@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
     <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
   </ul>
-</div><p id="ver">Ver 0.17</p></div>
+</div><p id="ver">Ver 0.18</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -108,14 +108,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 #fl,#hv{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4}
 #fl{background:radial-gradient(circle,rgba(255,255,255,.0) 30%,rgba(255,220,200,.6))}
 #hv{background:radial-gradient(circle,transparent 45%,rgba(220,20,20,.65))}
+#menuBtn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:var(--glass);color:#fff;pointer-events:auto;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#menuBtn span,#menuBtn span::before,#menuBtn span::after{display:block;width:18px;height:2.5px;border-radius:2px;background:#fff;position:relative}
+#menuBtn span::before,#menuBtn span::after{content:"";position:absolute;left:0}#menuBtn span::before{top:-6px}#menuBtn span::after{top:6px}
+#menu{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(6,10,16,.62);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#menu .panel{width:min(560px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#141b26;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px;display:grid;gap:12px}
+#menu h2{margin:0;font-size:20px}#menu h3{margin:0;font-size:13px;opacity:.7;font-weight:700}
+#menu .grp{display:flex;flex-wrap:wrap;gap:8px}
+#menu button{font:700 14px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+#menu button[aria-checked=true],#menu button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#menu .main{display:flex;gap:8px;flex-wrap:wrap}#menu #mResume{background:var(--acc);border-color:var(--acc);color:#fff}
 #rotlock{position:fixed;inset:0;z-index:60;display:none;place-items:center;text-align:center;background:#0b1118;padding:24px}
 #rotlock svg{width:84px;height:84px;margin-bottom:14px;animation:tilt 2.4s ease-in-out infinite}
 #rotlock p{font-size:20px;font-weight:900;margin:0 0 4px}#rotlock small{opacity:.65}
 @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rotlock{display:grid}}
 </style>
+<div id="menu" hidden><div class="panel" role="dialog" aria-label="メニュー">
+  <h2>メニュー</h2>
+  <h3>キャラクター</h3>
+  <div class="grp" id="mChars" role="radiogroup" aria-label="キャラクター"></div>
+  <div class="main"><button id="mResume" type="button">ゲームに戻る</button><button id="mTitle" type="button">タイトルへ</button></div>
+  <h3>デバッグ</h3>
+  <div class="grp"><button id="dGod" type="button" aria-pressed="false">無敵</button><button id="dHeal" type="button">体力全回復</button><button id="dWave" type="button">敵を全滅（次の波へ）</button></div>
+</div></div>
 <div id="uw"></div><div id="fl"></div><div id="hv"></div>
 <div id="hud" hidden>
+  <button id="menuBtn" type="button" aria-label="メニューを開く"><span></span></button>
   <div id="top"><div class="bar"><i id="hp"></i></div><div class="bar" id="brw" hidden style="width:min(22vw,120px)"><i id="br" style="background:linear-gradient(90deg,#5ec8f0,#c8f3ff)"></i></div><span id="sc">0</span><span id="ch"></span><span id="wv"></span></div>
   <div id="xh"></div>
   <div id="mks"></div>
@@ -194,7 +213,7 @@ const pl=new THREE.Group(),tail={rotation:{x:0}};
 let charKey='iga';try{const k=localStorage.getItem('senku-char');if(NinjaRig.DEFS[k])charKey=k}catch(_){}
 let rig=NinjaRig.build(charKey);pl.add(rig.root);scene.add(rig.chainGroup);
 function setChar(k){if(!NinjaRig.DEFS[k])return;charKey=k;rig.dispose();rig=NinjaRig.build(k);pl.add(rig.root);scene.add(rig.chainGroup);try{localStorage.setItem('senku-char',k)}catch(_){}
- document.querySelectorAll('#chars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));$('ctag').textContent=NinjaRig.DEFS[k].tag;showT=0}
+ document.querySelectorAll('#chars button,#mChars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));$('ctag').textContent=NinjaRig.DEFS[k].tag;showT=0}
 const kite=new THREE.Group(),kiteRoot=new THREE.Group();
 {const sh=new THREE.Shape();sh.moveTo(0,1.1);sh.lineTo(.85,0);sh.lineTo(0,-1.25);sh.lineTo(-.85,0);sh.closePath();
  const sail=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0xe9e1cd,side:THREE.DoubleSide,roughness:.8}));sail.castShadow=true;
@@ -289,7 +308,8 @@ function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0));
   if(!gone&&P.inv<=0&&p.distanceTo(pc)<.9){gone=true;hurt()}if(gone){scene.remove(o.m);orbs.splice(i,1)}}}
 function animMode(){if(carrying())return 'carry';if(hook&&hook.state==='pull')return 'pull';if(P.hang>0)return 'hang';if(P.cling)return 'cling';
  if(P.water==='swim'&&P.leap<=0)return P.dash>0?'dash':P.snork?'snork':'swim';if(P.slam)return 'slam';if(P.lunge>0)return 'lunge';if(P.glide)return 'glide';if(P.onGround)return 'ground';return 'air'}
-function hurt(){rig.play('hurt');P.hp--;P.inv=1;shake=.45;flash('hv',1);sfx('boom');if(P.hp<=0)gameOver()}
+let godMode=false;
+function hurt(){if(godMode)return;rig.play('hurt');P.hp--;P.inv=1;shake=.45;flash('hv',1);sfx('boom');if(P.hp<=0)gameOver()}
 
 // ---- kunai
 const kunais=[],kBlade=new THREE.ConeGeometry(.08,.5,6),kHand=new THREE.CylinderGeometry(.035,.035,.28,6),kRing=new THREE.TorusGeometry(.08,.025,6,12),kGlow=new THREE.SphereGeometry(.16,8,6);
@@ -438,12 +458,16 @@ bindBtn('bAtk',attack,'atk');bindBtn('bSwap',swapW);bindBtn('bMizu',toggleMizu);
  const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(lastWarp()));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k'){if(WEAP[wi].id==='bomb'&&bombsOut().length>=2)detonate();else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')summonHawk();if(k==='l')warpTo(lastWarp());if(k==='u')skill()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto,#menu .panel')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
 // ---- game flow
 let state='title';
 function reset(){enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];
  Object.assign(P,{hp:10,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;hawkCd=0;hawkM.visible=false;Object.assign(P,{hawk:null,water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);score=0;chain=0;wave=0;waveT=.6;playT=0;yaw=0;pitch=.12}
+function releaseInputs(){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();keys.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))}
+function openMenu(){if(state!=='play')return;releaseInputs();state='pause';$('menu').hidden=false;$('mResume').focus()}
+function closeMenu(){if(state!=='pause')return;$('menu').hidden=true;state='play';last=performance.now()}
+function toTitle(){$('menu').hidden=true;$('hud').hidden=true;reset();state='title';$('sub').textContent='投げて、飛んで、斬る。高機動アクションの試作版';$('stats').hidden=true;$('note').hidden=false;$('go').textContent='はじめる';$('ov').hidden=false}
 function gameOver(){state='over';$('hud').hidden=true;$('ov').hidden=false;$('sub').textContent='倒れた。';$('howto').hidden=true;$('note').hidden=true;
  const st=$('stats');st.hidden=false;st.textContent=`得点 ${score.toLocaleString()}　到達 第${wave}波　時間 ${Math.floor(playT/60)}:${String(Math.floor(playT%60)).padStart(2,'0')}`;$('go').textContent='もう一度'}
 $('go').addEventListener('click',()=>{initAudio();try{ac&&ac.resume()}catch(e){}reset();state='play';$('ov').hidden=true;$('hud').hidden=false});
@@ -519,11 +543,18 @@ function preview(dt){showT+=dt;if(showT>2.1){showT=0;rig.play(SHOW[showI++%SHOW.
  const wide=innerWidth>innerHeight*1.2,d=wide?3.6:4.4,h=1.25,cx=Math.sin(a)*d,cz=Math.cos(a)*d;camera.position.set(P.pos.x+cx,P.pos.y+h,P.pos.z+cz);
  const left=new V(-Math.cos(a),0,Math.sin(a)),tg=P.pos.clone().add(new V(0,.95,0)).addScaledVector(left,wide?-.85:0);camera.lookAt(tg);
  if(camera.fov!==42){camera.fov=42;camera.updateProjectionMatrix()}camPos.copy(camera.position)}
+{const mc=$('mChars');for(const k of NinjaRig.KEYS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('role','radio');b.textContent=NinjaRig.DEFS[k].name;b.addEventListener('click',()=>setChar(k));mc.appendChild(b)}}
+$('menuBtn').addEventListener('pointerdown',e=>{e.stopPropagation()});$('menuBtn').addEventListener('click',openMenu);$('mResume').addEventListener('click',closeMenu);$('mTitle').addEventListener('click',toTitle);
+$('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
+$('dGod').addEventListener('click',()=>{godMode=!godMode;$('dGod').setAttribute('aria-pressed',godMode)});
+$('dHeal').addEventListener('click',()=>{P.hp=10});
+$('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead)kill(e)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){state==='pause'?closeMenu():openMenu()}});
 {const box=$('chars');for(const k of NinjaRig.KEYS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('role','radio');b.textContent=NinjaRig.DEFS[k].name;b.addEventListener('click',()=>setChar(k));box.appendChild(b)}
  setChar(charKey);$('helpBtn').addEventListener('click',()=>{const h=$('howto');h.hidden=!h.hidden;$('helpBtn').textContent=h.hidden?'操作説明':'閉じる'})}
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const rdt=Math.min((now-last)/1000,.05);last=now;let dt=rdt;if(hitStop>0){hitStop-=rdt;dt*=.06}if(aim.id!==null&&state==='play')dt*=.3;
- if(portrait.matches){}else if(state==='play')update(dt,rdt);else preview(rdt);
+ if(portrait.matches||state==='pause'){}else if(state==='play')update(dt,rdt);else preview(rdt);
  if(state==='play')updateCamera(rdt);updAim();updFx(dt);waterTex.offset.x+=rdt*.015;waterTex.offset.y+=rdt*.008;
  {const cu=inPool(camera.position)&&camera.position.y<WY;if(cu!==uwOn){uwOn=cu;scene.fog.color.setHex(cu?0x1d5670:FOG);scene.fog.near=cu?1:45;scene.fog.far=cu?38:230;sky.visible=!cu;$('uw').style.opacity=cu?1:0}}sky.position.copy(camera.position);
  sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
