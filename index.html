@@ -70,9 +70,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>壁</b>空中で壁に触れると張り付く。跳で反対側へ壁蹴り、スティックを壁と逆に倒すと離れる</li>
     <li><b>鷹</b>鷹を呼んで掴まり、空を飛ぶ（約7秒）。視点の向きへ進み、スティック上で加速・下で減速、左右で横移動。跳で手を離す。使ったあと15秒待ち</li>
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
-    <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ先で爆発）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
+    <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
   </ul>
-</div><p id="ver">Ver 0.16</p></div>
+</div><p id="ver">Ver 0.17</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -200,9 +200,9 @@ const kite=new THREE.Group(),kiteRoot=new THREE.Group();
  const sail=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0xe9e1cd,side:THREE.DoubleSide,roughness:.8}));sail.castShadow=true;
  const mark=new THREE.Mesh(new THREE.CircleGeometry(.36,20),new THREE.MeshStandardMaterial({color:0xff5a36,side:THREE.DoubleSide}));mark.position.z=.01;
  kite.add(sail,mark,new THREE.Mesh(new THREE.BoxGeometry(.05,2.35,.05),mDark),new THREE.Mesh(new THREE.BoxGeometry(1.7,.05,.05),mDark))}
-kite.position.set(0,2.9,-.5);kite.rotation.x=-1.2;
+kite.position.set(0,1.2,0);kite.rotation.x=Math.PI/2;kite.scale.set(1.25,1.15,1);
 const kStr=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(0,2.15,.05),new V(0,2.9,-.5)]),new THREE.LineBasicMaterial({color:0x1b2230}));
-kiteRoot.add(kite,kStr);kiteRoot.visible=false;pl.add(kiteRoot);
+kStr.visible=false;kiteRoot.add(kite,kStr);kiteRoot.visible=false;pl.add(kiteRoot);
 const bambooG=new THREE.CylinderGeometry(.05,.05,1,8);bambooG.translate(0,.5,0);const bamboo=new THREE.Mesh(bambooG,new THREE.MeshStandardMaterial({color:0x6f9a3c,roughness:.6}));bamboo.visible=false;bamboo.castShadow=true;scene.add(bamboo);
 const SNORK_Y=WY-1.2,shallow=()=>P.pos.y>WY-1.7;
 const floats=new THREE.Group();for(const x of[-.24,.24]){const f=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.1,16),new THREE.MeshStandardMaterial({color:0x9a7a4e,roughness:.8}));f.position.set(x,.05,0);floats.add(f)}floats.visible=false;pl.add(floats);
@@ -313,7 +313,7 @@ const KICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 15.2 1
 function kTrail(a,b){const d=b.clone().sub(a),l=d.length();if(l<.05)return;const m=new THREE.Mesh(lnG,bm(0xffb07a,.9));m.position.copy(a);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());m.scale.set(2.4,l,2.4);
  addFx(m,.3,(o,k)=>{o.material.opacity=.9*(1-k);o.scale.x=o.scale.z=2.4*(1-k);if(k>=1)o.material.dispose()})}
 let throwCd=0;
-function throwK(fd,bomb){if(throwCd>0)return;throwCd=.16;if(kunais.length>=3)removeK(kunais[0]);
+function throwK(fd,bomb){if(throwCd>0)return;throwCd=.16;{const same=kunais.filter(k=>!!k.bomb===!!bomb);if(same.length>=(bomb?2:3))removeK(same[0])}
  const o=handPos();
  const dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),g=new THREE.Group(),b=new THREE.Mesh(kBlade,mMetal),hd=new THREE.Mesh(kHand,mDark),rg=new THREE.Mesh(kRing,mMetal),gl=new THREE.Mesh(kGlow,glowM);
  b.position.y=.25;hd.position.y=-.14;rg.position.y=-.32;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:bomb?0xffd23a:0xff8a5a,blending:add,depthWrite:false,depthTest:false,sizeAttenuation:false,transparent:true}));sp.scale.setScalar(.03);if(bomb){const tag=new THREE.Mesh(tagG,tagM);tag.position.set(0,-.12,.05);g.add(tag)}g.add(b,hd,rg,gl,sp);g.scale.setScalar(2);g.position.copy(o);g.quaternion.setFromUnitVectors(new V(0,1,0),dir);scene.add(g);
@@ -321,7 +321,9 @@ function throwK(fd,bomb){if(throwCd>0)return;throwCd=.16;if(kunais.length>=3)rem
  kunais.push({g,sp,mk,bomb:!!bomb,pos:o,dir,state:'fly',spd:K_V0,dist:0,n:null,enemy:null,off:null,sx:-999,sy:-999});P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('throw')}
 const tagG=new THREE.PlaneGeometry(.16,.3),tagM=new THREE.MeshBasicMaterial({color:0xffe3a0,side:THREE.DoubleSide});
 const WEAP=[{id:'kunai',name:'クナイ',range:62,col:0xff7a4a},{id:'bomb',name:'爆符',range:62,col:0xffd23a},{id:'hook',name:'鉤縄',range:45,col:0xd9c39a},{id:'shuri',name:'手裏剣',range:58,col:0xbfe3ff}];
-let wi=0,bombCd=0;
+let wi=0;
+const bombsOut=()=>kunais.filter(k=>k.bomb),lastWarp=()=>{for(let i=kunais.length-1;i>=0;i--)if(!kunais[i].bomb)return kunais[i];return null};
+function detonate(){const bs=bombsOut();if(!bs.length)return false;for(const k of bs){explode(k.pos.clone());removeK(k)}hitStop=Math.max(hitStop,.08);return true}
 const carrying=()=>!!(P.hawk&&P.hawk.ph==='carry');let hawkCd=0;
 const hawkM=new THREE.Group(),hawkWL=new THREE.Group(),hawkWR=new THREE.Group();
 {const bodyM=new THREE.MeshStandardMaterial({color:0x6b4a2e,roughness:.7}),wingM=new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.8,side:THREE.DoubleSide});
@@ -345,7 +347,7 @@ function splash(p){const c=new V(p.x,WY+.05,p.z);ringFX(c,3,0xd8f4ff);burst(c,14
 function swapW(){wi=(wi+1)%WEAP.length;$('wname').textContent=WEAP[wi].name;aimLn.material.color.setHex(WEAP[wi].col);sfx('throw')}
 function throwW(fd){const w=WEAP[wi];
  if(w.id==='kunai')throwK(fd);
- else if(w.id==='bomb'){if(bombCd>0){flash('hv',.25);return}bombCd=2.5;throwK(fd,true)}
+ else if(w.id==='bomb')throwK(fd,true);
  else if(w.id==='hook')throwHook(fd);
  else throwShuri(fd)}
 function explode(c){ringFX(c,7,0xffd23a);ringFX(c,5);burst(c,26,20);shake=Math.max(shake,.6);sfx('boom');
@@ -379,7 +381,7 @@ function updShuri(dt){for(let i=shuris.length-1;i>=0;i--){const s=shuris[i],st=7
  for(const e of enemies){if(e.dead||s.hit.has(e))continue;const t=raySph(s.pos,s.d,e.pos,e.r+.2,st);if(t!==null){s.hit.add(e);damage(e,1)}}
  const h=cast(s.pos,s.d,st,false);if(h||s.life<=0){if(h){s.pos.addScaledVector(s.d,h.t);burst(s.pos,4,6)}scene.remove(s.m);shuris.splice(i,1);continue}
  s.pos.addScaledVector(s.d,st);s.m.position.copy(s.pos);s.m.rotation.y+=dt*28;kTrail(pv,s.pos)}}
-function stopK(){for(let i=kunais.length-1;i>=0;i--){const k=kunais[i];if(k.state==='fly'){k.state='hover';ringFX(k.pos.clone(),1.4,0xffffff);sfx('throw');return true}}return false}
+function stopK(){if(WEAP[wi].id==='bomb')return false;for(let i=kunais.length-1;i>=0;i--){const k=kunais[i];if(k.state==='fly'&&!k.bomb){k.state='hover';ringFX(k.pos.clone(),1.4,0xffffff);sfx('throw');return true}}return false}
 function removeK(k){const i=kunais.indexOf(k);if(i<0)return;kunais.splice(i,1);scene.remove(k.g);k.mk.remove()}
 function updK(dt){for(const k of kunais){const pv=k.pos.clone(),wf=k.state==='fly';
  if(k.state==='fly'){const st=Math.min(k.spd*dt*(inPool(k.pos)&&k.pos.y<WY?.45:1),K_RANGE-k.dist+.01),h=cast(k.pos,k.dir,st,true);k.dist+=st;
@@ -391,18 +393,17 @@ function updK(dt){for(const k of kunais){const pv=k.pos.clone(),wf=k.state==='fl
  k.sp.scale.setScalar(k.state==='fly'?.032:.024+Math.sin(performance.now()*.009)*.007)}}
 function updMarkers(){const W=innerWidth,Hh=innerHeight;kunais.forEach((k,i)=>{const v=k.pos.clone().project(camera);let edge=false;
  if(v.z>1){v.x=-v.x;v.y=-v.y;edge=true}if(Math.abs(v.x)>.94||Math.abs(v.y)>.9){edge=true;const s=Math.max(Math.abs(v.x)/.94,Math.abs(v.y)/.9);v.x/=s;v.y/=s}
- k.sx=(v.x+1)/2*W;k.sy=(1-v.y)/2*Hh;k.mk.style.transform=`translate(${k.sx}px,${k.sy}px)`;k.mk.classList.toggle('edge',edge);const nx=i===kunais.length-1;k.mk.classList.toggle('next',nx);k.mk.lastChild.textContent=k.state==='fly'?Math.round(k.dist)+'m':nx?'飛':'';
+ k.sx=(v.x+1)/2*W;k.sy=(1-v.y)/2*Hh;k.mk.style.transform=`translate(${k.sx}px,${k.sy}px)`;k.mk.classList.toggle('edge',edge);const nx=k===lastWarp();k.mk.classList.toggle('next',nx);k.mk.lastChild.textContent=k.state==='fly'?Math.round(k.dist)+'m':k.bomb?'爆':nx?'飛':'';
  const v2=k.pos.clone().addScaledVector(k.dir,1).project(camera);let ang=Math.atan2(-(v2.y-v.y)*Hh,(v2.x-v.x)*W)*180/Math.PI+90;if(edge&&v.z<=1)ang=Math.atan2(-v.y*Hh,v.x*W)*180/Math.PI+90;k.mk.firstChild.style.setProperty('--r',ang+'deg')});
- [...$('pip').children].forEach((p,i)=>p.classList.toggle('off',i>=3-kunais.length))}
-function warpTo(k){if(!k||state!=='play')return;const from=P.pos.clone(),p=k.pos.clone();P.slam=false;P.lunge=0;let tgt=null;
+ {const isB=WEAP[wi].id==='bomb',cap=isB?2:3,used=isB?bombsOut().length:kunais.filter(k=>!k.bomb).length;[...$('pip').children].forEach((p,i)=>{p.style.display=i<cap?'':'none';p.classList.toggle('off',i>=cap-used)});$('wname').textContent=isB&&used>=2?'起爆':WEAP[wi].name}}
+function warpTo(k){if(!k||k.bomb||state!=='play')return;const from=P.pos.clone(),p=k.pos.clone();P.slam=false;P.lunge=0;let tgt=null;
  if(k.state==='enemy'){tgt=k.enemy;const hz=from.clone().sub(tgt.pos);hz.y=0;if(hz.lengthSq()<1e-4)hz.set(0,0,1);hz.normalize();
   P.pos.copy(tgt.pos).addScaledVector(hz,1.6);P.pos.y=tgt.pos.y-.9;P.vel.set(0,6,0)}
  else if(k.state==='box'){const n=k.n;if(n.y>.5){P.pos.copy(p);P.vel.set(k.dir.x*6,2,k.dir.z*6)}else if(n.y<-.5){P.pos.copy(p).add(new V(0,-H-.05,0));P.vel.set(0,-2,0)}
   else{P.pos.copy(p).addScaledVector(n,.45).add(new V(0,-.9,0));P.vel.copy(n).multiplyScalar(4).add(new V(0,9,0))}}
  else{P.pos.copy(p).add(new V(0,-.9,0));P.vel.copy(k.dir).multiplyScalar(11).add(new V(0,4,0))}
- depen();P.air=2;P.onGround=false;P.cling=null;if(carrying())releaseHawk();P.hangV.copy(P.vel).multiplyScalar(k.state==="hover"?.45:1);const bomb=k.bomb;P.vel.set(0,0,0);P.hang=.38;P.glide=false;trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));fovKick=16;flash('fl',.55);sfx('warp');removeK(k);hitStop=Math.max(hitStop,.035);
- if(tgt){lookToward(tgt.pos);P.facing=Math.atan2(tgt.pos.x-P.pos.x,tgt.pos.z-P.pos.z);damage(tgt,2);slashFX(2)}
- if(bomb)explode(P.pos.clone().add(new V(0,.9,0)))}
+ depen();P.air=2;P.onGround=false;P.cling=null;if(carrying())releaseHawk();P.hangV.copy(P.vel).multiplyScalar(k.state==="hover"?.45:1);P.vel.set(0,0,0);P.hang=.38;P.glide=false;trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));fovKick=16;flash('fl',.55);sfx('warp');removeK(k);hitStop=Math.max(hitStop,.035);
+ if(tgt){lookToward(tgt.pos);P.facing=Math.atan2(tgt.pos.x-P.pos.x,tgt.pos.z-P.pos.z);damage(tgt,2);slashFX(2)}}
 
 // ---- actions
 let atkCd=0,combo=0,comboT=0,pend=-1,skCd=0;
@@ -433,9 +434,9 @@ addEventListener('pointerup',up);addEventListener('pointercancel',up);
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
 bindBtn('bAtk',attack,'atk');bindBtn('bSwap',swapW);bindBtn('bMizu',toggleMizu);bindBtn('bHawk',summonHawk);bindBtn('bJump',jump,'jump');
-{const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;if(stopK()){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}b.classList.add('on');aim.id=e.pointerId;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
- const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(kunais[kunais.length-1]));
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k'){if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')summonHawk();if(k==='l')warpTo(kunais[kunais.length-1]);if(k==='u')skill()});
+{const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;if(WEAP[wi].id==='bomb'&&bombsOut().length>=2){detonate();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}if(stopK()){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}b.classList.add('on');aim.id=e.pointerId;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(lastWarp()));
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k'){if(WEAP[wi].id==='bomb'&&bombsOut().length>=2)detonate();else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')summonHawk();if(k==='l')warpTo(lastWarp());if(k==='u')skill()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
@@ -447,7 +448,7 @@ function gameOver(){state='over';$('hud').hidden=true;$('ov').hidden=false;$('su
  const st=$('stats');st.hidden=false;st.textContent=`得点 ${score.toLocaleString()}　到達 第${wave}波　時間 ${Math.floor(playT/60)}:${String(Math.floor(playT%60)).padStart(2,'0')}`;$('go').textContent='もう一度'}
 $('go').addEventListener('click',()=>{initAudio();try{ac&&ac.resume()}catch(e){}reset();state='play';$('ov').hidden=true;$('hud').hidden=false});
 
-function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c',WEAP[wi].id==='bomb'?Math.max(0,bombCd/2.5):0);atkCd-=dt;skCd-=dt;throwCd-=dt;comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
+function update(dt,rdt){playT+=rdt;atkCd-=dt;skCd-=dt;throwCd-=dt;comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
  if(holds.atk)attack();
  let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
  if(keys.has('arrowleft'))yaw+=rdt*2.6;if(keys.has('arrowright'))yaw-=rdt*2.6;if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+rdt*1.8);if(keys.has('arrowdown'))pitch=Math.max(-1.25,pitch-rdt*1.8);
@@ -498,7 +499,7 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
  if(P.onGround){P.air=1;if(P.slam){P.slam=false;const c=P.pos.clone().add(new V(0,.5,0));ringFX(c,7,0xffffff);ringFX(c,5);burst(c,16,12);shake=.6;sfx('boom');
   for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<7.5+e.r)damage(e,2)}}
  pl.position.copy(P.pos);pl.rotation.set(0,P.facing,0);
- {const sw=P.water==='swim'&&P.leap<=0,hs2=Math.hypot(P.vel.x,P.vel.z),mode=animMode(),tx=sw?(P.snork?-1.45:mode==='dash'?Math.max(.4,1.3-Math.atan2(P.dashV.y,Math.max(Math.hypot(P.dashV.x,P.dashV.z),.5))*.9):shallow()?0:Math.max(.1,Math.min(1.45,1.1-Math.atan2(P.vel.y,Math.max(hs2,.5))*.9))):mode==='glide'?.3:mode==='pull'?.35:0;
+ {const sw=P.water==='swim'&&P.leap<=0,hs2=Math.hypot(P.vel.x,P.vel.z),mode=animMode(),tx=sw?(P.snork?-1.45:mode==='dash'?Math.max(.4,1.3-Math.atan2(P.dashV.y,Math.max(Math.hypot(P.dashV.x,P.dashV.z),.5))*.9):shallow()?0:Math.max(.1,Math.min(1.45,1.1-Math.atan2(P.vel.y,Math.max(hs2,.5))*.9))):mode==='glide'?1.38:mode==='pull'?.35:0;
   rig.update(rdt*(dt/Math.max(rdt,1e-6)),{mode,spd:P.onGround?hs2:0,vy:P.vel.y,aim:aim.id!==null,aimPitch:aim.pitch,pitch:tx,perch:!P.hawk});rig.chainGroup.visible=pl.visible}
  if(bamboo.visible){const m=rig.mouth();bamboo.position.copy(m);bamboo.rotation.set(0,0,0);bamboo.scale.set(1,Math.max(.3,WY+.45-m.y),1)}pl.visible=!(P.inv>0&&Math.floor(P.inv*20)%2);
  tail.rotation.x=Math.min(.9,Math.hypot(P.vel.x,P.vel.z)*.04+Math.max(0,P.vel.y)*.03);

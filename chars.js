@@ -391,11 +391,11 @@
         set('shL', mix(.45, -.25, f), 0, mix(.55, 1.15, f)); set('elL', mix(-.7, -.35, f), 0, 0);
         set('shR', mix(.45, -.25, f), 0, -mix(.55, 1.15, f)); set('elR', mix(-.7, -.35, f), 0, 0);
         set('spine', mix(.18, .05, f), 0, 0); set('head', mix(.1, -.15, f), 0, 0);
-      } else if (m === 'glide') {
-        const sw = Math.sin(t * 2);
-        set('shL', -2.75, 0, .22); set('elL', -.38, 0, 0); set('shR', -2.75, 0, -.22); set('elR', -.38, 0, 0);
-        set('hipL', .28 + .08 * sw, 0, .06); set('knL', .55, 0, 0); set('hipR', .15 - .08 * sw, 0, -.06); set('knR', .32, 0, 0); set('anL', .3, 0, 0); set('anR', .3, 0, 0);
-        set('spine', .08, 0, 0); set('pelvis', 0, 0, .1 * sw); set('head', -.25, 0, 0);
+      } else if (m === 'glide') {                                       // flying squirrel: body flat under the kite, hands and feet on its corners
+        const sw = Math.sin(t * 2.2);
+        set('shL', -.35, 0, 1.45); set('elL', -.12, 0, 0); set('haL', 0, 0, .3); set('shR', -.35, 0, -1.45); set('elR', -.12, 0, 0); set('haR', 0, 0, -.3);
+        set('hipL', .12 + .05 * sw, 0, .5); set('knL', .22, 0, 0); set('anL', .7, 0, 0); set('hipR', .12 - .05 * sw, 0, -.5); set('knR', .22, 0, 0); set('anR', .7, 0, 0);
+        set('spine', -.12, 0, 0); set('chest', -.05, 0, .04 * sw); set('neck', -.55, 0, 0); set('head', -.35, 0, 0); set('pelvis', 0, 0, -.04 * sw);
       } else if (m === 'cling') {
         set('hipL', -1.25, 0, .3); set('knL', 2.0, 0, 0); set('anL', .55, 0, 0); set('hipR', -1.0, 0, -.18); set('knR', 1.7, 0, 0); set('anR', .4, 0, 0);
         set('spine', .35, 0, 0); set('chest', .12, 0, 0); set('shR', -2.35, 0, -.35); set('elR', -.55, 0, 0); set('shL', -1.25, 0, .5); set('elL', -1.15, 0, 0); set('head', -.4, .25, 0);
