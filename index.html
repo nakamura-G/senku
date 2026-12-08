@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
     <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ先で爆発）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
   </ul>
-</div><p id="ver">Ver 0.12</p></div>
+</div><p id="ver">Ver 0.13</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -117,6 +117,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <div class="btn" id="bThrow" style="left:82px;top:112px">投<small id="wname">クナイ</small></div>
     <div class="btn sm" id="bSwap" style="left:22px;top:152px">替</div>
     <div class="btn sm" id="bMizu" style="left:22px;top:60px">蜘</div>
+    <div class="btn sm" id="bHawk" style="left:238px;top:32px">鷹</div>
     <div id="pip"><i></i><i></i><i></i></div>
     <div class="btn" id="bWarp" style="left:162px;top:66px">飛<small>ワープ</small></div>
     <div class="btn" id="bSkill" style="left:228px;top:104px">技<small>回転/墜</small></div>
@@ -305,6 +306,24 @@ function throwK(fd,bomb){if(throwCd>0)return;throwCd=.16;if(kunais.length>=3)rem
 const tagG=new THREE.PlaneGeometry(.16,.3),tagM=new THREE.MeshBasicMaterial({color:0xffe3a0,side:THREE.DoubleSide});
 const WEAP=[{id:'kunai',name:'クナイ',range:62,col:0xff7a4a},{id:'bomb',name:'爆符',range:62,col:0xffd23a},{id:'hook',name:'鉤縄',range:45,col:0xd9c39a},{id:'shuri',name:'手裏剣',range:58,col:0xbfe3ff}];
 let wi=0,bombCd=0;
+const carrying=()=>!!(P.hawk&&P.hawk.ph==='carry');let hawkCd=0;
+const hawkM=new THREE.Group(),hawkWL=new THREE.Group(),hawkWR=new THREE.Group();
+{const bodyM=new THREE.MeshStandardMaterial({color:0x6b4a2e,roughness:.7}),wingM=new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.8,side:THREE.DoubleSide});
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),bodyM);body.scale.set(.7,.6,1.4);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),new THREE.MeshStandardMaterial({color:0xe8e0d0,roughness:.6}));head.position.set(0,.15,.75);
+ const beak=new THREE.Mesh(new THREE.ConeGeometry(.08,.25,6),new THREE.MeshStandardMaterial({color:0xf2b33a}));beak.rotation.x=Math.PI/2;beak.position.set(0,.1,1.02);
+ const tl=new THREE.Mesh(new THREE.BoxGeometry(.55,.05,.65),wingM);tl.position.set(0,0,-.85);
+ const wg=new THREE.BoxGeometry(1.9,.05,.75),a=new THREE.Mesh(wg,wingM),b=new THREE.Mesh(wg,wingM);a.position.x=1;b.position.x=-1;hawkWL.add(a);hawkWR.add(b);
+ for(const m of[body,head,tl,a,b])m.castShadow=true;hawkM.add(body,head,beak,tl,hawkWL,hawkWR)}
+hawkM.scale.setScalar(1.3);hawkM.visible=false;scene.add(hawkM);
+function summonHawk(){if(state!=='play'||P.hawk||hawkCd>0)return;const from=P.pos.clone().addScaledVector(fwd(),-14).add(new V(0,12,0));P.hawk={ph:'come',t:0,from};hawkM.visible=true;hawkM.position.copy(from);sfx('warp')}
+function releaseHawk(){if(!P.hawk||P.hawk.ph==='leave')return;const wc=P.hawk.ph==='carry';P.hawk={ph:'leave',t:0,dir:new V(Math.sin(P.facing),0,Math.cos(P.facing))};hawkCd=15;if(wc)P.air=2}
+function updHawk(dt){const h=P.hawk;$('bHawk').classList.toggle('lit',carrying());$('bHawk').style.setProperty('--c',carrying()?0:Math.max(0,hawkCd/15));if(!h){hawkM.visible=false;return}
+ h.t+=dt;const fl=Math.sin(performance.now()*(h.ph==='carry'?.016:.011))*.7;hawkWL.rotation.z=fl;hawkWR.rotation.z=-fl;
+ if(h.ph==='come'){const k=Math.min(1,h.t/.38),tg=P.pos.clone().add(new V(0,2.5,0)),e=k*k*(3-2*k);hawkM.position.copy(h.from).lerp(tg,e);hawkM.rotation.set(0,Math.atan2(tg.x-h.from.x,tg.z-h.from.z),0);
+  if(k>=1){h.ph='carry';h.t=0;h.left=7;P.cling=null;P.hang=0;P.glide=false;P.slam=false;P.lunge=0;if(hook)removeHook();P.vel.y=Math.max(P.vel.y,8);P.onGround=false;P.water='none';fovKick=10;sfx('swish')}}
+ else if(h.ph==='carry'){h.left-=dt;hawkM.position.copy(P.pos).add(new V(0,2.45,0));hawkM.rotation.set(-Math.max(-.5,Math.min(.5,P.vel.y*.03)),P.facing,0);if(h.left<=0)releaseHawk()}
+ else{hawkM.position.addScaledVector(h.dir,18*dt).y+=10*dt;if(h.t>1.2){P.hawk=null;hawkM.visible=false}}}
 function toggleMizu(){mizu=!mizu;$('bMizu').classList.toggle('lit',mizu);floats.visible=mizu;sfx('throw')}
 function splash(p){const c=new V(p.x,WY+.05,p.z);ringFX(c,3,0xd8f4ff);burst(c,14,9);sfx('swish')}
 function swapW(){wi=(wi+1)%WEAP.length;$('wname').textContent=WEAP[wi].name;aimLn.material.color.setHex(WEAP[wi].col);sfx('throw')}
@@ -365,7 +384,7 @@ function warpTo(k){if(!k||state!=='play')return;const from=P.pos.clone(),p=k.pos
  else if(k.state==='box'){const n=k.n;if(n.y>.5){P.pos.copy(p);P.vel.set(k.dir.x*6,2,k.dir.z*6)}else if(n.y<-.5){P.pos.copy(p).add(new V(0,-H-.05,0));P.vel.set(0,-2,0)}
   else{P.pos.copy(p).addScaledVector(n,.45).add(new V(0,-.9,0));P.vel.copy(n).multiplyScalar(4).add(new V(0,9,0))}}
  else{P.pos.copy(p).add(new V(0,-.9,0));P.vel.copy(k.dir).multiplyScalar(11).add(new V(0,4,0))}
- depen();P.air=2;P.onGround=false;P.cling=null;P.hangV.copy(P.vel).multiplyScalar(k.state==="hover"?.45:1);const bomb=k.bomb;P.vel.set(0,0,0);P.hang=.38;P.glide=false;trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));fovKick=16;flash('fl',.55);sfx('warp');removeK(k);hitStop=Math.max(hitStop,.035);
+ depen();P.air=2;P.onGround=false;P.cling=null;if(carrying())releaseHawk();P.hangV.copy(P.vel).multiplyScalar(k.state==="hover"?.45:1);const bomb=k.bomb;P.vel.set(0,0,0);P.hang=.38;P.glide=false;trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));fovKick=16;flash('fl',.55);sfx('warp');removeK(k);hitStop=Math.max(hitStop,.035);
  if(tgt){lookToward(tgt.pos);P.facing=Math.atan2(tgt.pos.x-P.pos.x,tgt.pos.z-P.pos.z);damage(tgt,2);slashFX(2)}
  if(bomb)explode(P.pos.clone().add(new V(0,.9,0)))}
 
@@ -373,15 +392,15 @@ function warpTo(k){if(!k||state!=='play')return;const from=P.pos.clone(),p=k.pos
 let atkCd=0,combo=0,comboT=0,pend=-1,skCd=0;
 function attack(){if(atkCd>0||state!=='play')return;atkCd=.24;combo=comboT>0?(combo+1)%3:0;comboT=.65;
  const c=P.pos.clone().add(new V(0,.9,0));let t=null,bd=8.5;for(const e of enemies){if(e.dead)continue;const d=e.pos.distanceTo(c);if(d<bd){bd=d;t=e}}
- if(t){lookToward(t.pos);P.facing=Math.atan2(t.pos.x-c.x,t.pos.z-c.z);if(bd>2.4){if(hook)removeHook();P.cling=null;P.lunge=.12;P.hang=0;P.lv.copy(t.pos).sub(c).normalize().multiplyScalar(Math.min(60,(bd-1.7)/.12));pend=.12}else pend=.01}
+ if(t){lookToward(t.pos);P.facing=Math.atan2(t.pos.x-c.x,t.pos.z-c.z);if(bd>2.4){if(hook)removeHook();if(carrying())releaseHawk();P.cling=null;P.lunge=.12;P.hang=0;P.lv.copy(t.pos).sub(c).normalize().multiplyScalar(Math.min(60,(bd-1.7)/.12));pend=.12}else pend=.01}
  else{P.facing=yaw;pend=.01}if(!P.onGround)P.vel.y=Math.max(P.vel.y,3);sfx('swish')}
 function doSlash(){const f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),c=P.pos.clone().add(new V(0,1,0)).addScaledVector(f,1.3);
  slashFX(combo);for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<2.7+e.r)damage(e,combo===2?2:1);
  for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<3){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1)}}
 function skill(){if(state==='play'&&P.water==='swim'){P.dive=.8;return}if(skCd>0||state!=='play')return;skCd=2.2;
  if(P.onGround){const c=P.pos.clone().add(new V(0,.9,0));ringFX(c,5.5,0xffffff);ringFX(c,4);sfx('swish');for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<5.5+e.r)damage(e,2)}
- else{P.cling=null;P.slam=true;P.lunge=0;P.hang=0;P.vel.set(0,-50,0);sfx('warp')}}
-function jump(){if(state!=='play')return;P.hang=0;if(P.water==='swim'){if(P.pos.y+1.6>WY-1.9){P.vel.y=12.5;P.leap=.55;P.dive=0;splash(P.pos)}else P.vel.y=6;return}if(P.cling){const n=P.cling.n;P.cling=null;clingCd=.28;P.vel.copy(n).multiplyScalar(10);P.vel.y=12.5;P.facing=Math.atan2(n.x,n.z);ringFX(P.pos.clone().add(new V(0,1,0)),1.4,0xffffff);sfx('swish');return}if(hook&&hook.state==='pull'){removeHook();P.vel.y=Math.max(P.vel.y,10);return}if(P.onGround){P.vel.y=13.5;P.onGround=false}else if(P.air>0){P.air--;P.vel.y=12.5;ringFX(P.pos.clone(),1.6,0xffffff)}}
+ else{if(carrying())releaseHawk();P.cling=null;P.slam=true;P.lunge=0;P.hang=0;P.vel.set(0,-50,0);sfx('warp')}}
+function jump(){if(state!=='play')return;P.hang=0;if(carrying()){releaseHawk();P.vel.y=Math.max(P.vel.y,6);return}if(P.water==='swim'){if(P.pos.y+1.6>WY-1.9){P.vel.y=12.5;P.leap=.55;P.dive=0;splash(P.pos)}else P.vel.y=6;return}if(P.cling){const n=P.cling.n;P.cling=null;clingCd=.28;P.vel.copy(n).multiplyScalar(10);P.vel.y=12.5;P.facing=Math.atan2(n.x,n.z);ringFX(P.pos.clone().add(new V(0,1,0)),1.4,0xffffff);sfx('swish');return}if(hook&&hook.state==='pull'){removeHook();P.vel.y=Math.max(P.vel.y,10);return}if(P.onGround){P.vel.y=13.5;P.onGround=false}else if(P.air>0){P.air--;P.vel.y=12.5;ringFX(P.pos.clone(),1.6,0xffffff)}}
 
 // ---- input
 const holds={atk:false,jump:false},aim={id:null,x:0,y:0,yaw:0,pitch:0},joy={id:null,x0:0,y0:0,x:0,y:0},cams=new Map(),keys=new Set();
@@ -397,17 +416,17 @@ function up(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').style
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
-bindBtn('bAtk',attack,'atk');bindBtn('bSwap',swapW);bindBtn('bMizu',toggleMizu);bindBtn('bJump',jump,'jump');
+bindBtn('bAtk',attack,'atk');bindBtn('bSwap',swapW);bindBtn('bMizu',toggleMizu);bindBtn('bHawk',summonHawk);bindBtn('bJump',jump,'jump');
 {const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;if(stopK()){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}b.classList.add('on');aim.id=e.pointerId;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
  const rel=e=>{if(e.pointerId!==aim.id)return;aim.id=null;b.classList.remove('on');if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bWarp',()=>warpTo(kunais[kunais.length-1]));
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k'){if(!stopK())throwW()}if(k==='q')swapW();if(k==='l')warpTo(kunais[kunais.length-1]);if(k==='u')skill()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='j')attack();if(k==='k'){if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')summonHawk();if(k==='l')warpTo(kunais[kunais.length-1]);if(k==='u')skill()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
 // ---- game flow
 let state='title';
 function reset(){enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];
- Object.assign(P,{hp:10,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;Object.assign(P,{water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);score=0;chain=0;wave=0;waveT=.6;playT=0;yaw=0;pitch=.12}
+ Object.assign(P,{hp:10,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;hawkCd=0;hawkM.visible=false;Object.assign(P,{hawk:null,water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);score=0;chain=0;wave=0;waveT=.6;playT=0;yaw=0;pitch=.12}
 function gameOver(){state='over';$('hud').hidden=true;$('ov').hidden=false;$('sub').textContent='倒れた。';$('howto').hidden=true;$('note').hidden=true;
  const st=$('stats');st.hidden=false;st.textContent=`得点 ${score.toLocaleString()}　到達 第${wave}波　時間 ${Math.floor(playT/60)}:${String(Math.floor(playT%60)).padStart(2,'0')}`;$('go').textContent='もう一度'}
 $('go').addEventListener('click',()=>{initAudio();try{ac&&ac.resume()}catch(e){}reset();state='play';$('ov').hidden=true;$('hud').hidden=false});
@@ -417,9 +436,11 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
  let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
  if(keys.has('arrowleft'))yaw+=rdt*2.6;if(keys.has('arrowright'))yaw-=rdt*2.6;if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+rdt*1.8);if(keys.has('arrowdown'))pitch=Math.max(-1.25,pitch-rdt*1.8);
  const w=fwd().multiplyScalar(-jy).add(rgt().multiplyScalar(jx)),wl=Math.min(1,w.length()),sp=14.5*(P.water==='run'?1-P.sink*.45:P.water==='mizu'?.62:1);P.leap-=dt;
- P.glide=(holds.jump||keys.has(' '))&&!P.onGround&&P.vel.y<0&&!P.slam&&P.lunge<=0&&P.hang<=0&&!P.cling&&P.water!=='swim';
- if(hook&&hook.state==='pull'){P.glide=false;P.cling=null;hook.t+=dt;const tp=hookTarget(),d=tp.sub(P.pos.clone().add(new V(0,.9,0))),l=d.length();
+ P.glide=(holds.jump||keys.has(' '))&&!P.onGround&&P.vel.y<0&&!P.slam&&P.lunge<=0&&P.hang<=0&&!P.cling&&P.water!=='swim'&&!carrying();
+ if(hook&&hook.state==='pull'){if(carrying())releaseHawk();P.glide=false;P.cling=null;hook.t+=dt;const tp=hookTarget(),d=tp.sub(P.pos.clone().add(new V(0,.9,0))),l=d.length();
   if(l<1.9||hook.t>1.6)hookArrive();else P.vel.copy(d.normalize().multiplyScalar(Math.min(52,12+l*6)))}
+ else if(carrying()){P.glide=false;P.cling=null;const d=camDir(),spd=22+(-jy)*9,tv=d.multiplyScalar(spd).addScaledVector(rgt(),jx*9);tv.y=Math.max(-12,Math.min(14,tv.y+1.2));
+  P.vel.lerp(tv,1-Math.exp(-3*dt));if(Math.hypot(P.vel.x,P.vel.z)>1)P.facing=Math.atan2(P.vel.x,P.vel.z)}
  else if(P.hang>0){P.hang-=dt;P.vel.set(0,0,0);if(P.hang<=0)P.vel.copy(P.hangV)}
  else if(P.cling){const n=P.cling.n;P.cling.t+=dt;P.vel.set(0,-Math.min(1.2,P.cling.t*.25),0);P.facing=Math.atan2(-n.x,-n.z);P.air=Math.max(P.air,1);
   const pr=P.pos.clone().addScaledVector(n,-.06);if(!boxes.some(b=>ovl(b,pr))||(wl>.3&&w.dot(n)>.6)||P.onGround)P.cling=null}
@@ -431,13 +452,13 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
  else{if(P.onGround){const a=1-Math.exp(-14*dt);P.vel.x+=(w.x*sp-P.vel.x)*a;P.vel.z+=(w.z*sp-P.vel.z)*a}
   else if(wl>.1){const a=1-Math.exp(-2.5*dt);P.vel.x+=(w.x*sp-P.vel.x)*a;P.vel.z+=(w.z*sp-P.vel.z)*a}
   if(!P.slam)P.vel.y=Math.max(-55,P.vel.y-32*dt)}
- if(wl>.1&&atkCd<0){const tf=Math.atan2(w.x,w.z);let d=tf-P.facing;d=Math.atan2(Math.sin(d),Math.cos(d));P.facing+=d*(1-Math.exp(-14*dt))}
+ if(wl>.1&&atkCd<0&&!carrying()){const tf=Math.atan2(w.x,w.z);let d=tf-P.facing;d=Math.atan2(Math.sin(d),Math.cos(d));P.facing+=d*(1-Math.exp(-14*dt))}
  if(pend>0){pend-=dt;if(pend<=0){pend=-1;doSlash()}}
  const was=P.onGround,n=Math.ceil(P.vel.length()*dt/.25)||1,h=dt/n;P.onGround=false;
  let wn=null;clingCd-=dt;for(let i=0;i<n;i++){if(moveAxis('x',P.vel.x*h)){wn=new V(-Math.sign(P.vel.x),0,0);P.vel.x=0}if(moveAxis('z',P.vel.z*h)){wn=new V(0,0,-Math.sign(P.vel.z));P.vel.z=0}if(moveAxis('y',P.vel.y*h)){if(P.vel.y<0)P.onGround=true;P.vel.y=0}}
- if(wn&&!P.onGround&&!P.cling&&clingCd<=0&&P.water!=='swim'&&P.lunge<=0&&!P.slam&&P.hang<=0&&!(hook&&hook.state==='pull')&&P.vel.y<7){P.cling={n:wn,t:0};P.air=2;P.vel.set(0,0,0);P.glide=false;burst(P.pos.clone().add(new V(0,1,0)).addScaledVector(wn,-.3),5,4);sfx('throw')}
+ if(wn&&!P.onGround&&!P.cling&&!carrying()&&clingCd<=0&&P.water!=='swim'&&P.lunge<=0&&!P.slam&&P.hang<=0&&!(hook&&hook.state==='pull')&&P.vel.y<7){P.cling={n:wn,t:0};P.air=2;P.vel.set(0,0,0);P.glide=false;burst(P.pos.clone().add(new V(0,1,0)).addScaledVector(wn,-.3),5,4);sfx('throw')}
  {let st='none';const hs=Math.hypot(P.vel.x,P.vel.z),ft=P.pos.y;
-  if(inPool(P.pos)&&!P.cling){
+  if(inPool(P.pos)&&!P.cling&&!carrying()){
    if(mizu&&ft<=WY+.05&&ft>WY-1.6&&P.vel.y<=0){P.pos.y=WY;P.vel.y=0;P.onGround=true;st='mizu';P.sink=0}
    else if(!mizu&&P.water!=='swim'&&ft<=WY+.05&&ft>WY-1.6&&P.vel.y<=0&&P.vel.y>-20&&P.sink<1){P.sink=Math.min(1,P.sink+dt*(hs>7?.32:1.3));P.pos.y=WY-P.sink*1.2;P.vel.y=0;
     if(P.sink>=1)st='swim';else{st='run';P.onGround=true}}
@@ -454,7 +475,7 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
  pl.position.copy(P.pos);pl.rotation.y=P.facing;pl.visible=!(P.inv>0&&Math.floor(P.inv*20)%2);
  tail.rotation.x=Math.min(.9,Math.hypot(P.vel.x,P.vel.z)*.04+Math.max(0,P.vel.y)*.03);
  kiteRoot.visible=P.glide;if(P.glide){kite.rotation.z=Math.sin(playT*3)*.12;tail.rotation.x=1.1}
- updK(dt);updHook(dt);updShuri(dt);updEnemies(dt);
+ updK(dt);updHook(dt);hawkCd-=dt;updHawk(dt);updShuri(dt);updEnemies(dt);
  if(waveT>0){waveT-=dt;if(waveT<=0){wave++;enemies=enemies.filter(e=>!e.dead);for(let i=0;i<4+wave*2;i++)spawnEnemy();P.hp=Math.min(10,P.hp+3)}}
  else if(enemies.every(e=>e.dead))waveT=1.6;
  $('hp').style.width=P.hp*10+'%';$('sc').textContent=score.toLocaleString();$('ch').textContent=chain>1?chain+'連':'';
