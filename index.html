@@ -24,14 +24,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(100deg,rgba(8,12,20,.88),rgba(8,12,20,.55) 60%,rgba(8,12,20,.2))}
+#ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(100deg,rgba(8,12,20,.86),rgba(8,12,20,.5) 45%,rgba(8,12,20,0) 70%)}
 #ov .in{max-width:760px;width:100%}
 #ov h1{font:900 clamp(38px,9vh,76px)/1 "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;margin:0;letter-spacing:.04em}
 #ov h1 span{color:var(--acc)}
 #ov p.sub{margin:.4em 0 1em;font-size:17px;opacity:.85}
 #ov ul{list-style:none;margin:0;display:grid;gap:7px;font-size:13px;line-height:1.5;max-height:calc(100dvh - 40px);overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px}
 #ov .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px 28px;align-items:center;max-width:1000px;width:100%;max-height:100%}
-#ov .in:has(#howto[hidden]){grid-template-columns:1fr;max-width:520px}
+#chars{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+#chars button{font:700 14px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.28);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+#chars button[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#ctag{margin:0 0 12px;font-size:13px;opacity:.85;min-height:1.5em}
+#ov .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#helpBtn{font:700 15px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;color:var(--ink);background:transparent;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer}
+@media (max-height:430px){#ov h1{font-size:34px}#ov p.sub{display:none}#note{display:none}#chars button{min-height:36px;padding:0 11px;font-size:13px}#ctag{margin-bottom:8px}}
 #ov .lead{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 #ov li b{display:inline-block;min-width:2.2em;color:var(--acc);font-weight:900}
 #go{font:700 18px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;color:#fff;background:var(--acc);border:0;border-radius:999px;padding:12px 34px;min-height:48px;cursor:pointer}
@@ -47,10 +53,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <p class="sub" id="sub">投げて、飛んで、斬る。高機動アクションの試作版</p>
   <p id="stats" hidden></p>
   <p id="err" hidden></p>
-  <button id="go">はじめる</button>
-  <p id="note">ホーム画面から開くと全画面。一度オンラインで開けば機内モードでも遊べます。操作説明は右側をスクロール。</p>
+  <div id="chars" role="radiogroup" aria-label="キャラクター"></div>
+  <p id="ctag"></p>
+  <div class="row"><button id="go">はじめる</button><button id="helpBtn" type="button">操作説明</button></div>
+  <p id="note">ホーム画面から開くと全画面。一度オンラインで開けば機内モードでも遊べます。</p>
  </div>
-  <ul id="howto">
+  <ul id="howto" hidden>
     <li><b>左</b>画面左側をドラッグで移動</li>
     <li><b>右</b>画面右側をドラッグで視点</li>
     <li><b>投</b>押したままドラッグで線の向きを変え、離すと線のとおりに飛ぶ。飛んでいる途中でもう一度押すと、その場で空中に止まる（最大3本）</li>
@@ -64,7 +72,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>技</b>地上で回転斬り／空中で急降下</li>
     <li><b>替</b>投げる武器を切り替え：クナイ／爆符（ワープ先で爆発）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）</li>
   </ul>
-</div><p id="ver">Ver 0.15</p></div>
+</div><p id="ver">Ver 0.16</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -127,7 +135,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 <div id="rotlock"><div><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="4" fill="none" stroke="#eef2f6" stroke-width="3"/><circle cx="24" cy="38" r="2" fill="#ff5a36"/></svg><p>横向きにしてください</p><small>閃駆は横画面専用です</small></div></div>
 <canvas id="cv"></canvas>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
+<script src="chars.js"></script>
 <script>
 if(!window.THREE)__err('3Dライブラリを読み込めませんでした。ネット接続を確認して再読み込みしてください。');
 try{
@@ -181,20 +190,21 @@ for(let i=0;i<22;i++){const x=(rnd()-.5)*200,z=(rnd()-.5)*200;if(Math.hypot(x,z)
 
 // ---- player
 const mDark=new THREE.MeshStandardMaterial({color:0x1b2230,roughness:.6}),mAcc=new THREE.MeshStandardMaterial({color:0xff5a36,emissive:0x5a1400,roughness:.5});
-const pl=new THREE.Group();
-[[new THREE.CylinderGeometry(.28,.34,1.1,12),mDark,.85],[new THREE.SphereGeometry(.25,16,12),mDark,1.62]].forEach(([g,m,y])=>{const s=new THREE.Mesh(g,m);s.position.y=y;s.castShadow=true;pl.add(s)});
-const scarf=new THREE.Mesh(new THREE.TorusGeometry(.24,.07,8,16),mAcc);scarf.rotation.x=Math.PI/2;scarf.position.y=1.38;pl.add(scarf);
-const tail=new THREE.Mesh(new THREE.BoxGeometry(.14,.04,.8),mAcc);tail.position.set(0,1.32,-.45);tail.castShadow=true;pl.add(tail);
+const pl=new THREE.Group(),tail={rotation:{x:0}};
+let charKey='iga';try{const k=localStorage.getItem('senku-char');if(NinjaRig.DEFS[k])charKey=k}catch(_){}
+let rig=NinjaRig.build(charKey);pl.add(rig.root);scene.add(rig.chainGroup);
+function setChar(k){if(!NinjaRig.DEFS[k])return;charKey=k;rig.dispose();rig=NinjaRig.build(k);pl.add(rig.root);scene.add(rig.chainGroup);try{localStorage.setItem('senku-char',k)}catch(_){}
+ document.querySelectorAll('#chars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));$('ctag').textContent=NinjaRig.DEFS[k].tag;showT=0}
 const kite=new THREE.Group(),kiteRoot=new THREE.Group();
 {const sh=new THREE.Shape();sh.moveTo(0,1.1);sh.lineTo(.85,0);sh.lineTo(0,-1.25);sh.lineTo(-.85,0);sh.closePath();
  const sail=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0xe9e1cd,side:THREE.DoubleSide,roughness:.8}));sail.castShadow=true;
  const mark=new THREE.Mesh(new THREE.CircleGeometry(.36,20),new THREE.MeshStandardMaterial({color:0xff5a36,side:THREE.DoubleSide}));mark.position.z=.01;
  kite.add(sail,mark,new THREE.Mesh(new THREE.BoxGeometry(.05,2.35,.05),mDark),new THREE.Mesh(new THREE.BoxGeometry(1.7,.05,.05),mDark))}
 kite.position.set(0,2.9,-.5);kite.rotation.x=-1.2;
-const kStr=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(0,1.45,.15),new V(0,2.9,-.5)]),new THREE.LineBasicMaterial({color:0x1b2230}));
+const kStr=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(0,2.15,.05),new V(0,2.9,-.5)]),new THREE.LineBasicMaterial({color:0x1b2230}));
 kiteRoot.add(kite,kStr);kiteRoot.visible=false;pl.add(kiteRoot);
 const bambooG=new THREE.CylinderGeometry(.05,.05,1,8);bambooG.translate(0,.5,0);const bamboo=new THREE.Mesh(bambooG,new THREE.MeshStandardMaterial({color:0x6f9a3c,roughness:.6}));bamboo.visible=false;bamboo.castShadow=true;scene.add(bamboo);
-const SNORK_Y=WY-.75,shallow=()=>P.pos.y>WY-1.7;
+const SNORK_Y=WY-1.2,shallow=()=>P.pos.y>WY-1.7;
 const floats=new THREE.Group();for(const x of[-.24,.24]){const f=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.1,16),new THREE.MeshStandardMaterial({color:0x9a7a4e,roughness:.8}));f.position.set(x,.05,0);floats.add(f)}floats.visible=false;pl.add(floats);
 scene.add(pl);
 const P={pos:new V(),vel:new V(),onGround:false,air:1,hp:10,inv:0,facing:0,slam:false,lunge:0,lv:new V(),hang:0,hangV:new V(),glide:false,cling:null,water:"none",sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false};let clingCd=0,mizu=false,rippleT=0,uwOn=false;
@@ -277,7 +287,9 @@ function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0));
    orbs.push({m,v:pc.clone().sub(e.pos).normalize().multiplyScalar(e.wet?9:15),life:5})}}
  for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;o.m.position.addScaledVector(o.v,dt);const p=o.m.position;let gone=o.life<=0||boxes.some(b=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.max.y&&p.z>b.min.z&&p.z<b.max.z);
   if(!gone&&P.inv<=0&&p.distanceTo(pc)<.9){gone=true;hurt()}if(gone){scene.remove(o.m);orbs.splice(i,1)}}}
-function hurt(){P.hp--;P.inv=1;shake=.45;flash('hv',1);sfx('boom');if(P.hp<=0)gameOver()}
+function animMode(){if(carrying())return 'carry';if(hook&&hook.state==='pull')return 'pull';if(P.hang>0)return 'hang';if(P.cling)return 'cling';
+ if(P.water==='swim'&&P.leap<=0)return P.dash>0?'dash':P.snork?'snork':'swim';if(P.slam)return 'slam';if(P.lunge>0)return 'lunge';if(P.glide)return 'glide';if(P.onGround)return 'ground';return 'air'}
+function hurt(){rig.play('hurt');P.hp--;P.inv=1;shake=.45;flash('hv',1);sfx('boom');if(P.hp<=0)gameOver()}
 
 // ---- kunai
 const kunais=[],kBlade=new THREE.ConeGeometry(.08,.5,6),kHand=new THREE.CylinderGeometry(.035,.035,.28,6),kRing=new THREE.TorusGeometry(.08,.025,6,12),kGlow=new THREE.SphereGeometry(.16,8,6);
@@ -306,7 +318,7 @@ function throwK(fd,bomb){if(throwCd>0)return;throwCd=.16;if(kunais.length>=3)rem
  const dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),g=new THREE.Group(),b=new THREE.Mesh(kBlade,mMetal),hd=new THREE.Mesh(kHand,mDark),rg=new THREE.Mesh(kRing,mMetal),gl=new THREE.Mesh(kGlow,glowM);
  b.position.y=.25;hd.position.y=-.14;rg.position.y=-.32;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:bomb?0xffd23a:0xff8a5a,blending:add,depthWrite:false,depthTest:false,sizeAttenuation:false,transparent:true}));sp.scale.setScalar(.03);if(bomb){const tag=new THREE.Mesh(tagG,tagM);tag.position.set(0,-.12,.05);g.add(tag)}g.add(b,hd,rg,gl,sp);g.scale.setScalar(2);g.position.copy(o);g.quaternion.setFromUnitVectors(new V(0,1,0),dir);scene.add(g);
  const mk=document.createElement('div');mk.className=bomb?'mk bomb':'mk';mk.innerHTML=KICON;$('mks').appendChild(mk);
- kunais.push({g,sp,mk,bomb:!!bomb,pos:o,dir,state:'fly',spd:K_V0,dist:0,n:null,enemy:null,off:null,sx:-999,sy:-999});P.facing=Math.atan2(dir.x,dir.z);sfx('throw')}
+ kunais.push({g,sp,mk,bomb:!!bomb,pos:o,dir,state:'fly',spd:K_V0,dist:0,n:null,enemy:null,off:null,sx:-999,sy:-999});P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('throw')}
 const tagG=new THREE.PlaneGeometry(.16,.3),tagM=new THREE.MeshBasicMaterial({color:0xffe3a0,side:THREE.DoubleSide});
 const WEAP=[{id:'kunai',name:'クナイ',range:62,col:0xff7a4a},{id:'bomb',name:'爆符',range:62,col:0xffd23a},{id:'hook',name:'鉤縄',range:45,col:0xd9c39a},{id:'shuri',name:'手裏剣',range:58,col:0xbfe3ff}];
 let wi=0,bombCd=0;
@@ -344,7 +356,7 @@ let hook=null;const ropeM=new THREE.MeshBasicMaterial({color:0x5c4a36}),hookG=ne
 function throwHook(fd){if(throwCd>0)return;throwCd=.3;if(hook)removeHook();const o=handPos(),dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize();
  const g=new THREE.Group(),hm=new THREE.Mesh(hookG,mMetal),tip=new THREE.Mesh(kBlade,mMetal);hm.rotation.x=Math.PI/2;tip.position.y=.3;tip.scale.setScalar(.6);g.add(hm,tip);g.scale.setScalar(1.8);
  g.position.copy(o);g.quaternion.setFromUnitVectors(new V(0,1,0),dir);const rope=new THREE.Mesh(lnG,ropeM);rope.scale.set(.6,.01,.6);rope.frustumCulled=false;scene.add(g,rope);
- hook={g,rope,pos:o,dir,state:'fly',dist:0,enemy:null,n:null,t:0};P.facing=Math.atan2(dir.x,dir.z);sfx('throw')}
+ hook={g,rope,pos:o,dir,state:'fly',dist:0,enemy:null,n:null,t:0};P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('throw')}
 function removeHook(){if(!hook)return;scene.remove(hook.g,hook.rope);hook=null}
 function hookTarget(){return hook.enemy?hook.enemy.pos.clone():hook.pos.clone().addScaledVector(hook.n||new V(),.6)}
 function updHook(dt){if(!hook)return;
@@ -362,7 +374,7 @@ function throwShuri(fd){if(throwCd>0)return;throwCd=.28;const o=handPos(),dir=fd
  for(const a of[-.1,0,.1]){const d=dir.clone().applyAxisAngle(new V(0,1,0),a),m=new THREE.Group(),s1=new THREE.Mesh(shG,mMetal),s2=new THREE.Mesh(shG,mMetal);s2.rotation.y=Math.PI/4;m.add(s1,s2);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xbfe3ff,blending:add,depthWrite:false,sizeAttenuation:false,transparent:true}));sp.scale.setScalar(.018);m.add(sp);
   m.position.copy(o);scene.add(m);shuris.push({m,pos:o.clone(),d,life:58/70,hit:new Set()})}
- P.facing=Math.atan2(dir.x,dir.z);sfx('swish')}
+ P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('swish')}
 function updShuri(dt){for(let i=shuris.length-1;i>=0;i--){const s=shuris[i],st=70*dt,pv=s.pos.clone();s.life-=dt;
  for(const e of enemies){if(e.dead||s.hit.has(e))continue;const t=raySph(s.pos,s.d,e.pos,e.r+.2,st);if(t!==null){s.hit.add(e);damage(e,1)}}
  const h=cast(s.pos,s.d,st,false);if(h||s.life<=0){if(h){s.pos.addScaledVector(s.d,h.t);burst(s.pos,4,6)}scene.remove(s.m);shuris.splice(i,1);continue}
@@ -394,7 +406,7 @@ function warpTo(k){if(!k||state!=='play')return;const from=P.pos.clone(),p=k.pos
 
 // ---- actions
 let atkCd=0,combo=0,comboT=0,pend=-1,skCd=0;
-function attack(){if(atkCd>0||state!=='play')return;atkCd=.24;combo=comboT>0?(combo+1)%3:0;comboT=.65;
+function attack(){if(atkCd>0||state!=='play')return;atkCd=.24;combo=comboT>0?(combo+1)%3:0;comboT=.65;rig.play('slash'+combo);
  const c=P.pos.clone().add(new V(0,.9,0));let t=null,bd=8.5;for(const e of enemies){if(e.dead)continue;const d=e.pos.distanceTo(c);if(d<bd){bd=d;t=e}}
  if(t){lookToward(t.pos);P.facing=Math.atan2(t.pos.x-c.x,t.pos.z-c.z);if(bd>2.4){if(hook)removeHook();if(carrying())releaseHawk();P.cling=null;P.lunge=.12;P.hang=0;P.lv.copy(t.pos).sub(c).normalize().multiplyScalar(Math.min(60,(bd-1.7)/.12));pend=.12}else pend=.01}
  else{P.facing=yaw;pend=.01}if(!P.onGround)P.vel.y=Math.max(P.vel.y,3);sfx('swish')}
@@ -402,9 +414,9 @@ function doSlash(){const f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),c=P.po
  slashFX(combo);for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<2.7+e.r)damage(e,combo===2?2:1);
  for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<3){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1)}}
 function skill(){if(state==='play'&&P.water==='swim'){if(skCd>0)return;skCd=1.1;P.dash=.38;P.dashHit=new Set();P.dashV=camDir().multiplyScalar(26);ringFX(P.pos.clone().add(new V(0,.9,0)),2.2,0xd8f4ff);sfx('warp');return}if(skCd>0||state!=='play')return;skCd=2.2;
- if(P.onGround){const c=P.pos.clone().add(new V(0,.9,0));ringFX(c,5.5,0xffffff);ringFX(c,4);sfx('swish');for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<5.5+e.r)damage(e,2)}
+ if(P.onGround){rig.play('spin');const c=P.pos.clone().add(new V(0,.9,0));ringFX(c,5.5,0xffffff);ringFX(c,4);sfx('swish');for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<5.5+e.r)damage(e,2)}
  else{if(carrying())releaseHawk();P.cling=null;P.slam=true;P.lunge=0;P.hang=0;P.vel.set(0,-50,0);sfx('warp')}}
-function jump(){if(state!=='play')return;P.hang=0;if(carrying()){releaseHawk();P.vel.y=Math.max(P.vel.y,6);return}if(P.water==='swim'){if(shallow()){P.vel.y=12.5;P.leap=.55;P.dive=0;splash(P.pos)}else P.vel.y=6;return}if(P.cling){const n=P.cling.n;P.cling=null;clingCd=.28;P.vel.copy(n).multiplyScalar(10);P.vel.y=12.5;P.facing=Math.atan2(n.x,n.z);ringFX(P.pos.clone().add(new V(0,1,0)),1.4,0xffffff);sfx('swish');return}if(hook&&hook.state==='pull'){removeHook();P.vel.y=Math.max(P.vel.y,10);return}if(P.onGround){P.vel.y=13.5;P.onGround=false}else if(P.air>0){P.air--;P.vel.y=12.5;ringFX(P.pos.clone(),1.6,0xffffff)}}
+function jump(){if(state!=='play')return;P.hang=0;if(carrying()){releaseHawk();P.vel.y=Math.max(P.vel.y,6);return}if(P.water==='swim'){if(shallow()){P.vel.y=12.5;P.leap=.55;P.dive=0;splash(P.pos)}else P.vel.y=6;return}if(P.cling){const n=P.cling.n;P.cling=null;clingCd=.28;P.vel.copy(n).multiplyScalar(10);P.vel.y=12.5;P.facing=Math.atan2(n.x,n.z);ringFX(P.pos.clone().add(new V(0,1,0)),1.4,0xffffff);sfx('swish');return}if(hook&&hook.state==='pull'){removeHook();P.vel.y=Math.max(P.vel.y,10);return}if(P.onGround){P.vel.y=13.5;P.onGround=false}else if(P.air>0){P.air--;P.vel.y=12.5;rig.play('flip');ringFX(P.pos.clone(),1.6,0xffffff)}}
 
 // ---- input
 const holds={atk:false,jump:false},aim={id:null,x:0,y:0,yaw:0,pitch:0},joy={id:null,x0:0,y0:0,x:0,y:0},cams=new Map(),keys=new Set();
@@ -485,8 +497,10 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
   $('brw').hidden=P.breath>=1&&!under;$('br').style.width=P.breath*100+'%'}
  if(P.onGround){P.air=1;if(P.slam){P.slam=false;const c=P.pos.clone().add(new V(0,.5,0));ringFX(c,7,0xffffff);ringFX(c,5);burst(c,16,12);shake=.6;sfx('boom');
   for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<7.5+e.r)damage(e,2)}}
- pl.position.copy(P.pos);pl.rotation.order='YXZ';pl.rotation.y=P.facing;{const sw=P.water==='swim'&&P.leap<=0,hs2=Math.hypot(P.vel.x,P.vel.z),tx=!sw?0:P.snork?-1.45:shallow()?.25:Math.max(.1,Math.min(1.45,1.1-Math.atan2(P.vel.y,Math.max(hs2,.5))*.9));pl.rotation.x+=(tx-pl.rotation.x)*Math.min(1,dt*10)}
- if(bamboo.visible){pl.updateMatrixWorld(true);const m=pl.localToWorld(new V(0,1.55,.22));bamboo.position.copy(m);bamboo.rotation.set(0,0,0);bamboo.scale.set(1,Math.max(.3,WY+.45-m.y),1)}pl.visible=!(P.inv>0&&Math.floor(P.inv*20)%2);
+ pl.position.copy(P.pos);pl.rotation.set(0,P.facing,0);
+ {const sw=P.water==='swim'&&P.leap<=0,hs2=Math.hypot(P.vel.x,P.vel.z),mode=animMode(),tx=sw?(P.snork?-1.45:mode==='dash'?Math.max(.4,1.3-Math.atan2(P.dashV.y,Math.max(Math.hypot(P.dashV.x,P.dashV.z),.5))*.9):shallow()?0:Math.max(.1,Math.min(1.45,1.1-Math.atan2(P.vel.y,Math.max(hs2,.5))*.9))):mode==='glide'?.3:mode==='pull'?.35:0;
+  rig.update(rdt*(dt/Math.max(rdt,1e-6)),{mode,spd:P.onGround?hs2:0,vy:P.vel.y,aim:aim.id!==null,aimPitch:aim.pitch,pitch:tx,perch:!P.hawk});rig.chainGroup.visible=pl.visible}
+ if(bamboo.visible){const m=rig.mouth();bamboo.position.copy(m);bamboo.rotation.set(0,0,0);bamboo.scale.set(1,Math.max(.3,WY+.45-m.y),1)}pl.visible=!(P.inv>0&&Math.floor(P.inv*20)%2);
  tail.rotation.x=Math.min(.9,Math.hypot(P.vel.x,P.vel.z)*.04+Math.max(0,P.vel.y)*.03);
  kiteRoot.visible=P.glide;if(P.glide){kite.rotation.z=Math.sin(playT*3)*.12;tail.rotation.x=1.1}
  updK(dt);updHook(dt);hawkCd-=dt;updHawk(dt);updShuri(dt);updEnemies(dt);
@@ -498,10 +512,18 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
 const portrait=matchMedia('(orientation: portrait)');
 const onRot=()=>{if(!portrait.matches)return;joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))};
 try{portrait.addEventListener('change',onRot)}catch(_){portrait.addListener(onRot)}
+let showT=0,showI=0;const SHOW=['throw','slash0','slash1','slash2','spin'];
+function preview(dt){showT+=dt;if(showT>2.1){showT=0;rig.play(SHOW[showI++%SHOW.length])}
+ const a=.35+Math.sin(performance.now()*.00025)*.25;P.facing=a;pl.position.copy(P.pos);pl.rotation.set(0,a,0);rig.update(dt,{mode:'ground',spd:0,vy:0,aim:false,aimPitch:0,pitch:0,perch:true});rig.chainGroup.visible=true;
+ const wide=innerWidth>innerHeight*1.2,d=wide?3.6:4.4,h=1.25,cx=Math.sin(a)*d,cz=Math.cos(a)*d;camera.position.set(P.pos.x+cx,P.pos.y+h,P.pos.z+cz);
+ const left=new V(-Math.cos(a),0,Math.sin(a)),tg=P.pos.clone().add(new V(0,.95,0)).addScaledVector(left,wide?-.85:0);camera.lookAt(tg);
+ if(camera.fov!==42){camera.fov=42;camera.updateProjectionMatrix()}camPos.copy(camera.position)}
+{const box=$('chars');for(const k of NinjaRig.KEYS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('role','radio');b.textContent=NinjaRig.DEFS[k].name;b.addEventListener('click',()=>setChar(k));box.appendChild(b)}
+ setChar(charKey);$('helpBtn').addEventListener('click',()=>{const h=$('howto');h.hidden=!h.hidden;$('helpBtn').textContent=h.hidden?'操作説明':'閉じる'})}
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const rdt=Math.min((now-last)/1000,.05);last=now;let dt=rdt;if(hitStop>0){hitStop-=rdt;dt*=.06}if(aim.id!==null&&state==='play')dt*=.3;
- if(portrait.matches){}else if(state==='play')update(dt,rdt);else{yaw+=rdt*.12;pl.position.copy(P.pos)}
- updateCamera(rdt);updAim();updFx(dt);waterTex.offset.x+=rdt*.015;waterTex.offset.y+=rdt*.008;
+ if(portrait.matches){}else if(state==='play')update(dt,rdt);else preview(rdt);
+ if(state==='play')updateCamera(rdt);updAim();updFx(dt);waterTex.offset.x+=rdt*.015;waterTex.offset.y+=rdt*.008;
  {const cu=inPool(camera.position)&&camera.position.y<WY;if(cu!==uwOn){uwOn=cu;scene.fog.color.setHex(cu?0x1d5670:FOG);scene.fog.near=cu?1:45;scene.fog.far=cu?38:230;sky.visible=!cu;$('uw').style.opacity=cu?1:0}}sky.position.copy(camera.position);
  sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
  renderer.render(scene,camera);if(state==='play')updMarkers()}

@@ -2,11 +2,11 @@
 // Updates: the page itself is always fetched fresh from the network (bypassing the
 // browser's HTTP cache) when online, and falls back to the cached copy offline.
 // Bump VERSION on every release so the new service worker installs and old caches are cleared.
-const VERSION = 'senku-v17';
+const VERSION = 'senku-v18';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
-  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+  './three.min.js', './chars.js'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION)
