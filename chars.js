@@ -467,11 +467,11 @@
         // ninja run: at full speed the body leans far forward and both arms trail straight back
         const nr = sm(cl((st.spd - 6) / 5, 0, 1));
         if (nr > 0) {
-          const N = { spine: [.62, 0, 0], chest: [.18, -.08 * s, 0], neck: [-.42, 0, 0], head: [-.38, 0, 0], pelvis: [0, .12 * s, 0],
-            shL: [1.08 + .05 * s, 0, .2], elL: [-.12, 0, 0], haL: [.45, 0, 0], shR: [1.08 - .05 * s, 0, -.2], elR: [-.12, 0, 0], haR: [.45, 0, 0],
-            hipL: [-1.25 * s - .25, 0, .04], hipR: [1.25 * s - .25, 0, -.04] };
+          const N = { spine: [.85, 0, 0], chest: [.25, -.08 * s, 0], neck: [-.52, 0, 0], head: [-.5, 0, 0], pelvis: [0, .12 * s, 0],
+            shL: [.8 + .05 * s, 0, .16], elL: [-.05, 0, 0], haL: [.5, 0, 0], shR: [.8 - .05 * s, 0, -.16], elR: [-.05, 0, 0], haR: [.5, 0, 0],
+            hipL: [-1.25 * s - .4, 0, .04], hipR: [1.25 * s - .4, 0, -.04] };
           for (const n in N) for (let i = 0; i < 3; i++) p[n][i] = mix(p[n][i], N[n][i], nr);
-          p.y -= .08 * nr;
+          p.y -= .14 * nr;
         }
         // character idle personality
         if (id > .01) {
@@ -481,6 +481,18 @@
           if (this.key === 'kuno') Object.assign(I, { pelvis: [0, .15, -.07], chest: [.02, -.15, .05], hipL: [-.25, 0, .05], knL: [.4, 0, 0], hipR: [.02, 0, -.06], shR: [-.35, 0, -.25], elR: [-.6, 0, 0], head: [.05, .25, .08] });
           if (this.key === 'taka') Object.assign(I, { shL: [-.75, 0, .2], elL: [-1.45, 0, 0], haL: [.15, 0, 0], head: [.12, .45, 0], hipL: [-.12, 0, .06] });
           for (const n in I) for (let i = 0; i < 3; i++) p[n][i] = mix(p[n][i], I[n][i], id);
+        }
+        // walk: an ordinary upright stride at low speed (the run cycle above is only for running)
+        const ww = sm(cl(st.spd / 1.2, 0, 1)) * (1 - sm(cl((st.spd - 4) / 3, 0, 1)));
+        if (ww > 0) {
+          const W = { spine: [.05, 0, 0], chest: [0, -.1 * s, 0], neck: [0, 0, 0], head: [-.02, .05 * s, 0], pelvis: [0, .1 * s, 0],
+            hipL: [-.48 * s - .05, 0, .03], hipR: [.48 * s - .05, 0, -.03],
+            knL: [.08 + .7 * Math.max(0, c), 0, 0], knR: [.08 + .7 * Math.max(0, -c), 0, 0],
+            anL: [-.05 + .15 * Math.max(0, -c), 0, 0], anR: [-.05 + .15 * Math.max(0, c), 0, 0],
+            shL: [.38 * s, 0, .1], shR: [-.38 * s, 0, -.1], elL: [-.18 - .15 * Math.max(0, -s), 0, 0], elR: [-.18 - .15 * Math.max(0, s), 0, 0],
+            haL: [0, 0, 0], haR: [0, 0, 0] };
+          for (const n in W) for (let i = 0; i < 3; i++) p[n][i] = mix(p[n][i], W[n][i], ww);
+          p.y = mix(p.y, .022 * Math.cos(2 * this.ph) - .01, ww);
         }
       } else if (m === 'air') {
         const f = cl((2 - st.vy) / 12, 0, 1);

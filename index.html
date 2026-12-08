@@ -80,10 +80,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>術</b>キャラごとの属性忍術（ボタンの字が属性）。伊賀＝火遁・豪火球（当たると爆発）／甲賀＝土遁・岩槍（前へ岩の槍が走り、敵を打ち上げる）／くノ一＝風遁・鎌鼬（前方へ風の刃）／鷹匠＝雷遁・雷鳥（近くの敵4体に落雷、しびれる）。11秒待ち</li>
     <li><b>分</b>影分身の術。分身が2体出て9秒間いっしょに戦い、敵の弾を引きつける（当たると消える）。18秒待ち</li>
     <li><b>数</b>攻撃が当たると与えたダメージの数字が出る。赤く大きい数字は暗殺、金色は不意打ち</li>
-    <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、貫通）／鎖鎌（通り道を斬って戻る。最初に捕まえた敵を目の前へ引き寄せ、ひるませる）／吹き矢（気づかれずに眠らせる）／煙玉（煙の中は敵から見えない）</li>
+    <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、敵の方へ少し曲がって飛び、貫通。1枚2ダメージ）／鎖鎌（鎌は手に持ったまま、鎖の先の分銅を投げる。当たった敵に鎖を巻きつけて引き寄せ、鎌で斬る。投を押している間は分銅を頭上で振り回し、近くの敵を打つ）／吹き矢（気づかれずに眠らせる）／煙玉（煙の中は敵から見えない）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.24</p></div>
+</div><p id="ver">Ver 0.25</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -618,7 +618,7 @@ function throwK(fd,bomb){if(throwCd>0)return;throwCd=.16;{const same=kunais.filt
  kunais.push({drop,shd,g,sp,mk,bomb:!!bomb,pos:o,dir,state:'fly',spd:K_V0,dist:0,n:null,enemy:null,off:null,sx:-999,sy:-999});if(SC.kage&&!bomb)for(const a of[-.14,.14])spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xb48cff);P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('throw')}
 const dropRingG=new THREE.RingGeometry(.35,.55,20).rotateX(-Math.PI/2),tagG=new THREE.PlaneGeometry(.16,.3),tagM=new THREE.MeshBasicMaterial({color:0xffe3a0,side:THREE.DoubleSide});
 const WEAP=[{id:'kunai',name:'クナイ',ic:'苦',range:50,col:0xff7a4a},{id:'bomb',name:'爆符',ic:'爆',range:50,col:0xffd23a},{id:'hook',name:'鉤縄',ic:'鉤',range:45,col:0xd9c39a},{id:'shuri',name:'手裏剣',ic:'手',range:58,col:0xbfe3ff},
- {id:'kama',name:'鎖鎌',ic:'鎌',range:24,col:0xc9d1da},{id:'fuki',name:'吹き矢',ic:'吹',range:70,col:0x9fd8ff},{id:'smoke',name:'煙玉',ic:'煙',range:22,col:0xcfcfcf}];
+ {id:'kama',name:'鎖鎌',ic:'鎌',range:22,col:0xc9d1da},{id:'fuki',name:'吹き矢',ic:'吹',range:70,col:0x9fd8ff},{id:'smoke',name:'煙玉',ic:'煙',range:22,col:0xcfcfcf}];
 let wi=0;
 const bombsOut=()=>kunais.filter(k=>k.bomb),lastWarp=()=>{for(let i=kunais.length-1;i>=0;i--)if(!kunais[i].bomb)return kunais[i];return null};
 function detonate(){const bs=bombsOut();if(!bs.length)return false;for(const k of bs){explode(k.pos.clone(),7+upg('bomb')*1.2);removeK(k)}hitStop=Math.max(hitStop,.08);return true}
@@ -672,18 +672,37 @@ function updHook(dt){if(!hook)return;
  hook.g.position.copy(hook.pos);const o=handPos(),d=hook.pos.clone().sub(o),l=d.length();hook.rope.position.copy(o);hook.rope.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());hook.rope.scale.set(.6,Math.max(.01,l),.6)}
 function hookArrive(){const e=hook.enemy,n=hook.n;P.cling=null;P.vel.set(0,0,0);P.hang=.3;P.air=airMax();P.hangV.set(0,5,0);if(n&&Math.abs(n.y)<.5)P.hangV.addScaledVector(n,4).y=8;
  if(e){lookToward(e.pos);P.facing=Math.atan2(e.pos.x-P.pos.x,e.pos.z-P.pos.z);damage(e,2,true);slashFX(1)}fovKick=10;removeHook()}
-// 鎖鎌: the sickle flies out on its chain (24m), cuts everything on the way out and back, and drags the first enemy it catches in front of you (stunned → 不意打ち)
-let kama=null;const chainM=new THREE.MeshBasicMaterial({color:0x3a3f48});
-const kamaG=(()=>{const g=new THREE.Group(),bl=new THREE.Mesh(new THREE.TorusGeometry(.42,.06,5,14,Math.PI*1.05),mMetal),hd=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,6),new THREE.MeshStandardMaterial({color:0x5a3c24}));
- bl.position.set(.0,.3,0);hd.rotation.z=Math.PI/2;hd.position.set(.25,-.05,0);g.add(bl,hd);return g})();
-function throwKama(fd){if(throwCd>0||kama)return;throwCd=.3;const o=handPos(),dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),g=kamaG.clone(),ch=new THREE.Mesh(lnG,chainM);ch.frustumCulled=false;
- scene.add(g,ch);kama={g,ch,pos:o.clone(),dir,dist:0,st:'out',hit:new Set(),grab:null};P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('swish')}
-function updKama(dt){const k=kama;if(!k)return;const hp=handPos();k.g.rotation.z-=dt*26;k.g.rotation.y=Math.atan2(k.dir.x,k.dir.z);
- const cut=(o,d,st)=>{for(const e of enemies){if(e.dead||k.hit.has(e))continue;const t=raySph(o,d,e.pos,e.r+.5,st);if(t!==null){k.hit.add(e);damage(e,1);if(!k.grab&&!e.boss&&!e.tgt&&!e.dead)k.grab=e}}};
- if(k.st==='out'){const st=62*dt;cut(k.pos,k.dir,st);const h=cast(k.pos,k.dir,st,false);k.pos.addScaledVector(k.dir,h?h.t:st);k.dist+=st;
-  if(k.grab||h||k.dist>=24){k.st='back';k.hit.clear();if(k.grab){const e=k.grab,f=new V(Math.sin(P.facing),0,Math.cos(P.facing));e.R=Math.min(e.R,.8);e.pull={t:.45,to:P.pos.clone().add(new V(0,1.1,0)).addScaledVector(f,2.8)};stunE(e,1.6);popText(e.pos,'引き寄せ',0xc9d1da);sfx('hit')}}}
- else{const d=hp.clone().sub(k.pos),l=d.length();d.divideScalar(l||1);const st=Math.min(l,74*dt);cut(k.pos,d,st);k.pos.addScaledVector(d,st);if(l<1.2){scene.remove(k.g,k.ch);kama=null;return}}
- k.g.position.copy(k.pos);const c=k.pos.clone().sub(hp),cl=c.length();k.ch.position.copy(hp);k.ch.quaternion.setFromUnitVectors(UP,c.normalize());k.ch.scale.set(.5,Math.max(.01,cl),.5)}
+// 鎖鎌 (as it was really used): the sickle stays in the hand. Holding 投 swings the iron weight (分銅) round overhead, hitting anyone close.
+// Releasing throws the weight on its chain (22m): it wraps round the first enemy, drags it in front of you, and the sickle finishes it (stunned → 不意打ち).
+let kama=null,kSpin=null;const chainM=new THREE.MeshBasicMaterial({color:0x3a3f48});
+const fundoG=(()=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),new THREE.MeshStandardMaterial({color:0x3b3f46,metalness:.6,roughness:.4}));g.add(b);return g})();
+const sickleG=(()=>{const g=new THREE.Group(),bl=new THREE.Mesh(new THREE.TorusGeometry(.3,.045,5,14,Math.PI*.95),mMetal),hd=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.5,6),new THREE.MeshStandardMaterial({color:0x5a3c24}));
+ bl.position.set(0,.5,0);bl.rotation.z=Math.PI*.05;hd.position.y=.25;g.add(bl,hd);return g})();
+const wrapG=new THREE.TorusGeometry(1,.05,4,20);
+function kamaChain(ch,a,b){const c=b.clone().sub(a),l=c.length();ch.position.copy(a);ch.quaternion.setFromUnitVectors(UP,c.normalize());ch.scale.set(.45,Math.max(.01,l),.45)}
+function throwKama(fd){if(throwCd>0||kama)return;throwCd=.3;endKSpin();const o=handPos(),dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),g=fundoG.clone(),ch=new THREE.Mesh(lnG,chainM);ch.frustumCulled=false;
+ scene.add(g,ch);kama={g,ch,pos:o.clone(),dir,dist:0,st:'out',t:0,grab:null,wr:null,sk:null};P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('swish')}
+function endKSpin(){if(kSpin){scene.remove(kSpin.g,kSpin.ch);kSpin=null}}
+function updKSpin(dt){const on=state==='play'&&aim.id!==null&&WEAP[wi].id==='kama'&&!kama;if(!on){endKSpin();return}
+ if(!kSpin){kSpin={g:fundoG.clone(),ch:new THREE.Mesh(lnG,chainM),a:0,cd:0,hit:new Map()};kSpin.ch.frustumCulled=false;scene.add(kSpin.g,kSpin.ch)}
+ const k=kSpin;k.a+=dt*15;k.cd-=dt;const c=P.pos.clone().add(new V(0,2.1,0)),R=3.2,w=c.clone().add(new V(Math.cos(k.a)*R,.25*Math.sin(k.a*2),Math.sin(k.a)*R));
+ k.g.position.copy(w);kamaChain(k.ch,handPos(),w);if(k.cd<=0){k.cd=.2;sfx('swish')}
+ for(const e of enemies){if(e.dead)continue;const t=k.hit.get(e)||0;if(performance.now()-t<450)continue;if(e.pos.distanceTo(w)<e.r+.7||(e.pos.distanceTo(c)<R+e.r&&Math.abs(e.pos.y-c.y)<1.6&&e.pos.distanceTo(c)>R-1.2-e.r)){k.hit.set(e,performance.now());damage(e,1,false,0xc9d1da);burst(e.pos,5,6)}}}
+function kamaSlash(e){const f=e.pos.clone().sub(P.pos);P.facing=Math.atan2(f.x,f.z);lookToward(e.pos);rig.play('slash');slashFX(1);sfx('hit');
+ const s=sickleG.clone();s.scale.setScalar(1.6);scene.add(s);const a0=P.facing;addFx(s,.3,(o,k)=>{o.position.copy(handPos());o.rotation.set(-1.6+k*3.2,a0,0)});damage(e,2,true)}
+function updKama(dt){const k=kama;if(!k)return;const hp=handPos();k.t+=dt;
+ if(k.st==='out'){const st=70*dt;let hitE=null,ht=st;for(const e of enemies){if(e.dead)continue;const t=raySph(k.pos,k.dir,e.pos,e.r+.6,st);if(t!==null&&t<ht){ht=t;hitE=e}}
+  const h=cast(k.pos,k.dir,hitE?ht:st,false);
+  if(hitE&&!h){k.pos.addScaledVector(k.dir,ht);damage(hitE,1,false,0xc9d1da);sfx('hit');
+   if(hitE.boss){stunE(hitE,.6);k.st='back'}else{k.grab=hitE;k.st='wrap';k.t=0;stunE(hitE,2.2);popText(hitE.pos.clone().add(new V(0,1.2,0)),'巻きつけ',0xc9d1da);
+    k.wr=[0,1,2].map(i=>{const m=new THREE.Mesh(wrapG,chainM);m.rotation.set(Math.PI/2+(i-1)*.35,0,(i-1)*.3);scene.add(m);return m})}}
+  else{k.pos.addScaledVector(k.dir,h?h.t:st);k.dist+=st;if(h){burst(k.pos,4,5);sfx('hit')}if(h||k.dist>=22)k.st='back'}}
+ else if(k.st==='wrap'||k.st==='pull'){const e=k.grab;if(e.dead){k.st='back'}else{k.pos.copy(e.pos);const sc=e.r+.25;k.wr.forEach((m,i)=>{m.position.copy(e.pos).y+=(i-1)*.3*e.r;m.scale.setScalar(sc*(k.st==='wrap'?Math.max(1,2.2-k.t*6):1))});
+  if(k.st==='wrap'&&k.t>.22){k.st='pull';k.t=0;const f=new V(Math.sin(P.facing),0,Math.cos(P.facing));e.R=Math.min(e.R,.8);e.pull={t:.4,to:P.pos.clone().add(new V(0,1.1,0)).addScaledVector(f,2.4)};sfx('swish')}
+  else if(k.st==='pull'&&k.t>.38){kamaSlash(e);k.st='back'}}
+  if(k.st==='back'&&k.wr){k.wr.forEach(m=>scene.remove(m));k.wr=null}}
+ else{const d=hp.clone().sub(k.pos),l=d.length();d.divideScalar(l||1);const st=Math.min(l,80*dt);k.pos.addScaledVector(d,st);if(l<1.2){scene.remove(k.g,k.ch);kama=null;return}}
+ k.g.position.copy(k.pos);kamaChain(k.ch,hp,k.pos)}
 // 吹き矢: a silent dart. The enemy falls asleep (5s) without noticing you — then 暗殺 / 不意打ち.
 const darts=[],dartG=new THREE.CylinderGeometry(.02,.02,.5,5).rotateX(Math.PI/2),dartM=new THREE.MeshBasicMaterial({color:0x9fd8ff});
 function throwDart(fd){if(throwCd>0)return;throwCd=.45;const o=handPos(),d=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),m=new THREE.Mesh(dartG,dartM);m.position.copy(o);m.lookAt(o.clone().add(d));scene.add(m);
@@ -703,14 +722,16 @@ function updSmoke(dt){for(let i=smokeBalls.length-1;i>=0;i--){const b=smokeBalls
 function inSmoke(p){for(const s of smokes)if(s.t>1&&Math.hypot(p.x-s.p.x,p.z-s.p.z)<7&&Math.abs(p.y-s.p.y)<6)return true;return false}
 // shuriken
 const shuris=[],shG=new THREE.CylinderGeometry(.42,.42,.04,4);
-function spawnBlade(o,d,col=0xbfe3ff){const m=new THREE.Group(),s1=new THREE.Mesh(shG,mMetal),s2=new THREE.Mesh(shG,mMetal);s2.rotation.y=Math.PI/4;m.add(s1,s2);
+function spawnBlade(o,d,col=0xbfe3ff,opt){const m=new THREE.Group(),s1=new THREE.Mesh(shG,mMetal),s2=new THREE.Mesh(shG,mMetal);s2.rotation.y=Math.PI/4;m.add(s1,s2);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.7);m.add(sp);
- m.position.copy(o);scene.add(m);shuris.push({m,pos:o.clone(),d:d.clone().normalize(),life:58/70,hit:new Set()})}
+ m.position.copy(o);scene.add(m);shuris.push({m,pos:o.clone(),d:d.clone().normalize(),life:58/70,hit:new Set(),dmg:opt&&opt.dmg||1,home:!!(opt&&opt.home)})}
 function throwShuri(fd){if(throwCd>0)return;throwCd=.28;const o=handPos(),dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize();
- for(const a of[-.1,0,.1])spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a));
+ for(const a of[-.07,0,.07])spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xbfe3ff,{dmg:2,home:true});
  P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('swish')}
 function updShuri(dt){for(let i=shuris.length-1;i>=0;i--){const s=shuris[i],st=70*dt,pv=s.pos.clone();s.life-=dt;
- for(const e of enemies){if(e.dead||s.hit.has(e))continue;const t=raySph(s.pos,s.d,e.pos,e.r+.2,st);if(t!==null){s.hit.add(e);damage(e,1)}}
+ if(s.home){let best=null,bd=.93;for(const e of enemies){if(e.dead||s.hit.has(e))continue;const v=e.pos.clone().sub(s.pos),l=v.length();if(l>40)continue;const dd=v.divideScalar(l).dot(s.d);if(dd>bd){bd=dd;best=v}}
+  if(best){s.d.lerp(best,Math.min(1,dt*7)).normalize()}}
+ for(const e of enemies){if(e.dead||s.hit.has(e))continue;const t=raySph(s.pos,s.d,e.pos,e.r+(s.home?.9:.2),st);if(t!==null){s.hit.add(e);damage(e,s.dmg)}}
  const h=cast(s.pos,s.d,st,false);if(h||s.life<=0){if(h){s.pos.addScaledVector(s.d,h.t);burst(s.pos,4,6)}scene.remove(s.m);shuris.splice(i,1);continue}
  s.pos.addScaledVector(s.d,st);s.m.position.copy(s.pos);s.m.rotation.y+=dt*28;kTrail(pv,s.pos)}}
 function stopK(){if(WEAP[wi].id==='bomb')return false;for(let i=kunais.length-1;i>=0;i--){const k=kunais[i];if(k.state==='fly'&&!k.bomb){k.state='hover';ringFX(k.pos.clone(),1.4,0xffffff);sfx('throw');return true}}return false}
@@ -803,7 +824,7 @@ function todaySeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth
 function applyTheme(T){FOG=T.fog;fogFar=T.far||230;renderer.toneMappingExposure=T.exp||1;tintFar(T.fog,T.hi);scene.fog.color.setHex(FOG);scene.fog.near=45;scene.fog.far=fogFar;scene.background.setHex(FOG);sky.visible=true;uwOn=false;$('uw').style.opacity=0;
  sky.material.uniforms.lo.value.setHex(T.fog);sky.material.uniforms.hi.value.setHex(T.hi);mats.forEach((m,i)=>m.color.setHex(T.tint[i]).convertSRGBToLinear().multiplyScalar(1.3));mGround.color.setHex(T.ground).convertSRGBToLinear().multiplyScalar(1.3)}
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(bannerT);bannerT=setTimeout(()=>b.style.opacity=0,2400)}
-function clearActors(){clearClones();jballs.forEach(b=>scene.remove(b.m));jballs.length=0;if(kama){scene.remove(kama.g,kama.ch);kama=null}darts.forEach(a=>scene.remove(a.m));darts.length=0;smokeBalls.forEach(b=>scene.remove(b.m));smokeBalls.length=0;smokes.forEach(s=>s.sp.forEach(o=>scene.remove(o)));smokes.length=0;pops.forEach(o=>o.el.remove());pops.length=0;enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];removeExit()}
+function clearActors(){clearClones();jballs.forEach(b=>scene.remove(b.m));jballs.length=0;if(kama){scene.remove(kama.g,kama.ch);if(kama.wr)kama.wr.forEach(m=>scene.remove(m));kama=null}endKSpin();darts.forEach(a=>scene.remove(a.m));darts.length=0;smokeBalls.forEach(b=>scene.remove(b.m));smokeBalls.length=0;smokes.forEach(s=>s.sp.forEach(o=>scene.remove(o)));smokes.length=0;pops.forEach(o=>o.el.remove());pops.length=0;enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];removeExit()}
 function resetPlayer(){lastSafe.set(0,.01,0);Object.assign(P,{dsh:0,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;hawkCd=0;hawkM.visible=false;
  Object.assign(P,{hawk:null,water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false,dash:0});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);yaw=0;pitch=.12;camPos.set(0,3,-6)}
 function reset(){clearActors();resetPlayer();P.hp=10;score=0;chain=0;wave=0;waveT=.6;playT=0}
@@ -1125,7 +1146,7 @@ function update(dt,rdt){playT+=rdt;dashCd-=dt;$('bDash').style.setProperty('--c'
  if(bamboo.visible){const m=rig.mouth();bamboo.position.copy(m);bamboo.rotation.set(0,0,0);bamboo.scale.set(1,Math.max(.3,WY+.45-m.y),1)}pl.visible=!(P.inv>0&&Math.floor(P.inv*20)%2);
  tail.rotation.x=Math.min(.9,Math.hypot(P.vel.x,P.vel.z)*.04+Math.max(0,P.vel.y)*.03);
  kiteRoot.visible=P.glide;if(P.glide){kite.rotation.z=Math.sin(playT*3)*.12;tail.rotation.x=1.1}
- updClones(dt);updJutsu(dt);updK(dt);updHook(dt);updKama(dt);updDarts(dt);updSmoke(dt);hawkCd-=dt;updHawk(dt);updShuri(dt);updEnemies(dt);
+ updClones(dt);updJutsu(dt);updK(dt);updHook(dt);updKama(dt);updKSpin(dt);updDarts(dt);updSmoke(dt);hawkCd-=dt;updHawk(dt);updShuri(dt);updEnemies(dt);
  if(run){if(waveT>0){waveT-=dt;if(waveT<=0)spawnWave()}
   else if(!exitO&&!run.done&&!run.over&&enemies.every(e=>e.dead)){if(wave<stageWaves())waveT=1.6;else if(theme().boss){run.done=true;run.endT=2.2}else openExit()}
   if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){runEnd(!run.over);return}}
