@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <p id="err" hidden></p>
   <button id="go">はじめる</button>
   <p id="note">ホーム画面から開くと全画面になります。一度オンラインで開けば機内モードでも遊べます。クナイは壁に刺さるか、遠くまで飛ぶと空中に止まります。敵に刺さったクナイへ飛ぶと自動で斬ります。横向き推奨。</p>
-</div><p id="ver">Ver 0.9</p></div>
+</div><p id="ver">Ver 0.9.1</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -398,7 +398,7 @@ function update(dt,rdt){playT+=rdt;bombCd-=dt;$('bThrow').style.setProperty('--c
   if(l<1.9||hook.t>1.6)hookArrive();else P.vel.copy(d.normalize().multiplyScalar(Math.min(52,12+l*6)))}
  else if(P.hang>0){P.hang-=dt;P.vel.set(0,0,0);if(P.hang<=0)P.vel.copy(P.hangV)}
  else if(P.glide){const g=wl>.1?w.clone():new V(P.vel.x,0,P.vel.z);if(g.lengthSq()<.01)g.set(Math.sin(P.facing),0,Math.cos(P.facing));g.normalize();
-  const a=1-Math.exp(-2.2*dt);P.vel.x+=(g.x*17-P.vel.x)*a;P.vel.z+=(g.z*17-P.vel.z)*a;P.vel.y+=(-2.4-P.vel.y)*(1-Math.exp(-5*dt))}
+  const a=1-Math.exp(-2.2*dt);P.vel.x+=(g.x*17-P.vel.x)*a;P.vel.z+=(g.z*17-P.vel.z)*a;P.vel.y+=(-1.1-P.vel.y)*(1-Math.exp(-5*dt))}
  else if(P.lunge>0){P.lunge-=dt;P.vel.copy(P.lv);if(P.lunge<=0)P.vel.multiplyScalar(.12)}
  else{if(P.onGround){const a=1-Math.exp(-14*dt);P.vel.x+=(w.x*sp-P.vel.x)*a;P.vel.z+=(w.z*sp-P.vel.z)*a}
   else if(wl>.1){const a=1-Math.exp(-2.5*dt);P.vel.x+=(w.x*sp-P.vel.x)*a;P.vel.z+=(w.z*sp-P.vel.z)*a}
