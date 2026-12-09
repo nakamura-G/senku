@@ -5,6 +5,7 @@
 // build(c, key): c = { B(x0,x1,y0,y1,z0,z1,mat,opt) solid box, D(geo,mat,x,y,z,ry,sx,sy,sz,sh) scenery, G geometries, M materials,
 //                      setTerrain({S,N,X0,h,col}), TH(x,z) height (valid after setTerrain) }.
 (function () {
+  const TAU = Math.PI * 2;
   const HW = 380, PLAY = 356, S = 4, N = HW * 2 / S + 1, WY = -1;
   const lin = c => { const k = new THREE.Color(c).convertSRGBToLinear(); return [k.r, k.g, k.b]; };
 
@@ -428,6 +429,13 @@
     for (let k = 0; k < 3; k++) { const a = L.sites[k % L.sites.length], b = L.sites[(k + 2) % L.sites.length]; info.air.push({ type: 'tako', x: (a.x + b.x) / 2, y: Math.max(a.y, b.y) + 30, z: (a.z + b.z) / 2, R: Math.hypot(a.x - b.x, a.z - b.z) / 2 }); }
     if (def.time === 'night' || def.time === 'mist' || def.time === 'nightcity') for (let k = 0; k < 6; k++) { const x = (r() - .5) * 560, z = (r() - .5) * 560; if (flats.some(f => Math.hypot(x - f[0], z - f[1]) < f[2] + 20)) continue; info.air.push({ type: 'onibi', x, y: TH(x, z) + 4, z, R: 10, n: 3 }); }
 
+    // ---- updrafts (上昇気流): ride them up with the kite. Near every base (an aerial way in), outside the castle wall and in a few valleys
+    { const rr = rngOf(def.seed + 991); info.drafts = [];
+      const ok = (x, z) => Math.abs(x) < PLAY - 30 && Math.abs(z) < PLAY - 30 && TH(x, z) > -.5 && !flats.some(f => Math.hypot(x - f[0], z - f[1]) < f[2] + 3) && !info.drafts.some(d => Math.hypot(d.x - x, d.z - z) < 50);
+      const put = (x, z, h) => { const y = TH(x, z); info.drafts.push({ x, y, z, r: 7, h }); };
+      for (const st of L.sites) for (let t = 0; t < 30; t++) { const a = rr() * TAU, d = st.r + 22 + rr() * 25, x = st.x + Math.cos(a) * d, z = st.z + Math.sin(a) * d; if (ok(x, z)) { put(x, z, Math.max(42, st.y - TH(x, z) + 40)); break; } }
+      for (let k = 0; k < 2; k++) for (let t = 0; t < 30; t++) { const a = (k ? -1 : 1) * (.6 + rr() * .8) - Math.PI / 2, d = 100 + rr() * 20, x = L.castle.x + Math.cos(a) * d, z = L.castle.z + Math.sin(a) * d; if (ok(x, z)) { put(x, z, Math.max(55, L.castle.y - TH(x, z) + 50)); break; } }
+      for (let k = 0, t = 0; k < 3 && t < 200; t++) { const x = (rr() * 2 - 1) * 280, z = (rr() * 2 - 1) * 280; if (TH(x, z) < 6 && ok(x, z)) { put(x, z, 60); k++; } } }
     // ---- hidden koban (12): tower tops, tree tops, under bridges, peaks, the pagoda
     { const cand = (info.coinsCand || []).slice();
       for (const s of info.sites) for (const g of s.guards) if (g.post) cand.push([g.x + 1.4, g.y + .9, g.z + 1.4]);

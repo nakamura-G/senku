@@ -47,7 +47,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。
 - `tools/` … 上記のチェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.33）
+## 操作と仕様（現在 Ver 0.34）
 
 画面：左側ドラッグ＝移動スティック、右側ドラッグ＝視点。右下にボタン群、右上「≡」でメニュー。
 
@@ -106,6 +106,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   - 敵（`foes.js`＋`FOE` 表、`spawnFoe`、`updFoe`）：気づき＝怪しみメーター `e.sus`（輪 白→黄→赤、「？」）、視線は0.25秒ごと、`noiseAt`（音）、見張りの法螺貝で拠点に増援（`siteAlarm`）。侍は正面を弾く（3回で崩し＝気絶）。忍は変わり身。175mより遠い敵は止まる。空の敵（凧忍・式神・鬼火）。空中で倒すと跳が1回復（「跳+」）。
   - 国ごとの雰囲気（`DEFS`）：山（昼）／竹（夕暮れ）／湖（雨）／霧（霧・紅葉）／雪（雪の夜）／都（夜・城下町 `town`）。天気 `setWeather`。草は近くだけ `fieldGrass`（カメラの目の前の草は縮む）。
   - 上の方位の帯（`#cmp`、`updCompass`：重なる印は近い方を優先）、タップかメニュー「地図」で国の地図（`panelMap`、隠れ家・落とした拠点へ早駆け `fastTo`）。隠し小判12枚（各30）。封印巻物・巻物持ちも出る。
+  - **上昇気流**（`info.drafts`、国ごとに約10本：各拠点の近く・城の外・谷）：凧で滑空しながら入ると上へ運ばれる（`draftAt`、中ではスティックを倒さないとその場で昇る）。水色の筋の柱。地図に水色の点。
   - 隠れ家（7m以内で「話す」）：焚き火で休む（全快・警戒が解ける）／里へ帰る。拠点を落とすと体力+3。アプリを閉じても国での稼ぎは `save.pend` に残り、次に里へ入ったときに受け取る。
   - セーブ：`save.kuni={open:[],lords:0,<国>:{done:[],boss,coins:[]}}`。話：`STORY`（`save.story.pro`＝はじめの話を見た、`.end`＝天下泰平を見た）。頭領の屋敷で話を聞き直せる。平定した国の幟が里の入口に立つ（`NOBORI`）。
   - 試験用：`__G.enterKuni(key)`、`__G.kuni`、`__G.step(n,dt)`（ソフト描画は遅いので、更新だけをn回まわす）、`spawnFoe`、`spawnLord`、`siteDone`、`objDone`、`panelMap`、`panelBoard`、`fieldEnd`、`TH`。shot.py では「はじめの話」は出ない。
