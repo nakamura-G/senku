@@ -1,0 +1,419 @@
+// 閃駆 — 国（くに）: the semi-open lands you set out to from the village.
+// Each 国 is one continuous piece of land about 760m across (the village is about 340m): a heightfield (4m grid)
+// with mountains at the edge, a river, roads, forests, enemy bases (拠点) and a castle (本城) with its lord (the boss).
+// The land is fixed per 国 (made from its seed); the enemies and goals are set up again on every sortie.
+// build(c, key): c = { B(x0,x1,y0,y1,z0,z1,mat,opt) solid box, D(geo,mat,x,y,z,ry,sx,sy,sz,sh) scenery, G geometries, M materials,
+//                      setTerrain({S,N,X0,h,col}), TH(x,z) height (valid after setTerrain) }.
+(function () {
+  const HW = 380, PLAY = 356, S = 4, N = HW * 2 / S + 1, WY = -1;
+  const lin = c => { const k = new THREE.Color(c).convertSRGBToLinear(); return [k.r, k.g, k.b]; };
+
+  // ---- the lands. sites: the kinds of base in this land (5); boss: the castle lord.
+  const DEFS = {
+    yama: { name: '山の国', sub: '山の砦', seed: 1101, base: 8, relief: 1, ridge: 1, river: 1, lake: 0, time: 'day',
+      fog: 0xbfcdd6, hi: 0x4a7fb8, exp: .9, far: 320, gc: 0x6f9446, grass: 1,
+      pal: { g1: 0x6c8f43, g2: 0x8ea85a, rock: 0x857f74, dirt: 0x8d7454, sand: 0xb7a582, bed: 0x4a4a3c },
+      trees: { pine: .65, broad: .35 }, treeN: 1500, sites: ['toride', 'sekisho', 'mura', 'yaei', 'yagura'],
+      names: ['鷲尾', '岩切', '黒沢', '狐塚', '大杉', '風見', '白滝'], boss: 'oni', bossName: '鬼武者・岩鉄' },
+    take: { name: '竹の国', sub: '竹林の館', seed: 2203, base: 6, relief: .7, ridge: .6, river: 1, lake: 0, time: 'dusk',
+      fog: 0xc9c9a6, hi: 0x6a7f6a, exp: .86, far: 280, gc: 0x7f9a52, grass: 1.1,
+      pal: { g1: 0x7c9a4a, g2: 0x9cae5c, rock: 0x8a8670, dirt: 0x947a52, sand: 0xbcae84, bed: 0x4f4c3a },
+      trees: { bamboo: .6, pine: .15, broad: .25 }, treeN: 1100, sites: ['sekisho', 'mura', 'tera', 'yaei', 'toride'],
+      names: ['青葉', '笹原', '竹谷', '月見', '鈴鳴', '風早', '夕凪'], boss: 'ken', bossName: '竹林の剣豪・刃風' },
+    mizu: { name: '湖の国', sub: '水城', seed: 3307, base: 5, relief: .6, ridge: .5, river: 0, lake: 1, time: 'rain',
+      fog: 0x9aabb8, hi: 0x3e5670, exp: .8, far: 240, gc: 0x6f9a5a, grass: .9,
+      pal: { g1: 0x5f8a4e, g2: 0x7c9c5a, rock: 0x6f7378, dirt: 0x7a6a52, sand: 0xa89c80, bed: 0x3a4a48 },
+      trees: { broad: .55, pine: .45 }, treeN: 1100, sites: ['mura', 'yagura', 'sekisho', 'yaei', 'toride'],
+      names: ['葦辺', '水無瀬', '鷺沼', '霞浦', '舟木', '浮御堂', '波切'], boss: 'sui', bossName: '水軍の将・渦丸' },
+    kiri: { name: '霧の国', sub: '霧隠れの寺', seed: 4409, base: 10, relief: 1.2, ridge: 1.3, river: 1, lake: 0, time: 'mist',
+      fog: 0xc4c8d0, hi: 0x6c7690, exp: .9, far: 170, gc: 0x8a8a50, grass: .8,
+      pal: { g1: 0x7a8a48, g2: 0x9a8c50, rock: 0x7a7670, dirt: 0x83705a, sand: 0xa89a80, bed: 0x45443c },
+      trees: { maple: .55, pine: .45 }, treeN: 1300, sites: ['tera', 'yagura', 'toride', 'mura', 'yaei'],
+      names: ['朧', '天狗岳', '霧ヶ峰', '狐火', '鞍馬', '紅葉谷', '幽谷'], boss: 'tengu', bossName: '大天狗・颪' },
+    yuki: { name: '雪の国', sub: '氷の城', seed: 5501, base: 9, relief: 1.1, ridge: 1.1, river: 1, lake: 0, time: 'night', snow: 1,
+      fog: 0x2a3550, hi: 0x0d1530, exp: .95, far: 230, gc: 0xd8e0e8, grass: .25,
+      pal: { g1: 0xe6edf3, g2: 0xd4dde8, rock: 0x5a5e68, dirt: 0xb0b4bc, sand: 0xc8ccd2, bed: 0x2c3440 },
+      trees: { snowpine: 1 }, treeN: 1200, sites: ['toride', 'yagura', 'sekisho', 'mura', 'tera'],
+      names: ['白峰', '氷室', '雪見', '凍月', '樹氷', '銀嶺', '吹雪'], boss: 'yuki', bossName: '雪女・氷雨' },
+    miyako: { name: '都', sub: '天守閣', seed: 6607, base: 5, relief: .45, ridge: .4, river: 1, lake: 0, time: 'nightcity',
+      fog: 0x2c2238, hi: 0x140c24, exp: 1, far: 260, gc: 0x7a8a52, grass: .5,
+      pal: { g1: 0x5e7044, g2: 0x748452, rock: 0x6c6460, dirt: 0x86745e, sand: 0xa89880, bed: 0x34302c },
+      trees: { sakura: .4, pine: .6 }, treeN: 800, sites: ['mura', 'sekisho', 'toride', 'tera', 'yagura'], town: 1,
+      names: ['朱雀', '一条', '五条', '鴨川', '羅生', '東山', '西陣'], boss: 'maou', bossName: '魔王・天下人' }
+  };
+  const ORDER = ['yama', 'take', 'mizu', 'kiri', 'yuki', 'miyako'];
+  const KIND = {
+    toride: { r: 34, raise: 11, ramp: 42, nm: n => n + '砦', obj: 'mitsu' },
+    sekisho: { r: 24, raise: 0, ramp: 30, nm: n => n + 'の関', obj: 'ansatsu' },
+    mura: { r: 38, raise: 0, ramp: 30, nm: n => n + '村', obj: 'kyushutsu' },
+    yaei: { r: 28, raise: 0, ramp: 30, nm: n => n + 'の陣', obj: 'yakiuchi' },
+    tera: { r: 32, raise: 13, ramp: 44, nm: n => n + '寺', obj: 'ansatsu' },
+    yagura: { r: 30, raise: 4, ramp: 34, nm: n => n + 'の物見', obj: 'touchi' }
+  };
+
+  // ---- noise
+  function rngOf(s) { s |= 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function noiseOf(seed) {
+    const r = rngOf(seed), p = new Uint8Array(512), a = []; for (let i = 0; i < 256; i++) a.push(i);
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    for (let i = 0; i < 512; i++) p[i] = a[i & 255];
+    const g = (i, j) => p[(p[i & 255] + (j & 255)) & 511] / 255;
+    const n = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v), a0 = g(i, j), b = g(i + 1, j), c = g(i, j + 1), d = g(i + 1, j + 1); return a0 + (b - a0) * su + (c - a0) * sv + (a0 - b - c + d) * su * sv; };
+    n.fbm = (x, z, o = 4) => { let s = 0, a = .5, t = 0; for (let k = 0; k < o; k++) { s += a * n(x, z); t += a; x = x * 2.03 + 17.1; z = z * 2.03 + 9.7; a *= .5; } return s / t; };
+    n.ridge = (x, z, o = 4) => { let s = 0, a = .5, t = 0; for (let k = 0; k < o; k++) { s += a * (1 - Math.abs(n(x, z) * 2 - 1)); t += a; x = x * 2.07 + 5.3; z = z * 2.07 + 31.9; a *= .5; } return s / t; };
+    return n;
+  }
+  const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function segDist(px, pz, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz; let t = l ? ((px - ax) * dx + (pz - az) * dz) / l : 0; t = Math.max(0, Math.min(1, t)); const x = ax + dx * t - px, z = az + dz * t - pz; return Math.sqrt(x * x + z * z); }
+  function polyDist(px, pz, pts) { let d = 1e9; for (let i = 0; i < pts.length - 1; i++) { const q = segDist(px, pz, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); if (q < d) d = q; } return d; }
+  function chaikin(pts, n) { for (let k = 0; k < n; k++) { const o = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(pts[pts.length - 1]); pts = o; } return pts; }
+  function segX(a, b, c, d) { // intersection of segments ab and cd → t along ab or -1
+    const r0 = b[0] - a[0], r1 = b[1] - a[1], s0 = d[0] - c[0], s1 = d[1] - c[1], den = r0 * s1 - r1 * s0; if (Math.abs(den) < 1e-9) return -1;
+    const t = ((c[0] - a[0]) * s1 - (c[1] - a[1]) * s0) / den, u = ((c[0] - a[0]) * r1 - (c[1] - a[1]) * r0) / den; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : -1;
+  }
+
+  // ---- layout: where the river, lake, castle, bases and roads go
+  function layout(def) {
+    const r = rngOf(def.seed), nz = noiseOf(def.seed * 7 + 3);
+    const baseH = (x, z) => {
+      let h = def.base + def.relief * ((nz.fbm(x / 290, z / 290, 4) - .5) * 64) + def.ridge * Math.pow(nz.ridge(x / 150 + 40, z / 150 - 20, 4), 2.2) * 34 - def.ridge * 9;
+      h += (nz.fbm(x / 60 + 90, z / 60, 2) - .5) * 5;
+      if (h < 4) h = 4 - 3 * (1 - Math.exp(-(4 - h) / 12));
+      return h;
+    };
+    const L = { baseH, nz, sites: [], roads: [], bridges: [], river: null, lake: null, castle: null, spawn: null };
+    // river from the north mountains to the south ones
+    if (def.river) {
+      const pts = []; let x = (r() - .5) * 240;
+      for (let z = HW + 40; z >= -HW - 40; z -= 95) { pts.push([Math.max(-250, Math.min(250, x)), z]); x += (r() - .5) * 230; }
+      L.river = chaikin(pts, 3); L.riverW = 9;
+    }
+    if (def.lake) L.lake = { x: (r() - .5) * 60, z: 10 + (r() - .5) * 40, r: 118 };
+    const rivD = (x, z) => L.river ? polyDist(x, z, L.river) : 1e9;
+    const lakeD = (x, z) => L.lake ? Math.hypot(x - L.lake.x, z - L.lake.z) - L.lake.r : 1e9;
+    // spawn (the hideout) in the south, the castle in the north
+    { let best = null; for (let t = 0; t < 60; t++) { const x = (r() - .5) * 300, z = -296 + r() * 12, s = Math.min(rivD(x, z), lakeD(x, z)); if (!best || s > best.s) best = { x, z, s }; if (s > 70) break; } L.spawn = { x: best.x, z: best.z, r: 16 }; }
+    { let best = null; for (let t = 0; t < 80; t++) { const x = (r() - .5) * 300, z = 228 + r() * 12, s = Math.min(rivD(x, z), lakeD(x, z) + 40); if (!best || s > best.s) best = { x, z, s }; if (s > 110) break; } L.castle = { x: best.x, z: best.z, r: 62 }; }
+    // bases
+    const order = def.sites.slice();
+    for (let i = 0; i < order.length; i++) {
+      const K = KIND[order[i]]; let best = null;
+      for (let t = 0; t < 500; t++) {
+        const x = (r() - .5) * 2 * 285, z = -235 + r() * 430;
+        let s = Math.min(rivD(x, z) - K.r - 34, lakeD(x, z) - K.r - 30, Math.hypot(x - L.spawn.x, z - L.spawn.z) - 140, Math.hypot(x - L.castle.x, z - L.castle.z) - 150);
+        for (const o of L.sites) s = Math.min(s, Math.hypot(x - o.x, z - o.z) - 128);
+        if (order[i] === 'sekisho' && L.river) s -= Math.max(0, rivD(x, z) - 90) * .2;  // checkpoints like to sit near the river crossing
+        if (!best || s > best.s) best = { x, z, s }; if (s > 30 && t > 40) break;
+      }
+      const y = baseH(best.x, best.z) + K.raise;
+      L.sites.push({ id: i, kind: order[i], x: best.x, z: best.z, r: K.r, y, ramp: K.ramp, name: K.nm(def.names[i]), obj: K.obj });
+    }
+    L.castle.y = Math.max(baseH(L.castle.x, L.castle.z), baseH(L.castle.x + 40, L.castle.z), baseH(L.castle.x - 40, L.castle.z), baseH(L.castle.x, L.castle.z - 40)) + 17;
+    L.spawn.y = baseH(L.spawn.x, L.spawn.z);
+    // roads: a tree linking the hideout, the bases and the castle (shortest links first)
+    const nodes = [L.spawn, ...L.sites, L.castle], inT = [0], edges = [];
+    while (inT.length < nodes.length) {
+      let bd = 1e9, bi = -1, bj = -1;
+      for (const i of inT) for (let j = 0; j < nodes.length; j++) { if (inT.includes(j)) continue; const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].z - nodes[j].z) * (j === nodes.length - 1 ? 1.3 : 1); if (d < bd) { bd = d; bi = i; bj = j; } }
+      inT.push(bj); edges.push([bi, bj]);
+    }
+    for (const [i, j] of edges) {
+      const a = nodes[i], b = nodes[j], pts = [[a.x, a.z]];
+      for (let k = 1; k < 4; k++) { const t = k / 4, px = -(b.z - a.z), pz = b.x - a.x, l = Math.hypot(px, pz) || 1, o = (r() - .5) * 50; pts.push([a.x + (b.x - a.x) * t + px / l * o, a.z + (b.z - a.z) * t + pz / l * o]); }
+      pts.push([b.x, b.z]); L.roads.push(chaikin(pts, 2));
+    }
+    // bridges where a road crosses the river
+    if (L.river) for (const rd of L.roads) for (let i = 0; i < rd.length - 1; i++) for (let j = 0; j < L.river.length - 1; j++) {
+      const t = segX(rd[i], rd[i + 1], L.river[j], L.river[j + 1]); if (t < 0) continue;
+      const x = rd[i][0] + (rd[i + 1][0] - rd[i][0]) * t, z = rd[i][1] + (rd[i + 1][1] - rd[i][1]) * t;
+      if (!L.bridges.some(b => Math.hypot(b.x - x, b.z - z) < 30)) L.bridges.push({ x, z, ax: Math.abs(rd[i + 1][0] - rd[i][0]) > Math.abs(rd[i + 1][1] - rd[i][1]) ? 'x' : 'z' });
+    }
+    L.rivD = rivD; L.lakeD = lakeD;
+    return L;
+  }
+
+  // ---- heights and colours on the grid
+  function terrain(def, L) {
+    const h = new Float32Array(N * N), col = new Float32Array(N * N * 3), nz = L.nz;
+    const flats = [...L.sites.map(s => ({ x: s.x, z: s.z, r: s.r + 4, y: s.y, ramp: s.ramp })), { x: L.castle.x, z: L.castle.z, r: L.castle.r, y: L.castle.y, ramp: 48 }, { x: L.spawn.x, z: L.spawn.z, r: L.spawn.r, y: L.spawn.y, ramp: 26 }];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = -HW + i * S, z = -HW + j * S; let y = L.baseH(x, z);
+      if (L.river) { const d = L.rivD(x, z), w = L.riverW + nz(x / 40, z / 40) * 6; const t = 1 - sstep(w, w + 26, d); if (t > 0) y = y + (-4.6 - y) * t; }
+      if (L.lake) { const d = L.lakeD(x, z) + (nz.fbm(x / 50, z / 50, 2) - .5) * 40; const t = 1 - sstep(-30, 22, d); if (t > 0) y = y + (-6.5 - y) * t; }
+      for (const f of flats) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r + f.ramp) { const t = 1 - sstep(f.r, f.r + f.ramp, d); y = y + (f.y - y) * t; } }
+      const e = Math.max(Math.abs(x), Math.abs(z)) - 296; if (e > 0) y += Math.pow(e / 62, 2) * (70 + nz(x / 70, z / 70) * 50);
+      h[j * N + i] = y;
+    }
+    // islands in the lake
+    if (L.lake) { const r = rngOf(def.seed + 9); L.isles = []; for (let k = 0; k < 5; k++) { const a = r() * Math.PI * 2, d = r() * L.lake.r * .7, ix = L.lake.x + Math.cos(a) * d, iz = L.lake.z + Math.sin(a) * d, ir = 10 + r() * 14, iy = 1.5 + r() * 5;
+      L.isles.push({ x: ix, z: iz, r: ir, y: iy });
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -HW + i * S, z = -HW + j * S, d = Math.hypot(x - ix, z - iz); if (d < ir + 16) { const t = 1 - sstep(ir, ir + 16, d), k2 = j * N + i; h[k2] = h[k2] + (iy - h[k2]) * t; } } } }
+    const P = def.pal, C = {}; for (const k in P) C[k] = lin(P[k]);
+    const mix = (o, a, b, t) => { o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t; }, c = [0, 0, 0], tmp = [0, 0, 0];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = j * N + i, x = -HW + i * S, z = -HW + j * S, y = h[k];
+      const hx = (h[k + (i < N - 1 ? 1 : 0)] - h[k - (i > 0 ? 1 : 0)]) / (2 * S), hz = (h[k + (j < N - 1 ? N : 0)] - h[k - (j > 0 ? N : 0)]) / (2 * S), ny = 1 / Math.sqrt(1 + hx * hx + hz * hz);
+      mix(c, C.g1, C.g2, sstep(.3, .7, nz.fbm(x / 45, z / 45, 3)));
+      for (const f of flats) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r) { mix(tmp, c, C.dirt, .35 * (1 - d / f.r) + .2); c[0] = tmp[0]; c[1] = tmp[1]; c[2] = tmp[2]; } }
+      let rd = 1e9; for (const r of L.roads) { const q = polyDist(x, z, r); if (q < rd) rd = q; }
+      if (rd < 7) { mix(tmp, c, C.dirt, 1 - sstep(2.6, 6.5, rd)); c[0] = tmp[0]; c[1] = tmp[1]; c[2] = tmp[2]; }
+      if (y < 1.4) { mix(tmp, c, C.sand, sstep(1.4, .2, y)); c[0] = tmp[0]; c[1] = tmp[1]; c[2] = tmp[2]; }
+      if (y < -1.2) { mix(tmp, c, C.bed, sstep(-1.2, -3.5, y)); c[0] = tmp[0]; c[1] = tmp[1]; c[2] = tmp[2]; }
+      const rk = sstep(.86, .68, ny); if (rk > 0) { mix(tmp, c, C.rock, rk); c[0] = tmp[0]; c[1] = tmp[1]; c[2] = tmp[2]; }
+      if (y > 70 && !def.snow) { mix(tmp, c, lin(0xeef2f6), sstep(70, 95, y) * sstep(.5, .75, ny)); c[0] = tmp[0]; c[1] = tmp[1]; c[2] = tmp[2]; }
+      const v = .9 + nz(x / 9, z / 9) * .2; col[k * 3] = c[0] * v; col[k * 3 + 1] = c[1] * v; col[k * 3 + 2] = c[2] * v;
+    }
+    return { h, col };
+  }
+
+  // ---- build everything
+  function build(c, key) {
+    const def = DEFS[key], L = layout(def), T = terrain(def, L), r = rngOf(def.seed + 77);
+    c.setTerrain({ S, N, X0: -HW, h: T.h, col: T.col });
+    const { B, D, G, M } = c, TH = c.TH;
+    const info = { key, def, L, sites: [], spawn: null, castle: null, coins: [], seals: [], patrols: [], air: [], perches: [] };
+    const roadD = (x, z) => { let d = 1e9; for (const rd of L.roads) { const q = polyDist(x, z, rd); if (q < d) d = q; } return d; };
+    const minH = (x0, x1, z0, z1) => Math.min(TH(x0, z0), TH(x1, z0), TH(x0, z1), TH(x1, z1), TH((x0 + x1) / 2, (z0 + z1) / 2));
+    // boxes of the current base: guards are placed where nothing stands
+    let occ = [];
+    const box = (x0, x1, y0, y1, z0, z1, m, o) => { B(x0, x1, y0, y1, z0, z1, m, o); occ.push([x0, x1, z0, z1, y1]); };
+    const free = (x, z, m = 1) => !occ.some(b => x > b[0] - m && x < b[1] + m && z > b[2] - m && z < b[3] + m);
+
+    // invisible walls at the edge of the playable land (the mountains rise steeply there anyway)
+    const E = PLAY + 2;
+    B(-E - 10, E + 10, -50, 400, E, E + 10, 'rock', { hide: true }); B(-E - 10, E + 10, -50, 400, -E - 10, -E, 'rock', { hide: true });
+    B(E, E + 10, -50, 400, -E, E, 'rock', { hide: true }); B(-E - 10, -E, -50, 400, -E, E, 'rock', { hide: true });
+
+    // ---- pieces
+    function roof(x, y, z, w, d, rh, mat = 'roof') {
+      box(x - w / 2 - 1.2, x + w / 2 + 1.2, y, y + .45, z - d / 2 - 1.2, z + d / 2 + 1.2, mat);
+      D(G.roof, M[mat], x, y + .45 + rh / 2, z, 0, w + 2.4, rh, d + 2.4);
+      for (let k = 1; k <= 3; k++) { const f = 1 - .7 * k / 4, W = (w + 2.4) * f, Dd = (d + 2.4) * f; B(x - W / 2, x + W / 2, y + .45, y + .45 + rh * k / 4, z - Dd / 2, z + Dd / 2, mat, { hide: true }); }
+      return y + .45 + rh;
+    }
+    function house(x, y, z, w, d, h, o = {}) {
+      const y0 = minH(x - w / 2, x + w / 2, z - d / 2, z + d / 2) - .6;
+      box(x - w / 2, x + w / 2, y0, y + h, z - d / 2, z + d / 2, o.wall || 'plaster');
+      D(G.box, M.stone, x, y + .3, z, 0, w + .6, .6, d + .6);
+      D(G.box, M.wood, x, y + 1.1, z, 0, w + .15, 1, d + .15);
+      D(G.box, M.wood, x, y + h - .3, z, 0, w + .2, .3, d + .2);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) D(G.box, M.wood, x + sx * (w / 2 + .05), y + h / 2, z + sz * (d / 2 + .05), 0, .45, h, .45, false);
+      if (w > 6) D(G.box, M.lattice, x, y + h * .55, z - d / 2 - .06, 0, Math.min(2.4, w * .35), 1.2, .1, false);
+      D(G.box, o.lit ? M.paper : M.lattice, x, y + h * .45, z + d / 2 + .06, 0, Math.min(w * .5, 6), h * .42, .1, false);
+      let top = roof(x, y + h, z, w, d, o.rh || Math.min(w, d) * .3, o.roof || 'roof');
+      D(G.box, M.roofDark, x, top + .1, z, 0, w > d ? w * .5 : .5, .4, w > d ? .5 : d * .5);
+      if (o.second) { box(x - w * .3, x + w * .3, y + h + .4, y + h + 4.5, z - d * .3, z + d * .3, o.wall || 'plaster'); top = roof(x, y + h + 4.5, z, w * .6, d * .6, Math.min(w, d) * .2, o.roof || 'roof'); }
+      return top;
+    }
+    function tower(x, y, z, h, o = {}) { // 櫓: four posts, a floor high up with a low rail, a small roof. Returns the floor height.
+      const s = o.s || 2.2;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const px = x + sx * s, pz = z + sz * s; box(px - .25, px + .25, TH(px, pz) - .5, y + h + 3.2, pz - .25, pz + .25, 'wood'); }
+      for (let k = 1; k < 3; k++) { D(G.box, M.wood, x, y + h * k / 3, z - s, 0, s * 2, .2, .2, false); D(G.box, M.wood, x, y + h * k / 3, z + s, 0, s * 2, .2, .2, false); D(G.box, M.wood, x - s, y + h * k / 3, z, 0, .2, .2, s * 2, false); D(G.box, M.wood, x + s, y + h * k / 3, z, 0, .2, .2, s * 2, false); }
+      box(x - s - .4, x + s + .4, y + h - .4, y + h, z - s - .4, z + s + .4, 'wood');
+      for (const [a, b, cc, dd] of [[-1, 1, -1, -1], [-1, 1, 1, 1], [-1, -1, -1, 1], [1, 1, -1, 1]]) B(x + a * (s + .4) - (a === b ? .1 : 0), x + b * (s + .4) + (a === b ? .1 : 0), y + h, y + h + .9, z + cc * (s + .4) - (cc === dd ? .1 : 0), z + dd * (s + .4) + (cc === dd ? .1 : 0), 'wood');
+      roof(x, y + h + 3.2, z, s * 2, s * 2, 1.4, o.roof || 'roofDark');
+      if (o.bell) D(G.cyl, M.metal, x, y + h + 2, z, 0, .9, 1.2, .9);
+      return y + h;
+    }
+    function fenceX(x0, x1, z, y, h, m = 'wood') { // palisade along x (stakes with pointed tops)
+      const yb = Math.min(TH(x0, z), TH(x1, z), TH((x0 + x1) / 2, z)) - .8; box(x0, x1, yb, y + h, z - .4, z + .4, m);
+      for (let x = x0 + .5; x < x1; x += 1.1) D(G.cone7, M.wood, x, y + h + .4, z, 0, .55, .8, .55, false);
+    }
+    function fenceZ(z0, z1, x, y, h, m = 'wood') {
+      const yb = Math.min(TH(x, z0), TH(x, z1), TH(x, (z0 + z1) / 2)) - .8; box(x - .4, x + .4, yb, y + h, z0, z1, m);
+      for (let z = z0 + .5; z < z1; z += 1.1) D(G.cone7, M.wood, x, y + h + .4, z, 0, .55, .8, .55, false);
+    }
+    function gate(x, y, z, w, ax) { // 門 over an opening (ax: the wall runs along x or z)
+      const h = 6.5;
+      for (const sg of [-1, 1]) { const px = ax === 'x' ? x + sg * w / 2 : x, pz = ax === 'x' ? z : z + sg * w / 2; box(px - .45, px + .45, y - .5, y + h, pz - .45, pz + .45, 'wood'); }
+      if (ax === 'x') { D(G.box, M.wood, x, y + h - .6, z, 0, w + 1.6, .6, .7); roof(x, y + h, z, w + 1, 2, 1.2, 'roofDark'); }
+      else { D(G.box, M.wood, x, y + h - .6, z, 0, .7, .6, w + 1.6); roof(x, y + h, z, 2, w + 1, 1.2, 'roofDark'); }
+    }
+    function nobori(x, y, z, m = 'clothR') { D(G.cyl6, M.wood, x, y + 3, z, 0, .12, 6, .12, false); D(G.box, M[m], x + .45, y + 3.6, z, 0, .8, 3.4, .05, false); }
+    function fire(x, y, z) { D(G.cone7, M.wood, x, y + .4, z, 0, 1.4, .8, 1.4, false); D(G.cone7, M.glow, x, y + .9, z, 0, .9, 1.4, .9, false); info.fires.push([x, y + 1.2, z]); }
+    function barrels(x, y, z) { box(x - .6, x + .6, y - .3, y + 1.2, z - .6, z + .6, 'wood'); D(G.cyl, M.wood, x, y + .6, z, 0, 1.1, 1.2, 1.1); }
+    info.fires = [];
+
+    // ---- trees and rocks
+    const W = def.trees, wsum = Object.values(W).reduce((a, b) => a + b, 0);
+    const pickTree = () => { let x = r() * wsum; for (const k in W) { x -= W[k]; if (x <= 0) return k; } return 'pine'; };
+    function tree(kind, x, y, z, s) {
+      if (kind === 'pine' || kind === 'snowpine') {
+        B(x - .35 * s, x + .35 * s, y - 1, y + 6 * s, z - .35 * s, z + .35 * s, 'bark', { hide: true }); D(G.cyl6, M.kbark, x, y + 2.6 * s, z, r() * 3, .6 * s, 5.6 * s, .6 * s);
+        for (let i = 0; i < 3; i++) D(G.cone7, kind === 'snowpine' ? (i === 2 ? M.ksnow : M.kleaf3) : M.kleaf, x, y + (4.6 + i * 2.1) * s, z, r() * 3, (5.2 - i * 1.35) * s, 3.2 * s, (5.2 - i * 1.35) * s);
+        if (kind === 'snowpine') D(G.cone7, M.ksnow, x, y + 5.1 * s, z, 0, 4.6 * s, 1.4 * s, 4.6 * s, false);
+        if (s > 1.05 && r() < .5) { B(x - 1.1 * s, x + 1.1 * s, y + 8.2 * s, y + 8.6 * s, z - 1.1 * s, z + 1.1 * s, 'leaf', { hide: true }); info.perches.push([x, y + 8.6 * s, z]); }
+      } else if (kind === 'broad' || kind === 'maple' || kind === 'sakura') {
+        const lm = kind === 'maple' ? (r() < .6 ? M.kmaple : M.kmaple2) : kind === 'sakura' ? M.sakura : (r() < .5 ? M.kleaf : M.kleaf2);
+        B(x - .4 * s, x + .4 * s, y - 1, y + 5 * s, z - .4 * s, z + .4 * s, 'bark', { hide: true }); D(G.cyl6, M.kbark, x, y + 2.5 * s, z, 0, .75 * s, 5 * s, .75 * s);
+        for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), rr = (i ? 1.6 : 0) * s; D(G.ico, lm, x + Math.cos(a) * rr, y + (5.6 + r() * 1.6 + (i ? 0 : 1.2)) * s, z + Math.sin(a) * rr, r() * 3, (3.4 + r()) * s, (2.7 + r() * .6) * s, (3.4 + r()) * s); }
+        if (s > 1.05 && r() < .4) { B(x - 1.4 * s, x + 1.4 * s, y + 7.3 * s, y + 7.7 * s, z - 1.4 * s, z + 1.4 * s, 'leaf', { hide: true }); info.perches.push([x, y + 7.7 * s, z]); }
+      } else if (kind === 'bamboo') {
+        const n = 4 + Math.floor(r() * 5);
+        for (let i = 0; i < n; i++) { const bx = x + (r() - .5) * 6, bz = z + (r() - .5) * 6, bh = (13 + r() * 9) * s, by = TH(bx, bz) - .3;
+          B(bx - .22, bx + .22, by, by + bh, bz - .22, bz + .22, 'bamboo', { hide: true }); D(G.cyl6, M.bamboo, bx, by + bh / 2, bz, 0, .36, bh, .36, false);
+          if (i % 2 === 0) D(G.ico, M.kleaf2, bx, by + bh - .5, bz, r() * 3, 3.2, 2.2, 3.2, false); }
+      }
+    }
+    function rock(x, y, z, s) { D(G.ico, M.krock, x, y + s * .3, z, r() * 6, s * 1.6, s * 1.1, s * 1.4); B(x - s * .6, x + s * .6, y - .5, y + s * .85, z - s * .5, z + s * .5, 'rock', { hide: true }); }
+
+    // ---- the hideout (隠れ家): where you arrive and leave
+    { const s = L.spawn, y = TH(s.x, s.z); info.spawn = [s.x + 2, TH(s.x + 2, s.z - 5), s.z - 5]; occ = [];
+      house(s.x - 7, y, s.z - 4, 7, 5, 3.4, { roof: 'straw', rh: 2.4, lit: true, wall: 'wood' });
+      for (const sx of [-1.8, 1.8]) box(s.x + 6 + sx - .25, s.x + 6 + sx + .25, y - .5, y + 4.6, s.z + 4 - .25, s.z + 4 + .25, 'red');
+      D(G.box, M.red, s.x + 6, y + 4.4, s.z + 4, 0, 5.2, .35, .45); D(G.box, M.roofDark, s.x + 6, y + 4.85, s.z + 4, 0, 5.8, .3, .6); D(G.box, M.red, s.x + 6, y + 3.6, s.z + 4, 0, 4, .25, .3);
+      fire(s.x, y, s.z + 3); nobori(s.x - 3, y, s.z + 2, 'clothB');
+      info.home = [s.x + 2.5, y, s.z + 1]; }
+
+    // ---- bases
+    const prefixes = def.names;
+    for (const st of L.sites) {
+      occ = []; const { x, z, r: R, y } = st, si = { id: st.id, kind: st.kind, name: st.name, obj: st.obj, x, y, z, r: R, guards: [], air: [], piles: [], scroll: null, cage: null };
+      const addG = (type, gx, gz, o = {}) => { const gy = o.y != null ? o.y : TH(gx, gz); si.guards.push(Object.assign({ type, x: gx, y: gy, z: gz, yaw: r() * Math.PI * 2 }, o)); };
+      const spot = (m = 1.2, rr = R * .8) => { for (let t = 0; t < 40; t++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rr, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (free(px, pz, m)) return [px, pz]; } return [x + (r() - .5) * 6, z + (r() - .5) * 6]; };
+      const toward = Math.atan2(L.castle.x - x, L.castle.z - z);
+      if (st.kind === 'toride') {
+        const hs = 26, gw = 9;
+        fenceX(x - hs, x + hs, z + hs, y, 5); fenceZ(z - hs, z + hs, x - hs, y, 5); fenceZ(z - hs, z + hs, x + hs, y, 5);
+        fenceX(x - hs, x - gw / 2, z - hs, y, 5); fenceX(x + gw / 2, x + hs, z - hs, y, 5); gate(x, y, z - hs, gw, 'x');
+        const tops = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b], i) => { const tx = x + a * (hs - 3.5), tz = z + b * (hs - 3.5); return [tx, tower(tx, y, tz, 9, { bell: i === 3 }), tz]; });
+        tops.forEach((t, i) => addG(i === 3 ? 'mihari' : 'yumi', t[0], t[2], { y: t[1] + .02, post: true }));
+        house(x - 10, y, z + 10, 12, 8, 4.2, { roof: 'roofDark' }); house(x + 11, y, z + 6, 9, 12, 4, { roof: 'roofDark', lit: true });
+        // the storehouse (蔵): hollow with an open door, the secret letter inside
+        { const kx = x - 9, kz = z - 6, kw = 8, kd = 7, kh = 5;
+          box(kx - kw / 2, kx + kw / 2, y - .5, y + kh, kz + kd / 2 - .6, kz + kd / 2, 'plaster'); box(kx - kw / 2, kx - kw / 2 + .6, y - .5, y + kh, kz - kd / 2, kz + kd / 2, 'plaster'); box(kx + kw / 2 - .6, kx + kw / 2, y - .5, y + kh, kz - kd / 2, kz + kd / 2, 'plaster');
+          box(kx - kw / 2, kx - 1.3, y - .5, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster'); box(kx + 1.3, kx + kw / 2, y - .5, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster'); box(kx - 1.3, kx + 1.3, y + 3, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster');
+          D(G.box, M.roofDark, kx, y + .5, kz, 0, kw + .1, 1, kd + .1); roof(kx, y + kh, kz, kw, kd, 2, 'roof');
+          si.scroll = [kx, y + .9, kz + 1]; }
+        fire(x + 2, y, z - 4); nobori(x - 4, y, z - hs + 2); nobori(x + 4, y, z - hs + 2); for (let k = 0; k < 4; k++) { const [bx, bz] = spot(1.6, R * .6); barrels(bx, y, bz); }
+        for (let k = 0; k < 6; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
+        { const [gx, gz] = spot(); addG('samu', gx, gz, { leader: true }); }
+        addG('ashi', x - 3, z - hs - 2, { yaw: Math.PI }); addG('ashi', x + 3, z - hs - 2, { yaw: Math.PI });
+        si.air.push({ type: 'tako', x, y: y + 22, z, R: 30 });
+      } else if (st.kind === 'sekisho') {
+        // a checkpoint: a fence across the land with a gate, a guardhouse; the officer (役人) is the target
+        const ax = Math.abs(Math.cos(toward)) > .7 ? 'x' : 'z', hs = 22, gw = 7;
+        if (ax === 'x') { fenceX(x - hs, x - gw / 2, z, y, 4.5); fenceX(x + gw / 2, x + hs, z, y, 4.5); } else { fenceZ(z - hs, z - gw / 2, x, y, 4.5); fenceZ(z + gw / 2, z + hs, x, y, 4.5); }
+        gate(x, y, z, gw, ax);
+        const hx = ax === 'x' ? x + 10 : x - 7, hz = ax === 'x' ? z - 7 : z + 10; house(hx, y, hz, 8, 6, 3.8, { roof: 'roofDark', lit: true });
+        const t1 = ax === 'x' ? [x - 14, z + 5] : [x + 5, z - 14]; const ty = tower(t1[0], y, t1[1], 8, { bell: true }); addG('mihari', t1[0], t1[1], { y: ty + .02, post: true });
+        nobori(x - 2, y, z - 3); nobori(x + 2, y, z + 3); fire(hx + (ax === 'x' ? -5 : 5), y, hz);
+        addG('samu', x + (ax === 'x' ? 0 : 3), z + (ax === 'x' ? 3 : 0), { target: true, hat: true });
+        for (let k = 0; k < 2; k++) addG('samu', x + (k ? 2.5 : -2.5) * (ax === 'x' ? 1 : 0) + (ax === 'z' ? -2 : 0), z + (k ? 2.5 : -2.5) * (ax === 'z' ? 1 : 0) + (ax === 'x' ? -2 : 0));
+        for (let k = 0; k < 4; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
+        { const [gx, gz] = spot(); addG('yumi', gx, gz); }
+      } else if (st.kind === 'mura') {
+        // an occupied village: houses, a cage with a captive, the occupiers
+        for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + r() * .5, d = 14 + r() * 14, hx = x + Math.cos(a) * d, hz = z + Math.sin(a) * d; if (!free(hx, hz, 6)) continue; house(hx, y, hz, 7 + r() * 4, 6 + r() * 3, 3.4, { roof: r() < .5 ? 'straw' : 'roof', rh: 2.4, lit: r() < .5, wall: r() < .5 ? 'wood' : 'plaster' }); }
+        { const cx = x + 3, cz = z - 2; for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; B(cx + Math.cos(a) * 1.8 - .12, cx + Math.cos(a) * 1.8 + .12, y, y + 3, cz + Math.sin(a) * 1.8 - .12, cz + Math.sin(a) * 1.8 + .12, 'wood'); }
+          D(G.cyl, M.wood, cx, y + 3.1, cz, 0, 4.2, .3, 4.2); occ.push([cx - 2, cx + 2, cz - 2, cz + 2, y + 3]); si.cage = [cx, y, cz]; }
+        D(G.cyl, M.stone, x - 6, y + .5, z + 5, 0, 2.4, 1, 2.4); occ.push([x - 7.5, x - 4.5, z + 3.5, z + 6.5, y + 1]); fire(x + 8, y, z + 4);
+        for (let k = 0; k < 6; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
+        { const [gx, gz] = spot(); addG('shino', gx, gz); } { const [gx, gz] = spot(); addG('samu', gx, gz, { leader: true }); }
+        si.air.push({ type: 'shiki', x, y: y + 14, z, R: 24, n: 4 });
+      } else if (st.kind === 'yaei') {
+        // a field camp: curtains (陣幕), tents, the supply piles (兵糧) to burn
+        for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + r() * .6, d = 12 + r() * 10, tx = x + Math.cos(a) * d, tz = z + Math.sin(a) * d; if (!free(tx, tz, 4)) continue;
+          D(G.roof, r() < .5 ? M.clothW : M.clothB, tx, y + 1.6, tz, 0, 5, 3.2, 5); box(tx - 1.8, tx + 1.8, y - .3, y + 1.6, tz - 1.8, tz + 1.8, 'clothW', { hide: true }); }
+        for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const mx = x + a * 24, mz = z + b * 24; if (a) { box(mx - .1, mx + .1, y - .3, y + 2.6, mz - 9, mz + 9, 'clothB', { hide: true }); D(G.box, M.clothB, mx, y + 1.4, mz, 0, .1, 2.2, 18, false); } else { box(mx - 9, mx + 9, y - .3, y + 2.6, mz - .1, mz + .1, 'clothB', { hide: true }); D(G.box, M.clothB, mx, y + 1.4, mz, 0, 18, 2.2, .1, false); } }
+        for (let k = 0; k < 3; k++) { const [px, pz] = spot(2.2, R * .55); si.piles.push([px, y, pz]); occ.push([px - 1.6, px + 1.6, pz - 1.6, pz + 1.6, y + 2]); }
+        fire(x, y, z); nobori(x - 3, y, z + 3); nobori(x + 3, y, z - 3, 'clothB');
+        for (const [a, b] of [[-1, -1], [1, 1]]) { const tx = x + a * 18, tz = z + b * 18, ty = tower(tx, y, tz, 7); addG('yumi', tx, tz, { y: ty + .02, post: true }); }
+        for (let k = 0; k < 7; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
+        { const [gx, gz] = spot(); addG('mihari', gx, gz); }
+        si.air.push({ type: 'tako', x, y: y + 20, z, R: 26 }); si.air.push({ type: 'tako', x, y: y + 26, z, R: 34 });
+      } else if (st.kind === 'tera') {
+        // a mountain temple: main hall, a five-storey pagoda, a bell house; an enemy master ninja (上忍) is the target
+        house(x, y, z + 10, 16, 11, 5.5, { roof: 'roofDark', rh: 4.5, lit: true, wall: 'wood' });
+        { const px = x - 15, pz = z - 6; let py = y; for (let k = 0; k < 5; k++) { const w = 7 - k * .9; box(px - w / 2, px + w / 2, py - (k ? 0 : .6), py + 2.6, pz - w / 2, pz + w / 2, 'wood'); py = roof(px, py + 2.6, pz, w, w, .9, 'roofDark') - .5; }
+          D(G.cyl6, M.metal, px, py + 3, pz, 0, .25, 6, .25, false); info.coinsCand = (info.coinsCand || []).concat([[px, py + .6, pz]]); }
+        { const bx = x + 14, bz = z - 8; for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(bx + sx * 2 - .2, bx + sx * 2 + .2, y - .5, y + 5, bz + sz * 2 - .2, bz + sz * 2 + .2, 'wood'); roof(bx, y + 5, bz, 4, 4, 1.6, 'roofDark'); D(G.cyl, M.metal, bx, y + 3.6, bz, 0, 1.4, 1.8, 1.4); }
+        gate(x, y, z - R + 4, 6, 'x'); for (const sx of [-1, 1]) { D(G.box, M.stone, x + sx * 4, y + .9, z - R + 8, 0, 1, 1.8, 1); }
+        addG('shino', x, z + 3, { target: true, jonin: true });
+        for (let k = 0; k < 4; k++) { const [gx, gz] = spot(); addG('shino', gx, gz); }
+        for (let k = 0; k < 2; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
+        si.air.push({ type: 'shiki', x: x - 10, y: y + 18, z, R: 22, n: 5 }); si.air.push({ type: 'shiki', x: x + 10, y: y + 24, z: z + 6, R: 18, n: 4 });
+      } else if (st.kind === 'yagura') {
+        // lookout towers on a rise: archers high up; rope lines between the towers
+        const tw = []; for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + .4, tx = x + Math.cos(a) * 17, tz = z + Math.sin(a) * 17, ty = tower(tx, y, tz, 13 + (k % 2) * 4, { bell: k === 0 }); tw.push([tx, ty, tz]); addG(k === 0 ? 'mihari' : 'yumi', tx, tz, { y: ty + .02, post: true }); }
+        for (let k = 0; k < 4; k++) { const a = tw[k], b = tw[(k + 1) % 4], mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2, my = Math.min(a[1], b[1]) + 1, l = Math.hypot(b[0] - a[0], b[2] - a[2]); D(G.cyl6, M.straw, mx, my, mz, -Math.atan2(b[2] - a[2], b[0] - a[0]), l, .08, .08, false); }
+        fire(x, y, z); nobori(x + 2, y, z + 2);
+        for (let k = 0; k < 4; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
+        { const [gx, gz] = spot(); addG('samu', gx, gz, { leader: true }); }
+        si.air.push({ type: 'tako', x, y: y + 26, z, R: 28 }); si.air.push({ type: 'shiki', x, y: y + 20, z, R: 30, n: 4 });
+      }
+      info.sites.push(si);
+    }
+
+    // ---- the castle (本城): stone walls on a raised hill, the keep (天守), the courtyard where the lord waits
+    { const k = L.castle, x = k.x, z = k.z, y = k.y, hs = 46, th = 6, wh = 9, gw = 11; occ = [];
+      const wallX = (x0, x1, zc) => { box(x0, x1, y - 6, y + wh, zc - th / 2, zc + th / 2, 'kstone'); D(G.box, M.plaster, (x0 + x1) / 2, y + wh + .7, zc, 0, x1 - x0, 1.4, .6); B(x0, x1, y + wh, y + wh + 1.4, zc + th / 2 - .6, zc + th / 2, 'plaster', { hide: true }); };
+      const wallZ = (z0, z1, xc) => { box(xc - th / 2, xc + th / 2, y - 6, y + wh, z0, z1, 'kstone'); D(G.box, M.plaster, xc, y + wh + .7, (z0 + z1) / 2, 0, .6, 1.4, z1 - z0); };
+      wallX(x - hs, x + hs, z + hs); wallZ(z - hs, z + hs, x - hs); wallZ(z - hs, z + hs, x + hs);
+      wallX(x - hs, x - gw / 2, z - hs); wallX(x + gw / 2, x + hs, z - hs);
+      // the main gate (大手門)
+      for (const sg of [-1, 1]) box(x + sg * gw / 2 - .6, x + sg * gw / 2 + .6, y - .5, y + wh, z - hs - th / 2, z - hs + th / 2, 'wood');
+      roof(x, y + wh, z - hs, gw + 2, th + 1, 2, 'roofDark');
+      // corner turrets
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) house(x + a * (hs - 1), y + wh, z + b * (hs - 1), 8, 8, 3.6, { roof: 'roofDark', wall: 'plaster' });
+      // the keep: a stone base and four storeys
+      { const kx = x, kz = z + 18; box(kx - 13, kx + 13, y - .5, y + 6, kz - 10, kz + 10, 'kstone'); let ky = y + 6; const tiers = [[22, 16, 5], [17, 12, 4.4], [12, 9, 4], [7.5, 6, 3.6]];
+        tiers.forEach(([w, d, h], i) => { box(kx - w / 2, kx + w / 2, ky, ky + h, kz - d / 2, kz + d / 2, 'plaster'); D(G.box, M.lattice, kx, ky + h * .5, kz - d / 2 - .06, 0, w * .6, h * .3, .1, false); ky = roof(kx, ky + h, kz, w, d, i === 3 ? 2.6 : 1.6, 'roofDark') - (i === 3 ? 0 : .8); });
+        D(G.box, M.gold, kx - 2.2, ky + .4, kz, 0, .6, 1.2, .4); D(G.box, M.gold, kx + 2.2, ky + .4, kz, 0, .6, 1.2, .4);
+        info.keepTop = [kx, ky, kz]; }
+      for (const [a, b] of [[-1, -1], [1, -1]]) nobori(x + a * 8, y, z - hs + 5 + b, 'clothR');
+      fire(x - 12, y, z - 20); fire(x + 12, y, z - 20);
+      const g = []; const addG = (type, gx, gz, o = {}) => g.push(Object.assign({ type, x: gx, y: o.y != null ? o.y : TH(gx, gz), z: gz, yaw: Math.PI }, o));
+      addG('samu', x - 4, z - hs - 4); addG('samu', x + 4, z - hs - 4);
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) addG('yumi', x + a * (hs - 1), z + b * (hs - 1), { y: y + wh + 4.1 + .45, post: true });
+      addG('samu', x - 10, z - 26); addG('samu', x + 10, z - 26); addG('shino', x, z - 10);
+      info.castle = { x, y, z, r: 62, barrier: 86, arena: [x, y, z - 14], guards: g, gate: [x, y, z - hs] };
+      info.air.push({ type: 'tako', x, y: y + 34, z, R: 44 }); info.air.push({ type: 'tako', x: x + 20, y: y + 26, z: z - 30, R: 30 }); }
+
+    // ---- bridges
+    for (const b of L.bridges) {
+      let a0 = 0, a1 = 0; const dx = b.ax === 'x' ? 1 : 0, dz = 1 - dx;
+      while (a0 < 60 && TH(b.x - dx * a0, b.z - dz * a0) < 1.2) a0 += 1; while (a1 < 60 && TH(b.x + dx * a1, b.z + dz * a1) < 1.2) a1 += 1;
+      a0 += 4; a1 += 4; const y = Math.max(TH(b.x - dx * a0, b.z - dz * a0), TH(b.x + dx * a1, b.z + dz * a1), 1.2) + .3, wd = 4.6;
+      if (b.ax === 'x') { B(b.x - a0, b.x + a1, y - .6, y, b.z - wd / 2, b.z + wd / 2, 'wood'); for (const sg of [-1, 1]) D(G.box, M.red, b.x + (a1 - a0) / 2, y + .7, b.z + sg * (wd / 2 - .15), 0, a0 + a1, .14, .14, false);
+        for (let t = -a0; t <= a1; t += 6) for (const sg of [-1, 1]) { D(G.box, M.red, b.x + t, y + .4, b.z + sg * (wd / 2 - .15), 0, .2, .8, .2, false); D(G.cyl6, M.wood, b.x + t, (y + TH(b.x + t, b.z) - 1) / 2, b.z + sg * 1.6, 0, .5, Math.max(.5, y - TH(b.x + t, b.z) + 1), .5, false); } }
+      else { B(b.x - wd / 2, b.x + wd / 2, y - .6, y, b.z - a0, b.z + a1, 'wood'); for (const sg of [-1, 1]) D(G.box, M.red, b.x + sg * (wd / 2 - .15), y + .7, b.z + (a1 - a0) / 2, 0, .14, .14, a0 + a1, false);
+        for (let t = -a0; t <= a1; t += 6) for (const sg of [-1, 1]) { D(G.box, M.red, b.x + sg * (wd / 2 - .15), y + .4, b.z + t, 0, .2, .8, .2, false); D(G.cyl6, M.wood, b.x + sg * 1.6, (y + TH(b.x, b.z + t) - 1) / 2, b.z + t, 0, .5, Math.max(.5, y - TH(b.x, b.z + t) + 1), .5, false); } }
+      (info.coinsCand = info.coinsCand || []).push([b.x, -2.5, b.z]);
+    }
+
+    // ---- trees, rocks, a few roadside things
+    const flats = [...L.sites.map(s => [s.x, s.z, s.r + 6]), [L.castle.x, L.castle.z, L.castle.r + 10], [L.spawn.x, L.spawn.z, L.spawn.r + 6]];
+    const nz = L.nz; let placed = 0;
+    for (let t = 0; t < def.treeN * 5 && placed < def.treeN; t++) {
+      const x = (r() * 2 - 1) * (PLAY + 14), z = (r() * 2 - 1) * (PLAY + 14), y = TH(x, z);
+      if (y < .6) continue; const dens = nz.fbm(x / 110 + 300, z / 110, 3); if (r() > sstep(.36, .62, dens) * .95 + .05) continue;
+      if (flats.some(f => Math.hypot(x - f[0], z - f[1]) < f[2])) continue; if (roadD(x, z) < 6) continue;
+      const sl = Math.abs(TH(x + 2, z) - TH(x - 2, z)) + Math.abs(TH(x, z + 2) - TH(x, z - 2)); if (sl > 5) continue;
+      tree(pickTree(), x, y, z, .8 + r() * .55); placed++;
+    }
+    for (let t = 0; t < 260; t++) { const x = (r() * 2 - 1) * PLAY, z = (r() * 2 - 1) * PLAY, y = TH(x, z); if (y < -2) continue; if (flats.some(f => Math.hypot(x - f[0], z - f[1]) < f[2])) continue; if (roadD(x, z) < 4) continue; rock(x, y, z, .6 + r() * r() * 3.2); }
+    // stone lanterns and jizo along the roads
+    for (const rd of L.roads) for (let i = 4; i < rd.length - 4; i += 6) { const [x, z] = rd[i], [x2, z2] = rd[i + 1], l = Math.hypot(x2 - x, z2 - z) || 1, px = x - (z2 - z) / l * 4, pz = z + (x2 - x) / l * 4, y = TH(px, pz); if (y < .5 || flats.some(f => Math.hypot(px - f[0], pz - f[1]) < f[2])) continue;
+      B(px - .4, px + .4, y - .5, y + 1.4, pz - .4, pz + .4, 'stone'); D(G.box, M.stone, px, y + 1.65, pz, 0, 1.1, .25, 1.1); D(G.box, M.paper, px, y + 2.05, pz, 0, .55, .5, .55); D(G.roof, M.stone, px, y + 2.55, pz, 0, 1.3, .5, 1.3); info.fires.push([px, y + 2.05, pz, 1]); }
+    // patrols walk the roads (a few points along a road)
+    L.roads.forEach((rd, i) => { if (rd.length < 12 || r() < .2) return; const a = Math.floor(rd.length * (.2 + r() * .2)), b = Math.min(rd.length - 1, a + 8 + Math.floor(r() * 8)); info.patrols.push({ pts: rd.slice(a, b + 1).map(p => [p[0], TH(p[0], p[1]), p[1]]), n: 2 + (r() < .4 ? 1 : 0) }); });
+    // air patrols between bases; ghost lights (鬼火) in the woods at night
+    for (let k = 0; k < 3; k++) { const a = L.sites[k % L.sites.length], b = L.sites[(k + 2) % L.sites.length]; info.air.push({ type: 'tako', x: (a.x + b.x) / 2, y: Math.max(a.y, b.y) + 30, z: (a.z + b.z) / 2, R: Math.hypot(a.x - b.x, a.z - b.z) / 2 }); }
+    if (def.time === 'night' || def.time === 'mist' || def.time === 'nightcity') for (let k = 0; k < 6; k++) { const x = (r() - .5) * 560, z = (r() - .5) * 560; if (flats.some(f => Math.hypot(x - f[0], z - f[1]) < f[2] + 20)) continue; info.air.push({ type: 'onibi', x, y: TH(x, z) + 4, z, R: 10, n: 3 }); }
+
+    // ---- hidden koban (12): tower tops, tree tops, under bridges, peaks, the pagoda
+    { const cand = (info.coinsCand || []).slice();
+      for (const s of info.sites) for (const g of s.guards) if (g.post) cand.push([g.x + 1.4, g.y + .9, g.z + 1.4]);
+      for (let k = 0; k < 8 && info.perches.length; k++) { const p = info.perches[Math.floor(r() * info.perches.length)]; cand.push([p[0], p[1] + 1, p[2]]); }
+      const peaks = []; for (let t = 0; t < 600; t++) { const x = (r() * 2 - 1) * 285, z = (r() * 2 - 1) * 285, y = TH(x, z); if (y > 22 && !flats.some(f => Math.hypot(x - f[0], z - f[1]) < f[2] + 20)) peaks.push([x, y + 1.2, z]); }
+      peaks.sort((a, b) => b[1] - a[1]); const far = []; for (const p of peaks) if (!far.some(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < 90)) far.push(p);
+      info.seals = far.slice(0, 4).map(p => [p[0], p[1] - .2, p[2]]); cand.push(...far.slice(4, 9));
+      if (info.keepTop) cand.push([info.keepTop[0], info.keepTop[1] + 1.4, info.keepTop[2]]);
+      for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+      info.coins = cand.slice(0, 12); }
+    return info;
+  }
+
+  window.KuniMap = { DEFS, ORDER, KIND, build, layout, HW, PLAY, S, N };
+})();

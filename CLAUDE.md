@@ -39,13 +39,15 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 - `index.html` … ゲーム本体（HTML/CSS/メインスクリプトが1ファイル）。メインスクリプトは `try{...}catch` で包まれ、エラーはタイトル画面の赤枠に出る。
 - `sato.js` … 閃の里（拠点）の地図。`window.SatoMap.build(ctx)` が箱（当たり判定つき）と飾りを置き、施設の位置・隠し小判・村人の道・的当ての的を返す。
+- `kuni.js` … 国（セミオープンの野、Ver 0.30〜）の生成。`KuniMap.build(ctx,key)`：高さマップ（4m格子、`TH(x,z)`）、川・湖、道、拠点（砦・関所・村・陣・寺・物見）、本城、木・岩、隠し小判。6つの国（`DEFS`、`ORDER`）。
+- `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・敵の忍・上忍）、空の敵（凧忍・式神・鬼火）、城主（6種）。部位ごとに頂点色で1メッシュにまとめた軽い作り。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデル（基本図形の組み合わせ）と手続き的アニメーション。`window.NinjaRig.build(key)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `three.min.js` … three.js r128 を同梱（CDNなしでオフライン起動するため。差し替えない）。
 - `sw.js` … オフライン用。ページ本体はネット優先で `cache:'no-store'`、それ以外はキャッシュ優先。
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。
 - `tools/` … 上記のチェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.29）
+## 操作と仕様（現在 Ver 0.30）
 
 画面：左側ドラッグ＝移動スティック、右側ドラッグ＝視点。右下にボタン群、右上「≡」でメニュー。
 

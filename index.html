@@ -84,7 +84,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、敵の方へ少し曲がって飛び、貫通。1枚2ダメージ）／鎖鎌（鎌は手に持ったまま、鎖の先の分銅を投げる。当たった敵に鎖を巻きつけて引き寄せ、鎌で斬る。投を押している間は分銅を頭上で振り回し、近くの敵を打つ）／吹き矢（気づかれずに眠らせる）／煙玉（煙の中は敵から見えない）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.29</p></div>
+</div><p id="ver">Ver 0.30</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -143,6 +143,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 #banner{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:900;font-size:clamp(20px,5.5vh,30px);letter-spacing:.06em;text-shadow:0 2px 8px rgba(0,0,0,.7);opacity:0;transition:opacity .5s}
 #scr{color:#ffe3a0;font-weight:900;letter-spacing:.1em}
 #exk{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;border:2.5px solid #ffd88a;box-shadow:0 0 14px #ffd88a;background:rgba(40,28,8,.45);display:grid;place-items:center;font-weight:900;font-size:15px;color:#ffe7a8}
+#cmp{position:absolute;left:50%;transform:translateX(-50%);top:calc(36px + env(safe-area-inset-top));width:min(46vw,330px);height:24px;overflow:hidden;border-radius:12px;background:linear-gradient(90deg,transparent,rgba(10,14,20,.45) 15%,rgba(10,14,20,.45) 85%,transparent);pointer-events:auto}
+#cmp i{position:absolute;top:2px;transform:translateX(-50%);font-style:normal;font-weight:900;font-size:13px;line-height:20px;white-space:nowrap;text-shadow:0 1px 2px #000}#cmp i b{font-size:9px;font-weight:700;opacity:.8;margin-left:1px}
+#cmp .dir{color:#fff;opacity:.85}#cmp .foe{color:#ff6a4a}#cmp .done{color:#ffd24a}#cmp .old{color:#d8c890}#cmp .lock{color:#b884ff}#cmp .home{color:#7fe0a8}
 #exk b{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;text-shadow:0 1px 3px #000}#exk.edge{opacity:.75;border-style:dashed}
 #bbw{width:min(30vw,220px)}#bbw i{background:linear-gradient(90deg,#ffc23a,#ff5a36)}
 #pick{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:rgba(6,10,16,.66);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
@@ -169,7 +172,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
   <h2>メニュー</h2>
   <h3>キャラクター</h3>
   <div class="grp" id="mChars" role="radiogroup" aria-label="キャラクター"></div>
-  <div class="main"><button id="mResume" type="button">ゲームに戻る</button><button id="mAbort" type="button">任務をやめて里へ</button><button id="mMaki" type="button">支度（巻物・武器）</button><button id="mTitle" type="button">タイトルへ</button></div>
+  <div class="main"><button id="mResume" type="button">ゲームに戻る</button><button id="mAbort" type="button">任務をやめて里へ</button><button id="mMaki" type="button">支度（巻物・武器）</button><button id="mMap" type="button">地図</button><button id="mTitle" type="button">タイトルへ</button></div>
   <h3>デバッグ</h3>
   <div class="grp"><button id="dGod" type="button" aria-pressed="false">無敵</button><button id="dHeal" type="button">体力全回復</button><button id="dWave" type="button">敵を全滅（次の波へ）</button><button id="dSkip" type="button">ステージを飛ばす</button><button id="dPick" type="button">術符の3択を出す</button><button id="dSeal" type="button">封印巻物を得る</button><button id="dCarry" type="button">巻物持ちを出す</button><button id="dKoban" type="button">小判+1000</button><button id="dLine" type="button">施設の人を並べる</button><button id="dReset" type="button">セーブを消す</button></div>
   <p id="mSeed" style="margin:0;font-size:12px;opacity:.75;user-select:text;-webkit-user-select:text"></p>
@@ -178,7 +181,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 <div id="hud" hidden>
   <button id="menuBtn" type="button" aria-label="メニューを開く"><span></span></button>
   <div id="top"><div class="bar"><i id="hp"></i></div><div class="bar" id="brw" hidden style="width:min(22vw,120px)"><i id="br" style="background:linear-gradient(90deg,#5ec8f0,#c8f3ff)"></i></div><span id="sc">0</span><span id="ch"></span><span id="wv"></span><span id="scr"></span><div class="bar" id="bbw" hidden><i id="bb"></i></div></div>
-  <div id="wheel" hidden></div><div id="banner"></div><button id="bTalk" type="button" hidden></button><div id="say"></div><div id="exk" hidden>出<b></b></div>
+  <div id="wheel" hidden></div><div id="banner"></div><button id="bTalk" type="button" hidden></button><div id="say"></div><div id="exk" hidden>出<b></b></div><div id="cmp" hidden></div>
   <div id="xh"></div>
   <div id="mks"></div>
   <div id="joy"><div id="knob"></div></div>
@@ -203,6 +206,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 <script src="three.min.js"></script>
 <script src="chars.js"></script>
 <script src="sato.js"></script>
+<script src="kuni.js"></script>
+<script src="foes.js"></script>
 <script>
 if(!window.THREE)__err('3Dライブラリを読み込めませんでした。ネット接続を確認して再読み込みしてください。');
 try{
@@ -238,7 +243,7 @@ scene.add(farM);
 function tintFar(fog,hi){const F=new THREE.Color(fog).convertSRGBToLinear(),Hc=new THREE.Color(hi).convertSRGBToLinear(),tmp=new THREE.Color();
  for(const m of farM.children){const L=m.userData.L,top=F.clone().lerp(Hc,L?.28:.5).multiplyScalar(L?.92:.8),c=m.geometry.attributes.color;
   for(let i=0;i<c.count;i++){tmp.copy(i%2?top:F);c.setXYZ(i,tmp.r,tmp.g,tmp.b)}c.needsUpdate=true}}
-scene.add(new THREE.HemisphereLight(0xd4e6f7,0x3d362c,.75));
+const hemi=new THREE.HemisphereLight(0xd4e6f7,0x3d362c,.75);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,1.7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:220});sun.shadow.bias=-.0006;
 scene.add(sun,sun.target);
@@ -274,31 +279,55 @@ const mBamboo=(()=>{const c=document.createElement('canvas');c.width=32;c.height
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return new THREE.MeshStandardMaterial({map:t,roughness:.55})})();
 // boxes = collision (and what the stage check reads); specs = meshes to build once the layout passes the check
 const boxes=[],specs=[],levelObjs=[],levelDyn=[];
+// spatial grid over the boxes (16m cells): collision and rays only look at the boxes near them (the 国 has thousands)
+const GC=16,bGrid=new Map(),bBig=[];let bGen=0,bGridG=-1,bGridN=-1,bStamp=1;
+function gridSync(){if(bGridG===bGen&&bGridN===boxes.length)return;bGrid.clear();bBig.length=0;
+ for(const b of boxes){const x0=Math.floor(b.min.x/GC),x1=Math.floor(b.max.x/GC),z0=Math.floor(b.min.z/GC),z1=Math.floor(b.max.z/GC);if((x1-x0+1)*(z1-z0+1)>48){bBig.push(b);continue}
+  for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const k=(i+4096)*8192+j+4096;let a=bGrid.get(k);if(!a)bGrid.set(k,a=[]);a.push(b)}}bGridG=bGen;bGridN=boxes.length}
+function nearB(x0,z0,x1,z1,out){gridSync();out=out||[];bStamp++;for(const b of bBig)out.push(b);
+ const i0=Math.floor(x0/GC),i1=Math.floor(x1/GC),j0=Math.floor(z0/GC),j1=Math.floor(z1/GC);
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=bGrid.get((i+4096)*8192+j+4096);if(a)for(const b of a)if(b._s!==bStamp){b._s=bStamp;out.push(b)}}return out}
+// boxes a ray (o + d·t, t ≤ tm) can touch: the cells along it
+function rayB(o,d,tm){gridSync();const out=[...bBig];bStamp++;const st=GC*.9;for(let t=0;t<tm;t+=st){const t1=Math.min(tm,t+st),ax=o.x+d.x*t,az=o.z+d.z*t,bx=o.x+d.x*t1,bz=o.z+d.z*t1;
+  const i0=Math.floor(Math.min(ax,bx)/GC),i1=Math.floor(Math.max(ax,bx)/GC),j0=Math.floor(Math.min(az,bz)/GC),j1=Math.floor(Math.max(az,bz)/GC);
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=bGrid.get((i+4096)*8192+j+4096);if(a)for(const b of a)if(b._s!==bStamp){b._s=bStamp;out.push(b)}}}return out}
+// ---- terrain (only in a 国): a heightfield on a square grid, drawn and collided exactly the same way (two triangles per cell)
+let TER=null;
+function TH(x,z){const T=TER;if(!T)return -1e9;let fx=(x-T.X0)/T.S,fz=(z-T.X0)/T.S;const N=T.N;if(fx<0)fx=0;else if(fx>N-1.001)fx=N-1.001;if(fz<0)fz=0;else if(fz>N-1.001)fz=N-1.001;
+ const i=fx|0,j=fz|0,u=fx-i,v=fz-j,h=T.h,k=j*N+i;return u>v?h[k]+(h[k+1]-h[k])*u+(h[k+N+1]-h[k+1])*v:h[k]+(h[k+N+1]-h[k+N])*u+(h[k+N]-h[k])*v}
+function TN(x,z){return new V(TH(x-1,z)-TH(x+1,z),2,TH(x,z-1)-TH(x,z+1)).normalize()}
+// ray against the terrain: march, then bisect
+function castT(o,d,tm){if(!TER)return null;let f0=o.y-TH(o.x,o.z);if(f0<-.05)return null;if(o.y>TER.max&&d.y>=0)return null;let t=0;
+ while(t<tm){const st=Math.min(6,Math.max(.8,f0*.25));let t1=Math.min(tm,t+st);const y=o.y+d.y*t1,f1=y-TH(o.x+d.x*t1,o.z+d.z*t1);
+  if(f1<0){let a=t,b=t1;for(let k=0;k<7;k++){const m=(a+b)/2;if(o.y+d.y*m-TH(o.x+d.x*m,o.z+d.z*m)<0)b=m;else a=m}return{t:a,n:TN(o.x+d.x*a,o.z+d.z*a),ter:true}}
+  if(y>TER.max&&d.y>=0)return null;t=t1;f0=f1}return null}
 // Static scenery is merged into one mesh per material (few draw calls on iPhone). boxes = collision (also read by the stage check).
 function boxGeo(w,h,d){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,dm=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const k=f*4+i;uv.setXY(k,uv.getX(k)*dm[f][0]/4,uv.getY(k)*dm[f][1]/4)}return g}
 function addBox(cx,cy,cz,w,h,d,m,sh=true,surf=false,look,noCol){let g;
  if(look==='bamboo'){g=new THREE.CylinderGeometry(w*.42,w*.48,h,10,1);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*h/3.2);m=mBamboo}else g=boxGeo(w,h,d);
- g.translate(cx,cy,cz);specs.push({g,m,sh});if(!noCol)boxes.push({min:new V(cx-w/2,cy-h/2,cz-d/2),max:new V(cx+w/2,cy+h/2,cz+d/2),s:surf})}
+ g.translate(cx,cy,cz);specs.push({g,m,sh,cx,cz});if(!noCol)boxes.push({min:new V(cx-w/2,cy-h/2,cz-d/2),max:new V(cx+w/2,cy+h/2,cz+d/2),s:surf})}
 const _q=new THREE.Quaternion(),_m4=new THREE.Matrix4(),UP=new V(0,1,0);
 function addDeco(g0,m,x,y,z,ry=0,sx=1,sy=1,sz=1,sh=true){const g=g0.clone();_q.setFromAxisAngle(UP,ry);_m4.compose(new V(x,y,z),_q,new V(sx,sy,sz));g.applyMatrix4(_m4);
  const w=g0.userData.wuv;if(w){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++){if(w==='top')uv.setXY(i,p.getX(i)/4,p.getZ(i)/4);
    else{const ax=Math.abs(n.getX(i))>Math.abs(n.getZ(i));uv.setXY(i,(ax?p.getZ(i):p.getX(i))/4,p.getY(i)/(w==='roof'?2.2:4))}}}
- specs.push({g,m,sh})}
+ specs.push({g,m,sh,cx:x,cz:z})}
 function mergeGeos(list){let nv=0,ni=0;for(const g of list){nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
  const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let vo=0,io=0;
  for(const g of list){const a=g.attributes;pos.set(a.position.array,vo*3);nor.set(a.normal.array,vo*3);uv.set(a.uv.array,vo*2);
   if(g.index){const ia=g.index.array;for(let i=0;i<ia.length;i++)idx[io++]=ia[i]+vo}else for(let i=0;i<a.position.count;i++)idx[io++]=i+vo;vo+=a.position.count}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();return g}
-function realize(){const groups=new Map();for(const s of specs){const k=s.m.uuid+(s.sh?'1':'0');if(!groups.has(k))groups.set(k,{m:s.m,sh:s.sh,list:[]});groups.get(k).list.push(s.g)}
- for(const G of groups.values()){const ms=new THREE.Mesh(mergeGeos(G.list),G.m);ms.castShadow=G.sh;ms.receiveShadow=true;ms.frustumCulled=false;scene.add(ms);levelObjs.push(ms)}
+let CHUNK=0;
+function realize(){const groups=new Map();for(const s of specs){const ck=CHUNK?Math.floor(s.cx/CHUNK)+','+Math.floor(s.cz/CHUNK):'',k=s.m.uuid+(s.sh?'1':'0')+ck;if(!groups.has(k))groups.set(k,{m:s.m,sh:s.sh,list:[],ck});groups.get(k).list.push(s.g)}
+ for(const G of groups.values()){const ms=new THREE.Mesh(mergeGeos(G.list),G.m);ms.castShadow=G.sh;ms.receiveShadow=true;ms.frustumCulled=!!CHUNK;
+  if(CHUNK){const [a,b]=G.ck.split(',').map(Number);ms.userData.cc=[(a+.5)*CHUNK,(b+.5)*CHUNK,CHUNK*.75]}scene.add(ms);levelObjs.push(ms)}
  for(const s of specs)s.g.dispose();specs.length=0}
-function clearLevel(){for(const m of levelObjs){scene.remove(m);m.geometry.dispose()}for(const o of levelDyn)scene.remove(o);levelObjs.length=0;levelDyn.length=0;boxes.length=0;for(const s of specs)s.g.dispose();specs.length=0}
+function clearLevel(){for(const m of levelObjs){scene.remove(m);m.geometry.dispose()}for(const o of levelDyn)scene.remove(o);levelObjs.length=0;levelDyn.length=0;boxes.length=0;bGen++;TER=null;for(const s of specs)s.g.dispose();specs.length=0}
 const addDyn=o=>{scene.add(o);levelDyn.push(o);return o};
 const makeRng=s=>{s|=0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const hashSeed=(...a)=>{let h=2166136261;for(const x of a){h=Math.imul(h^(x|0),16777619);h^=h>>>13;h=Math.imul(h,2246822507)}return(h^h>>>16)>>>0};
 let srng=Math.random;
 let hasPool=false,PX1=0,PX2=0,PZ1=0,PZ2=0;const WY=-1,ARENA=132;
-const inPool=p=>hasPool&&p.x>PX1&&p.x<PX2&&p.z>PZ1&&p.z<PZ2;
+const inPool=p=>TER?TH(p.x,p.z)<WY-1.3:hasPool&&p.x>PX1&&p.x<PX2&&p.z>PZ1&&p.z<PZ2;
 const waterTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#2b7894';g.fillRect(0,0,128,128);g.strokeStyle='rgba(200,240,255,.35)';g.lineWidth=1.5;
  for(let i=0;i<40;i++){const x=Math.random()*128,y=Math.random()*128,r=4+Math.random()*12;g.beginPath();g.ellipse(x,y,r,r*.35,0,0,Math.PI);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(8,8);t.encoding=THREE.sRGBEncoding;return t})();
 const water=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:waterTex,color:0x9fdcf0,transparent:true,opacity:.78,roughness:.12,metalness:.25,side:THREE.DoubleSide,depthWrite:false}));
@@ -397,12 +426,16 @@ const P={pos:new V(),vel:new V(),onGround:false,air:1,hp:10,hpMax:10,inv:0,facin
 const R=.35,H=1.7;
 const ovl=(b,p)=>p.x+R>b.min.x&&p.x-R<b.max.x&&p.y+H>b.min.y&&p.y<b.max.y&&p.z+R>b.min.z&&p.z-R<b.max.z;
 let canStep=false;
-function moveAxis(ax,d){if(!d)return false;P.pos[ax]+=d;let hit=false;
- for(const b of boxes){if(!ovl(b,P.pos))continue;
-  if(ax!=='y'&&canStep&&b.max.y-P.pos.y<=.62){const y0=P.pos.y;P.pos.y=b.max.y+1e-3;if(!boxes.some(o=>ovl(o,P.pos)))continue;P.pos.y=y0}
+let tWallN=null;
+function moveAxis(ax,d){if(!d)return false;P.pos[ax]+=d;let hit=false;const nb=nearB(P.pos.x-1.2,P.pos.z-1.2,P.pos.x+1.2,P.pos.z+1.2);
+ for(const b of nb){if(!ovl(b,P.pos))continue;
+  if(ax!=='y'&&canStep&&b.max.y-P.pos.y<=.62){const y0=P.pos.y;P.pos.y=b.max.y+1e-3;if(!nb.some(o=>ovl(o,P.pos)))continue;P.pos.y=y0}
   hit=true;
-  if(ax==='y')P.pos.y=d<0?b.max.y:b.min.y-H-1e-4;else P.pos[ax]=d>0?b.min[ax]-R-1e-4:b.max[ax]+R+1e-4}return hit}
-function depen(){for(let it=0;it<5;it++){let any=false;for(const b of boxes){if(!ovl(b,P.pos))continue;any=true;const p=P.pos;
+  if(ax==='y')P.pos.y=d<0?b.max.y:b.min.y-H-1e-4;else P.pos[ax]=d>0?b.min[ax]-R-1e-4:b.max[ax]+R+1e-4}
+ // terrain: land on it, walk up slopes, and treat cliffs (steeper than 60°) as walls you can cling to
+ if(TER){const g=TH(P.pos.x,P.pos.z);if(P.pos.y<g){if(ax==='y'){P.pos.y=g;if(d<0)hit=true}else{const n=TN(P.pos.x,P.pos.z);if(n.y<.5&&g-P.pos.y>.3){P.pos[ax]-=d;hit=true;tWallN=new V(n.x,0,n.z).normalize()}else P.pos.y=g}}}
+ return hit}
+function depen(){if(TER){const g=TH(P.pos.x,P.pos.z);if(P.pos.y<g)P.pos.y=g}for(let it=0;it<5;it++){let any=false;for(const b of nearB(P.pos.x-1.2,P.pos.z-1.2,P.pos.x+1.2,P.pos.z+1.2)){if(!ovl(b,P.pos))continue;any=true;const p=P.pos;
  const o=[[b.max.y-p.y,'y',1],[p.y+H-b.min.y,'y',-1],[b.max.x-p.x+R,'x',1],[p.x+R-b.min.x,'x',-1],[b.max.z-p.z+R,'z',1],[p.z+R-b.min.z,'z',-1]].sort((a,c)=>a[0]-c[0]);
  p[o[0][1]]+=o[0][2]*(o[0][0]+1e-3)}if(!any)break}}
 
@@ -411,7 +444,8 @@ function rayBox(o,d,b,tm){let t0=0,t1=tm,na=null,ns=0;for(const a of AX){if(Math
  let ta=(b.min[a]-o[a])/d[a],tb=(b.max[a]-o[a])/d[a],s=-1;if(ta>tb){const q=ta;ta=tb;tb=q;s=1}if(ta>t0){t0=ta;na=a;ns=s}if(tb<t1)t1=tb;if(t0>t1)return null}
  return na?{t:t0,ax:na,s:ns}:null}
 function raySph(o,d,c,r,tm){const ox=o.x-c.x,oy=o.y-c.y,oz=o.z-c.z,b=ox*d.x+oy*d.y+oz*d.z,cc=ox*ox+oy*oy+oz*oz-r*r,ds=b*b-cc;if(ds<0)return null;const t=-b-Math.sqrt(ds);return t>=0&&t<=tm?t:null}
-function cast(o,d,tm,en){let best=null;for(const b of boxes){const h=rayBox(o,d,b,tm);if(h&&(!best||h.t<best.t)){const n=new V();n[h.ax]=h.s;best={t:h.t,n}}}
+function cast(o,d,tm,en){let best=null;for(const b of rayB(o,d,tm)){const h=rayBox(o,d,b,tm);if(h&&(!best||h.t<best.t)){const n=new V();n[h.ax]=h.s;best={t:h.t,n}}}
+ if(TER){const h=castT(o,d,best?best.t:tm);if(h&&(!best||h.t<best.t))best={t:h.t,n:h.n}}
  if(en)for(const e of enemies){if(e.dead)continue;const t=raySph(o,d,e.pos,e.r,tm);if(t!==null&&(!best||t<best.t))best={t,enemy:e}}return best}
 
 // ---- camera
@@ -471,15 +505,20 @@ function spawnEnemy(kind,at){const r=srng,wet=kind==='water',boss=kind==='boss',
  if(wet)cm.color.setHex(0x1d4a52);const ring=new THREE.Mesh(eRing,bm(tgt?0x7fe0ff:wet?0x3ad0c8:boss?0xffc23a:0xff5a36,.9)),eye=new THREE.Mesh(eEye,new THREE.MeshBasicMaterial({color:boss?0xff3a2a:0xbfefff}));eye.position.z=.68;g.add(core,ring,eye);
  if(boss){const r2=new THREE.Mesh(eRing,bm(0xff5a36,.8));r2.rotation.y=Math.PI/2;r2.scale.setScalar(1.2);g.add(r2);g.scale.setScalar(2.3)}scene.add(g);
  const hp=tgt?1:boss?36+12*st:3+st;enemies.push({g,cm,ring,eye,col:wet?0x3ad0c8:boss?0xffc23a:0xff5a36,aware:boss,yaw:r()*TAU,stun:0,lost:0,wet,boss,tgt,pos:new V(),base,hp,max:hp,r:boss?2.4:1.05,t:Math.random()*9,ph:Math.random()*TAU,s:.4+Math.random()*.5,R:boss?8:3+Math.random()*6,cd:2+Math.random()*3,sum:10,fl:0,dead:false})}
-function damage(e,n,melee,col){if(e.dead)return;let dc=col||0xffffff,big=false;
+function damage(e,n,melee,col,kind){if(e.dead)return;let dc=col||0xffffff,big=false,sil=false;
+ if(e.foe&&!e.lord&&e.aware&&!(e.stun>0)){
+  if(e.guard&&(melee||kind==='k')&&!behind(e)&&P.pos.y<e.feet.y+1.3){e.blocks=(e.blocks||0)+1;popText(e.pos,'弾',0xdde6ee,true);sfx('hit');burst(e.pos.clone().addScaledVector(efwd(e),.6),6,6);
+   if(melee){const v=P.pos.clone().sub(e.pos);v.y=0;v.normalize();P.vel.addScaledVector(v,7)}e.cd=Math.min(e.cd,.35);if(e.blocks>=3){e.blocks=0;stunE(e,1.6);popText(e.pos.clone().add(new V(0,.5,0)),'崩し',0xffd24a,true)}return}
+  if(e.F.dodge&&Math.random()<e.F.dodge&&e.hp>n){kawarimi(e);return}}
+ if(e.foe&&e.F.air&&melee&&!P.onGround)P.air=Math.max(P.air,1);
  if(melee&&!e.tgt)n+=[0,1,2,4][lv('gou')];n=Math.max(1,Math.round(n*dmgMul()));
- if(melee&&!e.tgt){if(!e.aware&&!e.boss){n=Math.max(n,e.hp);popText(e.pos,'暗殺',0xff3a2a,true);hitStop=Math.max(hitStop,.16);flash('fl',.6);score+=300;dc=0xff3a2a;big=true;if(e.carry)steal(e);sealEv('ansatsu')}
+ if(melee&&!e.tgt){if(!e.aware&&!e.boss){n=Math.max(n,e.hp);popText(e.pos,'暗殺',0xff3a2a,true);sil=true;hitStop=Math.max(hitStop,.16);flash('fl',.6);score+=300;dc=0xff3a2a;big=true;if(e.carry)steal(e);sealEv('ansatsu')}
   else if(behind(e)||e.stun>0){n*=2;popText(e.pos,'不意打ち',0xffd24a,true);hitStop=Math.max(hitStop,.11);score+=100;dc=0xffd24a;big=true;if(e.carry)steal(e);sealEv('fui')}}
- dmgNum(e.pos,n,dc,big);e.hp-=n;e.fl=1;hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.22);sfx('hit');burst(e.pos,6,9);if(e.hp<=0)kill(e);else{if(e.sleep){e.stun=0;e.sleep=false}alertE(e)}}
-function kill(e){e.dead=true;scene.remove(e.g);if(e.carry){popText(e.pos,'巻物が燃えた…',0xff8a3a,true);e.carry=null}if(run&&!e.tgt&&!P.onGround){airK++;sealEv('air')}burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;if(chain===4)sealEv('chain');score+=(e.boss?3000:100)*chain;
- if(run&&!e.tgt)run.koban+=e.boss?150:3+run.star;
+ if(e.foe&&!sil)noiseAt(e.pos,13);dmgNum(e.pos,n,dc,big);e.hp-=n;e.fl=1;hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.22);sfx('hit');burst(e.pos,6,9);if(e.hp<=0)kill(e);else{if(e.sleep){e.stun=0;e.sleep=false}alertE(e)}}
+function kill(e){e.dead=true;if(e.lord){e.rig.fall();corpses.push({e,t:-3.2,vy:0})}else if(e.foe)foeDie(e);else scene.remove(e.g);if(e.foe&&e.F.air&&!P.onGround){P.air=Math.max(P.air,airMax());popText(P.pos.clone().add(new V(0,1.3,0)),'跳+',0x9fe0ff)}if(e.carry){popText(e.pos,'巻物が燃えた…',0xff8a3a,true);e.carry=null}if(run&&!e.tgt&&!P.onGround){airK++;sealEv('air')}burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;if(chain===4)sealEv('chain');score+=(e.boss?3000:100)*chain;
+ if(run&&!e.tgt&&!e.lord)run.koban+=e.boss?150:e.foe?3+(kuni?kuni.lv:0):3+run.star;
  if(SC.kyu&&run&&++run.kc%[3,3,2,1][lv('kyu')]===0&&P.hp<P.hpMax){P.hp++;ringFX(P.pos.clone().add(new V(0,1,0)),1.8,0x7dff9a)}
- if(e.boss){shake=1;banner('城主を討ち取った！');for(const o of enemies)if(!o.dead)kill(o)}
+ if(e.boss){shake=1;if(e.lord)lordDown(e);else{banner('城主を討ち取った！');for(const o of enemies)if(!o.dead)kill(o)}}
  for(const k of kunais)if(k.enemy===e){k.state='hover';k.enemy=null}}
 // Enemies notice you (white ring → red ring + "！") when you are close or in front of them, then turn toward you (slowly) before shooting.
 // Melee from behind = 不意打ち (x2). Melee on an enemy that has not noticed you = 暗殺 (one hit).
@@ -489,8 +528,8 @@ function alertE(e,quiet){if(e.dead||e.aware||e.tgt)return;e.aware=true;e.lost=0;
  for(const o of enemies)if(!o.dead&&!o.aware&&!o.tgt&&o!==e&&o.pos.distanceTo(e.pos)<20&&!(o.stun>0&&o.sleep)){o.aware=true;o.cd=Math.max(o.cd,1.3)}}
 function stunE(e,t,sleep){e.stun=Math.max(e.stun||0,e.boss?Math.min(t,1.5):t);e.sleep=!!sleep;if(sleep)popText(e.pos,'Zz',0x9fd8ff)}
 function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0)),sm=inSmoke(P.pos);
- const left=enemies.filter(e=>!e.dead&&!e.tgt);if(run&&left.length&&left.length<=3&&left.some(e=>!e.aware)){for(const e of left)e.aware=true;banner('残りの敵がこちらに気づいた')}
- for(const e of enemies){if(e.dead)continue;e.t+=dt;if(e.tgt){e.pos.copy(e.base);e.pos.y+=Math.sin(e.t*2)*.3;e.g.position.copy(e.pos);e.g.lookAt(pc);e.ring.rotation.x+=dt*3;e.fl=Math.max(0,e.fl-dt*6);e.cm.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);continue}
+ const left=enemies.filter(e=>!e.dead&&!e.tgt);if(run&&run.mode!=='field'&&left.length&&left.length<=3&&left.some(e=>!e.aware)){for(const e of left)e.aware=true;banner('残りの敵がこちらに気づいた')}
+ for(const e of enemies){if(e.dead)continue;if(e.lord){updLord(e,dt,pc);continue}if(e.foe){updFoe(e,dt,pc,sm);continue}e.t+=dt;if(e.tgt){e.pos.copy(e.base);e.pos.y+=Math.sin(e.t*2)*.3;e.g.position.copy(e.pos);e.g.lookAt(pc);e.ring.rotation.x+=dt*3;e.fl=Math.max(0,e.fl-dt*6);e.cm.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);continue}
   const stun=e.stun>0;if(stun){e.stun-=dt;if(e.stun<=0)e.sleep=false}
   const tg=decoyFor(e,pc),dec=tg!==pc;
   const tp=tg.clone().sub(e.base),dist=tp.length(),toP=tg.clone().sub(e.pos),dP=toP.length(),hz=new V(toP.x,0,toP.z).normalize(),ang=Math.acos(Math.max(-1,Math.min(1,efwd(e).dot(hz))));
@@ -513,7 +552,7 @@ function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0)),sm=inSmoke(P.p
   e.cd-=dt;if(e.cd<0&&e.aware&&!stun&&ang<.5&&(dec||!P.hidden&&!sm&&(!e.wet||inPool(P.pos)))&&dP<(e.wet?32:e.boss?80:55)){e.cd=(e.boss?2.1:2.4+Math.random()*2.2)*(run?1-run.i*.06:1);const d0=toP.clone().normalize();
    for(const a of e.boss?[-.36,-.18,0,.18,.36]:[0]){const m=new THREE.Mesh(orbG,e.wet?bubM:orbM);m.position.copy(e.pos);if(e.boss)m.scale.setScalar(1.5);scene.add(m);
     orbs.push({m,v:d0.clone().applyAxisAngle(new V(0,1,0),a).multiplyScalar(e.wet?9:e.boss?17:15),life:5})}}}
- for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;o.m.position.addScaledVector(o.v,dt);const p=o.m.position;let gone=o.life<=0||boxes.some(b=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.max.y&&p.z>b.min.z&&p.z<b.max.z);
+ for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;if(o.g)o.v.y-=o.g*dt;o.m.position.addScaledVector(o.v,dt);const p=o.m.position;if(o.kind==='arrow')o.m.lookAt(p.clone().add(o.v));else if(o.kind==='shuri')o.m.rotation.y+=dt*25;let gone=o.life<=0||p.y<TH(p.x,p.z)||nearB(p.x,p.z,p.x,p.z).some(b=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.max.y&&p.z>b.min.z&&p.z<b.max.z);
   if(!gone)for(const c of clones)if(!c.gone&&p.distanceTo(c.pos.clone().add(new V(0,.9,0)))<1){gone=true;poofClone(c)}
   if(!gone&&P.inv<=0&&!(P.dsh>0)&&p.distanceTo(pc)<.9){gone=true;hurt()}if(gone){scene.remove(o.m);orbs.splice(i,1)}}}
 // ---- 分身の術: 2 clones that run at enemies, slash them and draw their fire (a hit makes a clone vanish in smoke)
@@ -556,7 +595,7 @@ function jutsu(){if(state!=='play'||jutsuCd>0)return;const J=JUTSU[charKey];if(!
   const p=o.clone().addScaledVector(dir,2);ringFX(p,4,0x9fffd0);sfx('swish')}
  else{const ts=enemies.filter(e=>!e.dead&&e.pos.distanceTo(P.pos)<45).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos)).slice(0,4);
   for(const e of ts){bolt(e.pos);damage(e,3*jm(),false,0xbfd8ff);if(!e.dead){e.stun=Math.max(e.stun,1.6)}}if(!ts.length)bolt(aimP);flash('fl',.4);sfx('boom');shake=.4}}
-function groundY(p){const h=cast(p.clone().add(new V(0,30,0)),new V(0,-1,0),80,false);return h?p.y+30-h.t:0}
+function groundY(p){const h=cast(p.clone().add(new V(0,30,0)),new V(0,-1,0),80,false);return Math.max(h?p.y+30-h.t:TER?-1e9:0,TH(p.x,p.z))}
 const spikeG=new THREE.ConeGeometry(1,1,6);let spikeM=null;
 function rockSpike(p,i){spikeM=spikeM||MSM(0x8a7458,{roughness:.9});const m=new THREE.Mesh(spikeG,spikeM);m.position.copy(p);m.rotation.set((Math.random()-.5)*.4,Math.random()*3,(Math.random()-.5)*.4);m.castShadow=true;scene.add(m);burst(p.clone().add(new V(0,.5,0)),5,6);
  addFx(m,1.6,(o,k)=>{const u=k<.12?k/.12:k>.8?(1-k)/.2:1;o.scale.set(1.1*u+.01,(4.5+i%3)*u+.01,1.1*u+.01);o.position.y=p.y+(4.5+i%3)*u*.5});
@@ -656,7 +695,7 @@ function throwW(fd){const w=WEAP[wi];
  else if(w.id==='fuki')throwDart(fd);
  else if(w.id==='smoke')throwSmoke(fd);
  else throwShuri(fd)}
-function explode(c,R=7,dmg=2){ringFX(c,R,0xffd23a);ringFX(c,R*.7);burst(c,26,20);shake=Math.max(shake,.6);sfx('boom');
+function explode(c,R=7,dmg=2){if(kuni){fieldPotHit(c,R);noiseAt(c,24)}ringFX(c,R,0xffd23a);ringFX(c,R*.7);burst(c,26,20);shake=Math.max(shake,.6);sfx('boom');
  for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<R+e.r)damage(e,dmg);
  for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<R){scene.remove(orbs[i].m);orbs.splice(i,1)}}
 // hook
@@ -742,7 +781,7 @@ function stopK(){if(WEAP[wi].id==='bomb')return false;for(let i=kunais.length-1;
 function removeK(k){const i=kunais.indexOf(k);if(i<0)return;kunais.splice(i,1);scene.remove(k.g,k.drop,k.shd);k.mk.remove()}
 function updK(dt){for(const k of kunais){const pv=k.pos.clone(),wf=k.state==='fly';
  if(k.state==='fly'){const st=Math.min(k.spd*dt*(inPool(k.pos)&&k.pos.y<WY?.45:1),K_RANGE-k.dist+.01),h=cast(k.pos,k.dir,st,true);k.dist+=st;
-  if(h&&h.enemy){k.pos.addScaledVector(k.dir,h.t);k.state='enemy';k.enemy=h.enemy;k.off=k.pos.clone().sub(h.enemy.pos).multiplyScalar(.6);if(!h.enemy.aware&&!h.enemy.tgt&&!k.bomb){popText(h.enemy.pos,'印',0x9fd8ff);sfx('throw')}else damage(h.enemy,1);if(mk('kagenui')&&!h.enemy.dead&&!h.enemy.tgt){stunE(h.enemy,4);popText(h.enemy.pos,'影縫い',0xb48cff)}}
+  if(h&&h.enemy){k.pos.addScaledVector(k.dir,h.t);k.state='enemy';k.enemy=h.enemy;k.off=k.pos.clone().sub(h.enemy.pos).multiplyScalar(.6);if(!h.enemy.aware&&!h.enemy.tgt&&!k.bomb){popText(h.enemy.pos,'印',0x9fd8ff);sfx('throw')}else damage(h.enemy,1,false,undefined,'k');if(mk('kagenui')&&!h.enemy.dead&&!h.enemy.tgt){stunE(h.enemy,4);popText(h.enemy.pos,'影縫い',0xb48cff)}}
   else if(h){k.pos.addScaledVector(k.dir,Math.max(0,h.t-.12));k.state='box';k.n=h.n}
   else{k.pos.addScaledVector(k.dir,st);if(k.dist>=K_RANGE)k.state='hover'}}
  else if(k.state==='enemy'){if(k.enemy.dead)k.state='hover';else k.pos.copy(k.enemy.pos).add(k.off)}
@@ -772,7 +811,7 @@ function attack(){if(atkCd>0||state!=='play')return;atkCd=.24;combo=comboT>0?(co
  if(t){lookToward(t.pos);P.facing=Math.atan2(t.pos.x-c.x,t.pos.z-c.z);if(bd>2.4){if(hook)removeHook();if(carrying())releaseHawk();P.cling=null;P.lunge=.12;P.hang=0;P.lv.copy(t.pos).sub(c).normalize().multiplyScalar(Math.min(60,(bd-1.7)/.12));pend=.12}else pend=.01}
  else{P.facing=yaw;pend=.01}if(!P.onGround)P.vel.y=Math.max(P.vel.y,3);sfx('swish')}
 function doSlash(){const f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),c=P.pos.clone().add(new V(0,1,0)).addScaledVector(f,1.3);
- slashFX(combo);potHit(c,2.7);const bl=upg('blade');for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<2.7+bl*.4+(om('hissho')?.4:0)+e.r)damage(e,(combo===2?2:1)+(bl>=3?1:0)+(bl>=2&&combo<2?1:0),true);
+ slashFX(combo);potHit(c,2.7);for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<2.8){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1);popText(c,'弾',0xdde6ee)}const bl=upg('blade');for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<2.7+bl*.4+(om('hissho')?.4:0)+e.r)damage(e,(combo===2?2:1)+(bl>=3?1:0)+(bl>=2&&combo<2?1:0)+Math.max(0,bl-3),true);
  for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<3){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1)}}
 function skill(){if(state==='play'&&P.water==='swim'){if(skCd>0)return;skCd=1.1;P.dash=.38;P.dashHit=new Set();P.dashV=camDir().multiplyScalar(26);ringFX(P.pos.clone().add(new V(0,.9,0)),2.2,0xd8f4ff);sfx('warp');return}if(skCd>0||state!=='play')return;skCd=2.2;
  if(P.onGround){rig.play('spin');const c=P.pos.clone().add(new V(0,.9,0));ringFX(c,5.5,0xffffff);ringFX(c,4);sfx('swish');potHit(c,5.5);for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<5.5+e.r)damage(e,2,true)}
@@ -865,16 +904,16 @@ function removeSeal(){if(sealO){scene.remove(sealO.root);sealO=null}}
 function updSeal(dt){if(!sealO)return;sealO.g.rotation.y+=dt*1.6;sealO.g.position.y=1.1+Math.sin(playT*2.4)*.2;const d=P.pos.clone().add(new V(0,.9,0)).distanceTo(sealO.pos);
  if(d<2.4){removeSeal();sealGet();return}if(d<70&&!exitO)markAt(sealO.pos.clone().add(new V(0,1,0)),'封')}
 // an enemy carrying a 秘伝 scroll on its back: 暗殺 / 不意打ち (behind, asleep, stunned) steals it; killing it any other way burns it
-function makeCarrier(e,id){e.carry=id;const g=scrollG.clone();g.position.set(0,.2,-1.05);g.rotation.y=.4;e.g.add(g);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd24a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(3.2);sp.position.copy(g.position);e.g.add(sp);
- const ic=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex('巻','#d4a017'),depthWrite:false,transparent:true}));ic.scale.setScalar(1.3);ic.position.y=2.1;e.g.add(ic);e.carryO=[g,sp,ic];(run.busy=run.busy||[]).push(id)}
+function makeCarrier(e,id){e.carry=id;const g=scrollG.clone();g.position.set(0,e.foe?1.3:.2,e.foe?-.38:-1.05);g.rotation.y=.4;e.g.add(g);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd24a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(3.2);sp.position.copy(g.position);e.g.add(sp);
+ const ic=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex('巻','#d4a017'),depthWrite:false,transparent:true}));ic.scale.setScalar(1.3);ic.position.y=e.foe?2.8:2.1;e.g.add(ic);e.carryO=[g,sp,ic];(run.busy=run.busy||[]).push(id)}
 function steal(e){const id=e.carry;e.carry=null;(e.carryO||[]).forEach(o=>e.g.remove(o));learn(id,'奪った！')}
 let run=null,SC={},stageInfo=null,exitO=null,takoT=0,kabeT=0,bannerT=0;
 const STAGES=5,theme=()=>THEMES[run.stages[run.i]],stageWaves=()=>theme().boss?1:2,fmtT=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function todaySeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
-function applyTheme(T){FOG=T.fog;fogFar=T.far||230;renderer.toneMappingExposure=T.exp||1;tintFar(T.fog,T.hi);scene.fog.color.setHex(FOG);scene.fog.near=45;scene.fog.far=fogFar;scene.background.setHex(FOG);sky.visible=true;uwOn=false;$('uw').style.opacity=0;
+function applyTheme(T){setLight(T.light||'day');FOG=T.fog;fogFar=T.far||230;renderer.toneMappingExposure=T.exp||1;tintFar(T.fog,T.hi);scene.fog.color.setHex(FOG);scene.fog.near=45;scene.fog.far=fogFar;scene.background.setHex(FOG);sky.visible=true;uwOn=false;$('uw').style.opacity=0;
  sky.material.uniforms.lo.value.setHex(T.fog);sky.material.uniforms.hi.value.setHex(T.hi);mats.forEach((m,i)=>m.color.setHex(T.tint[i]).convertSRGBToLinear().multiplyScalar(1.3));mGround.color.setHex(T.ground).convertSRGBToLinear().multiplyScalar(1.3)}
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(bannerT);bannerT=setTimeout(()=>b.style.opacity=0,2400)}
-function clearActors(){clearClones();jballs.forEach(b=>scene.remove(b.m));jballs.length=0;if(kama){scene.remove(kama.g,kama.ch);if(kama.wr)kama.wr.forEach(m=>scene.remove(m));kama=null}endKSpin();darts.forEach(a=>scene.remove(a.m));darts.length=0;smokeBalls.forEach(b=>scene.remove(b.m));smokeBalls.length=0;smokes.forEach(s=>s.sp.forEach(o=>scene.remove(o)));smokes.length=0;pops.forEach(o=>o.el.remove());pops.length=0;enemies.forEach(e=>scene.remove(e.g));orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];removeExit();removeSeal()}
+function clearActors(){clearClones();jballs.forEach(b=>scene.remove(b.m));jballs.length=0;if(kama){scene.remove(kama.g,kama.ch);if(kama.wr)kama.wr.forEach(m=>scene.remove(m));kama=null}endKSpin();darts.forEach(a=>scene.remove(a.m));darts.length=0;smokeBalls.forEach(b=>scene.remove(b.m));smokeBalls.length=0;smokes.forEach(s=>s.sp.forEach(o=>scene.remove(o)));smokes.length=0;pops.forEach(o=>o.el.remove());pops.length=0;enemies.forEach(e=>{scene.remove(e.g);if(e.rig)e.rig.dispose()});corpses.forEach(c=>{scene.remove(c.e.g);c.e.rig.dispose()});corpses.length=0;orbs.forEach(o=>scene.remove(o.m));[...kunais].forEach(removeK);removeHook();shuris.forEach(s=>scene.remove(s.m));shuris.length=0;camLook=null;enemies=[];orbs=[];removeExit();removeSeal()}
 function resetPlayer(){lastSafe.set(0,.01,0);Object.assign(P,{dsh:0,inv:1,air:1,slam:false,lunge:0,facing:0,hang:0,glide:false,cling:null});clingCd=0;hawkCd=0;hawkM.visible=false;
  Object.assign(P,{hawk:null,water:'none',sink:0,breath:1,drownT:1,leap:0,dive:0,hidden:false,dash:0});aim.id=null;holds.atk=holds.jump=false;P.pos.set(0,.01,0);P.vel.set(0,0,0);yaw=0;pitch=.12;camPos.set(0,3,-6)}
 function reset(){clearActors();resetPlayer();P.hp=10;score=0;chain=0;wave=0;waveT=.6;playT=0}
@@ -885,7 +924,7 @@ function startRun(m){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.resume
  I.doll=I.copy=I.dango=0;save.onsen=false;save.fortune=1;save.st.runs++;saveNow();SC={};dojo=null;reset();applyUpgrades();P.hp=P.hpMax;startStage(0);
  state='play';$('ov').hidden=true;$('dlg').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;last=performance.now();
  if(run.copy)openPick(false,'術符の写し：最初の術符を1つ選ぶ')}
-function startStage(i){run.i=i;const T=theme();clearActors();applyTheme(T);stageInfo=buildStage(T,hashSeed(run.seed,i+1));scatterGrass(T,ARENA);resetPlayer();run.hitStage=false;
+function startStage(i){leaveKuni();run.i=i;const T=theme();clearActors();applyTheme(T);stageInfo=buildStage(T,hashSeed(run.seed,i+1));scatterGrass(T,ARENA);resetPlayer();run.hitStage=false;
  const sr=makeRng(hashSeed(run.seed,i+1,55)),hi=(stageInfo.spots||[]).filter(c=>c.y>=6&&c.distanceTo(stageInfo.exit)>20);if(!T.boss&&hi.length&&sr()<.25&&rarePool().length){const c=hi[Math.floor(sr()*hi.length)];placeSeal(c);setTimeout(()=>{if(sealO&&run&&run.i===i)banner('この地のどこかに封印巻物がある（紫の光の柱）')},2600)}
  run.carryWave=!T.boss&&sr()<.35?1:0;
  if(i>0)P.hp=Math.min(P.hpMax,P.hp+(run.dango?6:3));wave=0;waveT=1.2;$('scr').textContent=fudaTxt();
@@ -915,7 +954,7 @@ function openPick(advance,note){releaseInputs();const r=makeRng(hashSeed(run.see
    if(advance)startStage(run.i+1);else $('scr').textContent=fudaTxt();state='play';last=performance.now()});box.appendChild(b)}}
 function releaseInputs(){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();keys.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))}
 function openMenu(){if(state!=='play')return;releaseInputs();state='pause';$('menu').hidden=false;$('mResume').focus();
- $('dLine').textContent='施設の人を並べる：'+(save.lineUp!==false?'オン':'オフ');$('mAbort').hidden=!run;$('mMaki').hidden=!!run;$('mSeed').textContent=!run?`閃の里　小判 ${fmtK(save.koban)}　${carryText()}`:`種 ${run.seed}${run.daily?'（今日の任務）':''}　第${run.i+1}の地 ${theme().name}　生成${stageInfo.tries}回目・足場${stageInfo.n}個中${Math.round(stageInfo.frac*100)}%に到達可　術符：${fudaNames()||'なし'}　巻物：${save.maki.eq.map(id=>makiOf(id).name).join('、')||'なし'}`}
+ $('dLine').textContent='施設の人を並べる：'+(save.lineUp!==false?'オン':'オフ');$('mAbort').hidden=!run;$('mAbort').textContent=run&&run.mode==='field'?'里へ帰る（稼ぎは持ち帰る）':'任務をやめて里へ';$('mMap').hidden=!kuni;$('mMaki').hidden=!!run;$('mSeed').textContent=kuni?`${kuni.def.name}　拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定 ${Math.min(3,kuni.sv.done.length)}/3）　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}　術符：${fudaNames()||'なし'}`:!run?`閃の里　小判 ${fmtK(save.koban)}　${carryText()}`:`種 ${run.seed}${run.daily?'（今日の任務）':''}　第${run.i+1}の地 ${theme().name}　生成${stageInfo.tries}回目・足場${stageInfo.n}個中${Math.round(stageInfo.frac*100)}%に到達可　術符：${fudaNames()||'なし'}　巻物：${save.maki.eq.map(id=>makiOf(id).name).join('、')||'なし'}`}
 function closeMenu(){if(state!=='pause')return;$('menu').hidden=true;state='play';last=performance.now()}
 function titleTexts(){$('go').textContent='はじめる'}
 function toTitle(){$('menu').hidden=true;$('pick').hidden=true;$('dlg').hidden=true;$('hud').hidden=true;enterHub(false);state='title';$('sub').textContent='投げて、飛んで、斬る。里から任務の旅へ';$('stats').hidden=true;$('note').hidden=false;titleTexts();$('ov').hidden=false}
@@ -928,7 +967,7 @@ $('go').addEventListener('click',()=>enterHub());$('bTalk').addEventListener('po
 
 // ---- save (端末内): 小判, 鍛冶の強化, 持ち物, 隠し小判, 記録
 const SAVE_KEY='senku-save';
-const save={koban:0,up:{kunai:0,blade:0,armor:0,bomb:0},items:{doll:0,copy:0,dango:0},coins:[],st:{runs:0,clears:0,best:0,dojo:0,earned:0},board:0,omikuji:'',fortune:1,fname:'',onsen:false,req:{},course:{},looks:[],omamori:[],maki:{own:[],eq:[],seal:[]},weap:['kunai','hook','shuri','kama']};
+const save={koban:0,up:{kunai:0,blade:0,armor:0,bomb:0},items:{doll:0,copy:0,dango:0},coins:[],st:{runs:0,clears:0,best:0,dojo:0,earned:0},board:0,omikuji:'',fortune:1,fname:'',onsen:false,req:{},course:{},looks:[],omamori:[],maki:{own:[],eq:[],seal:[]},weap:['kunai','hook','shuri','kama'],kuni:{open:[],lords:0}};
 try{const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o)for(const k in save){if(o[k]===undefined)continue;if(save[k]&&typeof save[k]==='object'&&!Array.isArray(save[k]))Object.assign(save[k],o[k]);else save[k]=o[k]}}catch(_){}
 function saveNow(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(_){}}
 function upg(k){return save.up[k]||0}
@@ -1017,7 +1056,7 @@ function iconTex(ch,bg){const k=ch+bg;if(iconCache[k])return iconCache[k];const 
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return iconCache[k]=t}
 const ICON={gacha:['福','#d4a017'],board:['任','#c0392b'],tea:['茶','#2e7d4f'],shop:['道','#2b4f8a'],smith:['鍛','#5a5a62'],cloth:['呉','#6a3b7a'],dojo:['武','#8a5a2a'],chief:['頭','#7a2a2a'],omikuji:['社','#c23a26'],req:['！','#d99a1a'],course:['輪','#2f7fc0']};
 const potG=new THREE.LatheGeometry([[0,0],[.3,0],[.44,.2],[.5,.45],[.42,.72],[.24,.86],[.27,1],[0,1]].map(([r,y])=>new THREE.Vector2(r,y)),12),potM=MSM(0x9a5a34,{roughness:.45});
-function potHit(c,r){if(!hub||run)return;for(let i=hub.pots.length-1;i>=0;i--){const o=hub.pots[i];if(o.p.distanceTo(c)>r+.7)continue;scene.remove(o.m);hub.pots.splice(i,1);burst(o.p,16,8);sfx('hit');
+function potHit(c,r){fieldPotHit(c,r);if(!hub||run)return;for(let i=hub.pots.length-1;i>=0;i--){const o=hub.pots[i];if(o.p.distanceTo(c)>r+.7)continue;scene.remove(o.m);hub.pots.splice(i,1);burst(o.p,16,8);sfx('hit');
   const k=[0,5,5,10,10,20][Math.floor(Math.random()*6)];if(k){save.koban+=k;save.st.earned+=k;saveNow();popText(o.p,'+'+k+' 小判',0xffd24a)}else popText(o.p,'からっぽ',0xdddddd)}}
 function reqItem(r){const g=new THREE.Group(),A=(geo,c,x,y,z,o={})=>{const m=new THREE.Mesh(geo,MSM(c,o));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
  if(r.kind==='cat'){A(new THREE.SphereGeometry(.32,12,10),0xe8a050,0,.32,0).scale.set(.8,.75,1.3);A(new THREE.SphereGeometry(.22,12,10),0xe8a050,0,.62,.36);
@@ -1059,7 +1098,7 @@ const grassMat=[false,true].map(f=>new THREE.MeshLambertMaterial({map:grassTex(f
 // scatter grass tufts and flowers over open ground (not on roads, water, buildings); one draw call each
 function scatterGrass(T,A){for(const m of grassMs)scene.remove(m);grassMs.length=0;const n=T.grass||0;if(!n)return;const r=makeRng(41+(run?run.seed+run.i:0)),hub_=!run;
  const road=(x,z)=>hub_&&((Math.abs(x)<6.5&&z<-26)||(Math.abs(z)<7.5&&x>26&&x<152)||(x>-61&&x<-27&&z>5&&z<15)||(x>-76&&x<-4&&z>-95&&z<-87)||(Math.abs(x)<6.5&&z>26&&z<44)||Math.hypot(x,z)<31);
- const free=(x,z,y)=>{for(const b of boxes)if(x>b.min.x-.4&&x<b.max.x+.4&&z>b.min.z-.4&&z<b.max.z+.4&&b.max.y>y+.05&&b.min.y<y+1)return false;return true};
+ const free=(x,z,y)=>{for(const b of nearB(x,z,x,z))if(x>b.min.x-.4&&x<b.max.x+.4&&z>b.min.z-.4&&z<b.max.z+.4&&b.max.y>y+.05&&b.min.y<y+1)return false;return true};
  const gc=new THREE.Color(T.gc||0x6f9446),tmp=new THREE.Color(),FL=[0xffb3c8,0xfff0a0,0xffffff,0xc8a8ff,0xff8a70].map(c=>new THREE.Color(c));
  for(const fl of[0,1]){const N=fl?Math.round(n*.16):n,im=new THREE.InstancedMesh(grassGeo,grassMat[fl],N),o=new THREE.Object3D();let k=0;
   for(let t=0;t<N*3&&k<N;t++){const x=(r()*2-1)*(A-4),z=(r()*2-1)*(A-4);if(hasPool&&x>PX1-1.5&&x<PX2+1.5&&z>PZ1-1.5&&z<PZ2+1.5)continue;if(road(x,z))continue;
@@ -1068,13 +1107,14 @@ function scatterGrass(T,A){for(const m of grassMs)scene.remove(m);grassMs.length
    if(fl)tmp.copy(FL[(r()*FL.length)|0]);else tmp.copy(gc).offsetHSL((r()-.5)*.04,(r()-.5)*.1,(r()-.5)*.12);im.setColorAt(k,tmp);k++}
   im.count=k;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;im.receiveShadow=true;scene.add(im);grassMs.push(im)}}
 // out of the play area (flew over the wall, fell through): return to the last safe ground, kunai stop at the edge
-function oob(){const L=run?ARENA:170,p=P.pos;
+function oob(){const L=TER?KuniMap.PLAY+3:run?ARENA:170,p=P.pos;
  for(const k of kunais)if(k.state==='fly'&&(Math.abs(k.pos.x)>L-1||Math.abs(k.pos.z)>L-1)){k.state='hover'}
- const out=Math.abs(p.x)>L+1||Math.abs(p.z)>L+1||p.y<-30||p.y>220;
+ const out=Math.abs(p.x)>L+1||Math.abs(p.z)>L+1||p.y<-30||p.y>(TER?420:220);
  if(!out){if(P.onGround&&P.water==='none'&&Math.abs(p.x)<L-3&&Math.abs(p.z)<L-3)lastSafe.copy(p);return}
  if(carrying())releaseHawk();if(hook)removeHook();Object.assign(P,{cling:null,glide:false,slam:false,lunge:0,hang:0,dash:0,dsh:0});P.vel.set(0,0,0);
  p.copy(lastSafe).add(new V(0,.05,0));camPos.copy(p).add(new V(-Math.sin(yaw)*6,3,-Math.cos(yaw)*6));rig.teleport();flash('fl',.5);banner('場外へ出たので戻りました');sfx('warp')}
-function enterHub(show=true){run=null;SC={};dojo=null;course=null;clearActors();applyTheme(THEMES.sato);const info=buildHub();resetPlayer();P.pos.set(...info.spawn);yaw=info.spawnYaw;
+function leaveKuni(){kuni=null;if(fgrass)fgrass.forEach(m=>m.visible=false);setWeather(null);$('cmp').hidden=true;corpses.length=0}
+function enterHub(show=true){leaveKuni();run=null;SC={};dojo=null;course=null;clearActors();applyTheme(THEMES.sato);const info=buildHub();resetPlayer();P.pos.set(...info.spawn);yaw=info.spawnYaw;
  applyUpgrades();P.hp=P.hpMax;$('scr').textContent='';$('bbw').hidden=true;$('exk').hidden=true;
  if(show){initAudio();try{ac&&ac.resume()}catch(e){}state='play';$('ov').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;last=performance.now();banner('閃の里')}}
 function say(t){const e=$('say');e.textContent=t;e.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>e.style.opacity=0,4200)}
@@ -1104,7 +1144,8 @@ function hubTick(dt,rdt){const h=hub;if(!h)return;h.t+=rdt;
  if(!best)for(const w of h.walkers){const d=w.g.position.distanceTo(P.pos);if(d<2.6){best={kind:'walker',label:'村人',w};break}}
  talkSpot=best;const tb=$('bTalk');tb.hidden=!best||!P.onGround&&P.water!=='swim';if(best)tb.textContent='話す　'+best.label;
  $('wv').textContent=course?`${course.c.name} ${course.t.toFixed(1)}秒　輪 ${course.i}/${course.ms.length}`:dojo?`的当て ${dojo.t.toFixed(1)}秒　残り${enemies.filter(e=>!e.dead).length}`:`閃の里　小判 ${fmtK(save.koban)}`}
-function talk(){if(state!=='play'||!talkSpot||run)return;const s=talkSpot;releaseInputs();sfx('throw');
+function talk(){if(state!=='play'||!talkSpot)return;if(run&&talkSpot.kind!=='home')return;const s=talkSpot;releaseInputs();sfx('throw');
+ if(s.kind==='home'){openDlg('隠れ家',`${kuni.def.name}　稼ぎ 小判${fmtK(run.koban)}　落とした拠点 ${run.sites}`,[{name:'里へ帰る',desc:'稼いだ小判を持って帰る（術符はここまで）',btn:'帰る',hot:true,fn:()=>{closeDlg();fieldEnd('home')}},{name:'まだ残る',desc:'',btn:'戻る',fn:closeDlg}]);return}
  if(s.kind==='walker'){say(TIPS[tipI++%TIPS.length]);return}
  if(s.kind==='gacha'){panelGacha();return}
  if(s.kind==='tip'){say('屋台の主「'+s.line+'」');return}if(s.kind==='req'){panelReq(s);return}if(s.kind==='course'){panelCourse(s);return}
@@ -1123,15 +1164,37 @@ function regionsOf(seed){const r=makeRng(hashSeed(seed,99)),o=['take','machi','m
 const MULT=[1,1.5,2.2],stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function carryText(){const it=[];if(save.items.doll)it.push('身代わり人形');if(save.items.copy)it.push('術符の写し');if(save.items.dango)it.push('三色団子');if(save.onsen)it.push('温泉の加護');if(save.fortune>1)it.push(`おみくじ（小判×${save.fortune}）`);
  return '持ち物：'+(it.join('・')||'なし')+`　鍛冶：クナイ${upg('kunai')} 刀${upg('blade')} 鎖帷子${upg('armor')} 爆符${upg('bomb')}`}
-function panelBoard(){openDlg('任務所の掲示板','受けると、すぐに出発する（持ち物は持っていく）',[{name:'支度を整える',desc:`巻物 ${save.maki.eq.map(id=>makiOf(id).name.replace('の書','')).join('・')||'なし'}　武器 ${AW().map(i=>WEAP[i].name).join('・')}`,btn:'支度',fn:()=>panelPrep()},...boardMissions().map(m=>({name:`${stars(m.star)}　${m.name}`,
-  desc:`${regionsOf(m.seed).map(k=>THEMES[k].name).join('→')}→天守閣　報酬×${MULT[m.star-1]}${m.daily?'　種 '+m.seed:''}`,btn:'受ける',hot:true,fn:()=>{$('dlg').hidden=true;startRun(m)}}))],carryText())}
+function panelBoard(){const K=KuniMap,rows=[{name:'支度を整える',desc:`巻物 ${save.maki.eq.map(id=>makiOf(id).name.replace('の書','')).join('・')||'なし'}　武器 ${AW().map(i=>WEAP[i].name).join('・')}`,btn:'支度',fn:()=>panelPrep()}];
+ for(const k of K.ORDER){const D=K.DEFS[k],op=kuOpen(k),sv=save.kuni[k]||{done:[],boss:false,coins:[]};
+  rows.push({name:`${D.name}　${op?(sv.boss?'【平定】':`拠点 ${Math.min(3,sv.done.length)}/3`):'？？？'}`,desc:op?`${D.sub}の${D.bossName}　${TIMEJ[D.time]}　隠し小判 ${sv.coins.length}/12`:'前の国を平定すると開く',btn:op?'出陣':'未開',hot:op&&!sv.boss,off:!op,fn:()=>{$('dlg').hidden=true;state='play';enterKuni(k)}})}
+ rows.push({name:'腕試しの旅',desc:'5つの地をめぐる昔ながらの旅（★1〜3）。小判と腕試しに',btn:'選ぶ',fn:panelTrial});
+ openDlg('任務所 — 天下絵図','国を選んで出陣する。拠点を3つ落とすと城の結界が解け、城主を討てば平定。次の国が開き、帯が伸び、鍛冶屋で一段上まで鍛えられる',rows,carryText());$('dlgB').prepend(drawEzu())}
+const TIMEJ={day:'昼',dusk:'夕暮れ',rain:'雨',mist:'霧',night:'雪の夜',nightcity:'夜'};
+function panelTrial(){openDlg('腕試しの旅','受けると、すぐに出発する（持ち物は持っていく）',boardMissions().map(m=>({name:`${stars(m.star)}　${m.name}`,
+  desc:`${regionsOf(m.seed).map(k=>THEMES[k].name).join('→')}→天守閣　報酬×${MULT[m.star-1]}${m.daily?'　種 '+m.seed:''}`,btn:'受ける',hot:true,fn:()=>{$('dlg').hidden=true;startRun(m)}})),carryText())}
+// 天下絵図: the six lands on an old paper map; a flag on every land you have brought to peace
+function drawEzu(){const c=document.createElement('canvas'),W=600,Hh=250;c.width=W;c.height=Hh;const g=c.getContext('2d');
+ g.fillStyle='#e9dcb8';g.fillRect(0,0,W,Hh);const r=makeRng(9);for(let i=0;i<900;i++){g.fillStyle=`rgba(120,90,50,${r()*.06})`;g.fillRect(r()*W,r()*Hh,2+r()*6,1+r()*3)}
+ g.fillStyle='rgba(70,110,150,.25)';g.beginPath();g.ellipse(W*.5,Hh*1.25,W*.7,Hh*.5,0,0,TAU);g.fill();
+ const P0=[[80,175],[170,120],[255,165],[345,95],[430,150],[520,80]],K=KuniMap;
+ g.strokeStyle='rgba(90,50,30,.55)';g.setLineDash([6,6]);g.lineWidth=2.5;g.beginPath();P0.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.setLineDash([]);
+ g.textAlign='center';g.textBaseline='middle';
+ K.ORDER.forEach((k,i)=>{const [x,y]=P0[i],D=K.DEFS[k],op=kuOpen(k),sv=save.kuni[k]||{done:[],boss:false};
+  g.fillStyle=op?['#8fae6a','#a8b870','#7aa0a8','#a89a80','#d8e0ea','#a07a8a'][i]:'#b8ad94';g.strokeStyle='rgba(60,40,20,.7)';g.lineWidth=2;g.beginPath();
+  for(let a=0;a<=20;a++){const t=a/20*TAU,rr=34+Math.sin(t*3+i)*6+Math.sin(t*5+i*2)*4;a?g.lineTo(x+Math.cos(t)*rr*1.2,y+Math.sin(t)*rr*.8):g.moveTo(x+Math.cos(t)*rr*1.2,y+Math.sin(t)*rr*.8)}g.closePath();g.fill();g.stroke();
+  for(let m=0;m<3;m++){const mx=x-18+m*16,my=y-6;g.fillStyle=op?'rgba(60,70,50,.5)':'rgba(90,80,60,.35)';g.beginPath();g.moveTo(mx-8,my+8);g.lineTo(mx,my-6);g.lineTo(mx+8,my+8);g.fill()}
+  g.fillStyle=op?'#2a1a10':'#6a5a48';g.font='bold 17px "Hiragino Mincho ProN","Yu Mincho",serif';g.fillText(op?D.name:'？？',x,y+22);
+  if(sv.boss){g.fillStyle='#5a3a20';g.fillRect(x+20,y-36,2.5,30);g.fillStyle='#fff';g.fillRect(x+22.5,y-36,16,11);g.fillStyle='#ff5a36';g.beginPath();g.arc(x+30.5,y-30.5,3.5,0,TAU);g.fill()}
+  else if(op){g.fillStyle='#b03020';g.font='bold 12px sans-serif';g.fillText(`${Math.min(3,sv.done.length)}/3`,x,y-26)}});
+ g.fillStyle='#7a2a1a';g.font='bold 20px "Hiragino Mincho ProN","Yu Mincho",serif';g.textAlign='left';g.fillText('天下絵図',14,24);
+ c.style.cssText='width:100%;display:block;margin:0 0 8px;border-radius:10px;border:1.5px solid #c9b58a';return c}
 function panelShop(){const I=save.items,row=(k,name,desc,cost)=>({name:`${name}${I[k]?'（用意済み）':''}`,desc:`${desc}　${cost}小判`,btn:I[k]?'持っている':'買う',off:!!I[k],fn:buy(cost,()=>{I[k]=1;panelShop()})});
  openDlg('道具屋','人形と写しは次の任務に1つずつ（出発で使い切り）。巻物は一度買えばずっと使える',[row('doll','身代わり人形','倒れても1度だけ、体力半分で立ち上がる',80),row('copy','術符の写し','出発してすぐ、術符を1つ選べる',120),
   ...MAKI.filter(m=>!m.rare).map(m=>{const has=save.maki.own.includes(m.id);return{name:`${m.name}（長さ${m.c}）`,desc:`巻物：${m.d}　${m.p}小判`,btn:has?'持っている':'買う',off:has,fn:buy(m.p,()=>{save.maki.own.push(m.id);panelShop()})}})],'持っていく巻物はメニューか任務所の「支度」で選ぶ')}
 function panelTea(){const I=save.items;openDlg('茶屋','一服どうぞ。',[{name:`三色団子${I.dango?'（用意済み）':''}`,desc:'次の任務で、各地のはじめに体力がたっぷり戻る（+3→+6）　40小判',btn:I.dango?'持っている':'買う',off:!!I.dango,fn:buy(40,()=>{I.dango=1;panelTea()})},
  {name:'お茶',desc:'里のうわさを聞く',btn:'飲む',fn:()=>{closeDlg();say(TIPS[tipI++%TIPS.length])}}],carryText())}
-const SMITH=[['kunai','クナイ','射程 +6m（50m→最大68m）'],['blade','刀','1段目・2段目が2ダメージ→全段+1、斬れる範囲も広く'],['armor','鎖帷子','体力上限 +2'],['bomb','爆符','爆発の範囲 +1.2m']],SCOST=[100,250,500];
-function panelSmith(){openDlg('鍛冶屋','鍛えたものは倒れても失くならない',SMITH.map(([k,n,d])=>{const l=upg(k);return{name:`${n}　${'■'.repeat(l)}${'□'.repeat(3-l)}`,desc:d+(l<3?`　${SCOST[l]}小判`:'　（極み）'),btn:l<3?'鍛える':'極み',off:l>=3,
+const SMAX=()=>3+Math.min(3,save.kuni.lords||0);const SMITH=[['kunai','クナイ','射程 +6m（50m→最大68m）'],['blade','刀','1段目・2段目が2ダメージ→全段+1、斬れる範囲も広く'],['armor','鎖帷子','体力上限 +2'],['bomb','爆符','爆発の範囲 +1.2m']],SCOST=[100,250,500,900,1500,2400];
+function panelSmith(){openDlg('鍛冶屋','鍛えたものは倒れても失くならない',SMITH.map(([k,n,d])=>{const l=upg(k);const mx=SMAX();return{name:`${n}　${'■'.repeat(l)}${'□'.repeat(Math.max(0,mx-l))}`,desc:d+(l<mx?`　${SCOST[l]}小判`:mx<6?'　（城主を倒すとさらに鍛えられる）':'　（極み）'),btn:l<mx?'鍛える':'極み',off:l>=mx,
   fn:buy(SCOST[l]||0,()=>{save.up[k]=l+1;applyUpgrades();P.hp=P.hpMax;const f=hub&&hub.info.deco.forge;if(f)burst(new V(...f),24,10);panelSmith()})}}),carryText())}
 function panelCloth(){const rows=[];for(const k of NinjaRig.KEYS){const d=NinjaRig.DEFS[k];if(d.looks)d.looks.forEach((L,i)=>{const on=k===charKey&&i===charLook;if(!lookOwned(k,i))return;rows.push({name:d.name+'・'+L.look+(on?'（いま）':''),desc:L.tag,btn:on?'着ている':'着替える',off:on,fn:()=>{setChar(k,i);panelCloth()}})});else{const on=k===charKey;rows.push({name:d.name+(on?'（いま）':''),desc:d.tag,btn:on?'着ている':'着替える',off:on,fn:()=>{setChar(k);panelCloth()}})}}openDlg('呉服屋','どの姿で行くかね？ 福引きの色違いもここで着られるよ',rows)}
 function panelDojo(){openDlg('道場','師範「里じゅうに的を12個置く。すべて壊すまでの時を計る」',[{name:'的当て',desc:`最高記録 ${save.st.dojo?save.st.dojo.toFixed(1)+'秒':'なし'}　初めて達成で100小判、新記録で30小判`,btn:dojo?'やめる':'始める',hot:!dojo,
@@ -1154,6 +1217,315 @@ const panelMaki=()=>panelPrep('maki');
 function panelOmikuji(){const d=String(todaySeed()),done=save.omikuji===d;openDlg('社','一日一回、おみくじを引ける（10小判）',[{name:done?`今日のおみくじ：${save.fname}`:'おみくじ',desc:done?'また明日。':'大吉なら次の任務の小判が1.5倍、吉なら1.2倍',btn:done?'引いた':'引く',off:done,
   fn:buy(10,()=>{const r=Math.random(),f=r<.2?['大吉',1.5]:r<.6?['吉',1.2]:r<.85?['小吉',1.1]:['凶',1];save.omikuji=d;save.fname=f[0];save.fortune=Math.max(save.fortune,f[1]);panelOmikuji()})}],carryText())}
 
+// ==== 国（セミオープンの野）: a continuous land you set out to from the village (kuni.js builds it, foes.js the enemies) ====
+const KG={box:HG.box,roof:HG.roof,cyl:HG.cyl,cyl6:new THREE.CylinderGeometry(.5,.5,1,6),cone7:new THREE.ConeGeometry(.5,1,7),ico:new THREE.IcosahedronGeometry(.5,0),plane:HG.plane};
+const KM={kbark:MSM(0x4a3828),kleaf:MSM(0x3b5f30),kleaf2:MSM(0x54793a),kleaf3:MSM(0x2c4636),ksnow:MSM(0xeef3f8,{roughness:.95}),kmaple:MSM(0xc0402a),kmaple2:MSM(0xd8862a),
+ krock:mat(natTex('rock',[30,6,50],{seed:44})),kstone:mat(natTex('cobble',[30,6,58],{seed:12}),.9),gold:MSM(0xe8b830,{metalness:.8,roughness:.3,emissive:0x3a2800})};
+const KMM=Object.assign({},HM,KM),hubCoinG=new THREE.CylinderGeometry(.55,.55,.12,20),hubCoinM=MSM(0xffd24a,{metalness:.8,roughness:.25,emissive:0x6a4a00});
+const terMat=new THREE.MeshStandardMaterial({map:natTex('soil',[0,0,74],{seed:31}),vertexColors:true,roughness:.95,metalness:0});
+const LIGHT={day:[0xd4e6f7,0x3d362c,.75,0xfff0d8,1.7],dusk:[0xf2d6b8,0x3a2e26,.72,0xffb070,1.55],rain:[0xb8c4d0,0x2c3036,.9,0xd8e0ea,.75],mist:[0xd6d8de,0x3a3a3a,.95,0xf0ece0,.95],night:[0x7088c0,0x141826,.62,0xa8c0ff,.6],nightcity:[0x8070b0,0x1c1226,.6,0xc8b0ff,.55]};
+function setLight(k){const L=LIGHT[k]||LIGHT.day;hemi.color.setHex(L[0]);hemi.groundColor.setHex(L[1]);hemi.intensity=L[2];sun.color.setHex(L[3]);sun.intensity=L[4]}
+let kuni=null,fgrass=null,fgCell='',corpses=[],noiseQ=[];
+function buildTerrainMesh(){const T=TER,N=T.N,S=T.S,CH=24,h=T.h;
+ for(let cj=0;cj<N-1;cj+=CH)for(let ci=0;ci<N-1;ci+=CH){const ni=Math.min(CH,N-1-ci),nj=Math.min(CH,N-1-cj),W=ni+1,vn=W*(nj+1),pos=new Float32Array(vn*3),nor=new Float32Array(vn*3),uv=new Float32Array(vn*2),col=new Float32Array(vn*3),idx=[];
+  for(let j=0;j<=nj;j++)for(let i=0;i<=ni;i++){const gi=ci+i,gj=cj+j,k=gj*N+gi,v=j*W+i,x=T.X0+gi*S,z=T.X0+gj*S;pos[v*3]=x;pos[v*3+1]=h[k];pos[v*3+2]=z;
+   const hx=h[gj*N+Math.min(N-1,gi+1)]-h[gj*N+Math.max(0,gi-1)],hz=h[Math.min(N-1,gj+1)*N+gi]-h[Math.max(0,gj-1)*N+gi],l=Math.hypot(hx,2*S,hz);nor[v*3]=-hx/l;nor[v*3+1]=2*S/l;nor[v*3+2]=-hz/l;
+   uv[v*2]=x/9;uv[v*2+1]=z/9;col[v*3]=T.col[k*3]*1.3;col[v*3+1]=T.col[k*3+1]*1.3;col[v*3+2]=T.col[k*3+2]*1.3}
+  for(let j=0;j<nj;j++)for(let i=0;i<ni;i++){const a=j*W+i,b=a+1,c=a+W+1,d=a+W;idx.push(a,c,b,a,d,c)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);g.computeBoundingSphere();
+  const m=new THREE.Mesh(g,terMat);m.receiveShadow=true;m.userData.cc=[T.X0+(ci+ni/2)*S,T.X0+(cj+nj/2)*S,CH*S*.75];scene.add(m);levelObjs.push(m)}}
+function roadMask(L){const T=TER,N=T.N,m=new Uint8Array(N*N);for(const rd of L.roads)for(let i=0;i<rd.length-1;i++){const [ax,az]=rd[i],[bx,bz]=rd[i+1],l=Math.hypot(bx-ax,bz-az)||1;
+  for(let s=0;s<=l;s+=2){const x=ax+(bx-ax)*s/l,z=az+(bz-az)*s/l,gi=Math.round((x-T.X0)/T.S),gj=Math.round((z-T.X0)/T.S);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const ii=gi+a,jj=gj+b;if(ii>=0&&jj>=0&&ii<N&&jj<N)m[jj*N+ii]=1}}}return m}
+function onRoad(x,z){const T=TER;if(!kuni||!kuni.road)return false;const i=Math.round((x-T.X0)/T.S),j=Math.round((z-T.X0)/T.S);return i>=0&&j>=0&&i<T.N&&j<T.N&&kuni.road[j*T.N+i]===1}
+function buildKuni(key){clearLevel();hasPool=false;TER=null;
+ const info=KuniMap.build({B:(x0,x1,y0,y1,z0,z1,k,o={})=>{if(o.hide){boxes.push({min:new V(x0,y0,z0),max:new V(x1,y1,z1),s:false});return}addBox((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,KMM[k]||HM.wood,true,false)},
+  D:(g,m,x,y,z,ry,sx,sy,sz,sh)=>addDeco(g,m||HM.wood,x,y,z,ry,sx,sy,sz,sh),G:KG,M:KMM,setTerrain:T=>{let mx=-1e9;for(const v of T.h)if(v>mx)mx=v;T.max=mx;TER=T},TH},key);
+ CHUNK=96;realize();CHUNK=0;buildTerrainMesh();
+ water.visible=true;water.position.set(0,WY,0);water.scale.set(840,840,1);waterTex.repeat.set(110,110);return info}
+// grass and flowers only around the player (rebuilt when you move to another 20m cell), so a big land stays light
+function fieldGrass(force){if(!TER||!kuni)return;const cx=Math.round(P.pos.x/20),cz=Math.round(P.pos.z/20),key=cx+','+cz;if(key===fgCell&&!force)return;fgCell=key;
+ if(!fgrass){fgrass=[0,1].map(f=>{const im=new THREE.InstancedMesh(grassGeo,grassMat[f],f?420:2800);im.frustumCulled=false;im.receiveShadow=true;scene.add(im);return im})}
+ const o=new THREE.Object3D(),gc=new THREE.Color(kuni.def.gc),tmp=new THREE.Color(),FL=[0xffb3c8,0xfff0a0,0xffffff,0xc8a8ff,0xff8a70].map(c=>new THREE.Color(c)),k=[0,0],cap=[2800,420],n=Math.round(58*kuni.def.grass);
+ for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const r=makeRng(hashSeed(cx+i,cz+j,kuni.def.seed));for(let t=0;t<n;t++){const x=(cx+i-.5+r())*20,z=(cz+j-.5+r())*20,fl=r()<.13?1:0,ry=r()*TAU,s1=r(),s2=r(),cr=r();
+   if(k[fl]>=cap[fl])continue;const y=TH(x,z);if(y<.9)continue;if(kuni.flats.some(f=>Math.abs(x-f[0])<f[2]&&Math.abs(z-f[1])<f[2]))continue;if(Math.abs(TH(x+1,z)-TH(x-1,z))+Math.abs(TH(x,z+1)-TH(x,z-1))>1.5)continue;if(onRoad(x,z))continue;
+   if(nearB(x,z,x,z).some(b=>x>b.min.x-.3&&x<b.max.x+.3&&z>b.min.z-.3&&z<b.max.z+.3&&b.max.y>y+.05&&b.min.y<y+1))continue;
+   o.position.set(x,y,z);o.rotation.set(0,ry,0);const sc=fl?.55+s1*.35:.7+s1*.8;o.scale.set(sc,sc*(fl?1:.8+s2*.6),sc);o.updateMatrix();fgrass[fl].setMatrixAt(k[fl],o.matrix);
+   if(fl)tmp.copy(FL[(cr*FL.length)|0]);else tmp.copy(gc).offsetHSL((cr-.5)*.04,(s2-.5)*.1,(s1-.5)*.12);fgrass[fl].setColorAt(k[fl],tmp);k[fl]++}}
+ fgrass.forEach((im,f)=>{im.count=k[f];im.visible=true;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true})}
+// weather: rain lines / snowflakes / drifting mist around the camera
+let wx=null;
+function setWeather(kind){if(wx){scene.remove(wx.o);wx.o.geometry.dispose();wx=null}if(!kind)return;const n=kind==='rain'?900:kind==='snow'?700:0;if(!n)return;
+ const pos=new Float32Array(n*(kind==='rain'?6:3)),g=new THREE.BufferGeometry();const r=Math.random;
+ for(let i=0;i<n;i++){const x=(r()-.5)*70,y=r()*40,z=(r()-.5)*70;if(kind==='rain'){pos.set([x,y,z,x+.15,y-1.1,z],i*6)}else pos.set([x,y,z],i*3)}
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const o=kind==='rain'?new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xc8d8e8,transparent:true,opacity:.45})):new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.16,transparent:true,opacity:.9}));
+ o.frustumCulled=false;scene.add(o);wx={o,kind,n,c:new V()}}
+function updWeather(dt){if(!wx)return;const a=wx.o.geometry.attributes.position,c=camera.position,R=wx.kind==='rain',st=R?6:3,vy=R?-34:-2.2;
+ for(let i=0;i<wx.n;i++){const o=i*st;let x=a.array[o],y=a.array[o+1]+vy*dt,z=a.array[o+2];if(!R){x+=Math.sin(playT*.7+i)*dt*.6;z+=Math.cos(playT*.5+i*1.3)*dt*.6}
+  if(y<c.y-15)y+=40;else if(y>c.y+25)y-=40;if(x-c.x>35)x-=70;else if(c.x-x>35)x+=70;if(z-c.z>35)z-=70;else if(c.z-z>35)z+=70;
+  a.array[o]=x;a.array[o+1]=y;a.array[o+2]=z;if(R){a.array[o+3]=x+.15;a.array[o+4]=y-1.1;a.array[o+5]=z}}a.needsUpdate=true}
+
+// ---- foes in the land. They share the enemies[] list with the old orb enemies, so kunai marks, assassination, stun, sleep, clones and the scrolls all work.
+const FOE={ashi:{hp:3,spd:4.3,reach:3.2,wind:.62,name:'足軽'},samu:{hp:6,spd:4.6,reach:2.5,wind:.55,guard:1,name:'侍'},yaku:{hp:9,spd:4.4,reach:2.6,wind:.5,guard:1,name:'役人'},
+ yumi:{hp:2,spd:3.6,reach:2,wind:.6,bow:1,name:'弓兵'},mihari:{hp:2,spd:4.2,reach:2,wind:.6,horn:1,name:'見張り'},shino:{hp:4,spd:8,reach:2.2,wind:.34,ninja:1,dodge:.3,name:'敵の忍'},
+ jonin:{hp:13,spd:9,reach:2.4,wind:.3,ninja:1,dodge:.45,name:'上忍'},tako:{hp:3,air:1,name:'凧忍'},shiki:{hp:1,air:1,name:'式神'},onibi:{hp:2,air:1,name:'鬼火'}};
+const arrowG=(()=>{const g=new THREE.CylinderGeometry(.025,.025,1.1,4);g.rotateX(Math.PI/2);return g})(),arrowM=new THREE.MeshBasicMaterial({color:0x3a2a1a}),
+ shuriG=(()=>{const s=new THREE.Shape();for(let i=0;i<8;i++){const a=i/8*TAU,r=i%2?.08:.28;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(r,0)}const g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);return g})(),
+ shuriM=new THREE.MeshBasicMaterial({color:0xd0d8e0,side:THREE.DoubleSide}),stoneG=new THREE.IcosahedronGeometry(.18,0),stoneM=new THREE.MeshBasicMaterial({color:0x6a6058}),fireM=bm(0x6ab8ff);
+function shoot(from,to,kind,spd,grav){const d=to.clone().sub(from),l=d.length();if(grav){const tt=l/spd;to=to.clone();to.y+=.5*grav*tt*tt}const v=to.clone().sub(from).normalize().multiplyScalar(spd);
+ const m=new THREE.Mesh(kind==='arrow'?arrowG:kind==='shuri'?shuriG:kind==='stone'?stoneG:orbG,kind==='arrow'?arrowM:kind==='shuri'?shuriM:kind==='stone'?stoneM:kind==='wisp'?fireM:orbM);m.position.copy(from);scene.add(m);
+ orbs.push({m,v,life:4,g:grav||0,kind})}
+function spawnFoe(type,x,y,z,o={}){const F=FOE[type],rig=Foes.build(type),g=rig.root;scene.add(g);const air=!!F.air,lv=kuni?kuni.lv:0;
+ const hp=Math.max(1,Math.round(F.hp*(1+lv*.35)));const e={foe:true,type,F,rig,g,feet:new V(x,y,z),pos:new V(x,y+(air?0:1),z),home:new V(x,y,z),r:air?(type==='tako'?1.3:type==='shiki'?.8:.8):.9,hp,max:hp,
+  aware:false,sus:0,yaw:o.yaw!=null?o.yaw:Math.random()*TAU,stun:0,sleep:false,lost:0,t:Math.random()*5,cd:1+Math.random()*2,fl:0,dead:false,st:'idle',at:0,vy:0,post:!!o.post,path:o.path||null,pi:0,dir:1,
+  site:o.site||null,target:!!o.target,leader:!!o.leader,center:o.center?o.center.clone():null,R:o.R||0,ang:Math.random()*TAU,los:false,losT:Math.random()*.3,wan:null,wanT:Math.random()*4,jcd:2,blocks:0,eye:null};
+ if(F.guard)e.guard=true;if(type==='onibi'){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x5ab0ff,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(3);g.add(sp)}
+ if(e.target){const ic=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex('標','#c0392b'),depthWrite:false,transparent:true}));ic.scale.setScalar(1.1);ic.position.y=2.75;g.add(ic);e.tic=ic}
+ // the awareness mark over the head: white ring = unaware, yellow = suspicious, red = alerted
+ const ring=new THREE.Mesh(torG,bm(0xdde6ee,.7));ring.rotation.x=Math.PI/2;ring.scale.setScalar(.32);ring.position.y=air?(type==='tako'?2.4:1.1):2.25;g.add(ring);e.ring=ring;e.ringC=0xdde6ee;
+ g.position.copy(e.feet);g.rotation.y=e.yaw;enemies.push(e);return e}
+const eyeOf=e=>e.pos.clone().add(new V(0,.65,0));
+function foeGround(x,z,y){let g=TER?TH(x,z):0;for(const b of nearB(x,z,x,z))if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&b.max.y<=y+.7&&b.max.y>g)g=b.max.y;return g}
+function foeBlocked(x,z,y,wet){if(TER){const g=TH(x,z);if(g>y+.9)return true;if(!wet&&g<WY-1.2)return true;if(Math.abs(x)>KuniMap.PLAY||Math.abs(z)>KuniMap.PLAY)return true}
+ for(const b of nearB(x-.5,z-.5,x+.5,z+.5))if(b.max.y>y+.7&&b.min.y<y+1.7&&x+.35>b.min.x&&x-.35<b.max.x&&z+.35>b.min.z&&z-.35<b.max.z)return true;return false}
+function foeMove(e,dx,dz){const f=e.feet,wet=TER&&TH(f.x,f.z)<WY-1.2;if(!foeBlocked(f.x+dx,f.z+dz,f.y,wet)){f.x+=dx;f.z+=dz;return true}if(dx&&!foeBlocked(f.x+dx,f.z,f.y,wet)){f.x+=dx;return false}if(dz&&!foeBlocked(f.x,f.z+dz,f.y,wet)){f.z+=dz;return false}return false}
+function nearFire(p){if(!kuni)return false;for(const f of kuni.info.fires)if(Math.abs(f[0]-p.x)<9&&Math.abs(f[2]-p.z)<9&&Math.abs(f[1]-p.y)<6)return true;return false}
+// noise (a fight, an explosion): unaware foes nearby turn and come to look
+function noiseAt(p,r){for(const e of enemies){if(e.dead||!e.foe||e.aware||e.stun>0)continue;const d=e.pos.distanceTo(p);if(d>r)continue;const was=e.sus;e.sus=Math.min(1.2,e.sus+.75*(1-d/r)+.35);e.look=p.clone();if(e.sus>=1)alertE(e);else if(was<.3)popText(e.pos,'？',0xffe08a)}}
+function siteAlarm(s,why){if(!s||s.alarm||s.done)return;s.alarm=true;s.seen=true;banner(`${s.si.name}：${why||'鐘が鳴った！'}　敵が集まってくる`);sfx('boom');
+ for(const e of enemies)if(!e.dead&&e.site===s&&!e.aware){e.aware=true;e.sus=1;e.cd=Math.max(e.cd,1.2)}
+ const gx=s.si.x+(Math.random()-.5)*8,gz=s.si.z-s.si.r*.7;for(let k=0;k<2+kuni.lv;k++){const e=spawnFoe(k%3===2?'samu':'ashi',gx+(k-1)*2,foeGround(gx,gz,s.si.y+2),gz,{site:s});e.aware=true;e.sus=1;burst(e.pos,8,6)}}
+function updFoe(e,dt,pc,sm){const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,d2=Math.hypot(dx,dz);
+ if(d2>175&&!e.boss){if(e.g.visible)e.g.visible=false;return}if(!e.g.visible)e.g.visible=true;
+ e.t+=dt;e.fl=Math.max(0,e.fl-dt*6);for(const m of e.rig.mats)if(m.emissive)m.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);
+ const stun=e.stun>0;if(stun){e.stun-=dt;if(e.stun<=0){e.sleep=false;e.st='idle'}}
+ const tg=decoyFor(e,pc),toP=tg.clone().sub(e.pos),dP=toP.length(),hz=new V(toP.x,0,toP.z),hd=hz.length();if(hd>1e-4)hz.divideScalar(hd);
+ const ang=Math.acos(Math.max(-1,Math.min(1,efwd(e).dot(hz))));
+ e.losT-=dt;if(e.losT<=0){e.losT=.22+Math.random()*.12;e.los=dP<95&&!cast(eyeOf(e),toP.clone().normalize(),Math.max(0,dP-.8),false)}
+ // perception: suspicion fills while it sees you (faster when close, in front, near a fire, in daylight); full = alerted
+ if(!e.aware&&!stun){const dark=kuni&&kuni.dark,range=(dark?17:28)*eSee()*(e.type==='mihari'?1.35:1)*(nearFire(P.pos)?1.5:1)*(e.F.air?1.2:1);let gain=0;
+  if(!P.hidden&&!sm&&e.los){if(dP<4.5)gain=2.4;else if(ang<(e.F.air?1.6:.95)&&dP<range)gain=.45+2.6*(1-dP/range)}
+  if(gain>0){const was=e.sus;e.sus+=gain*dt;e.look=pc.clone();if(was<.3&&e.sus>=.3&&e.sus<1)popText(e.pos,'？',0xffe08a);if(e.sus>=1)alertE(e)}
+  else e.sus=Math.max(0,e.sus-dt*.22)}
+ if(e.aware&&!e.boss){if(P.hidden||sm||!e.los){e.lost+=dt;if(e.lost>(P.hidden||sm?2.5:6)){e.aware=false;e.sus=.6;e.look=pc.clone();e.st='idle';popText(e.pos,'？',0xbfd0e0)}}else e.lost=0}
+ {const c=stun?0x6c7c96:e.aware?0xff4a2a:e.sus>.3?0xffd24a:0xdde6ee;if(e.ringC!==c){e.ringC=c;e.ring.material.color.setHex(c);e.ring.material.opacity=e.aware?.95:.7}e.ring.rotation.z+=dt*(e.aware?4:1.5)}
+ if(e.F.air){updAirFoe(e,dt,pc,stun,dP,toP);return}
+ // ---- ground foes
+ let mode='idle',spd=0;const F=e.F,dy=P.pos.y-e.feet.y;let goal=null,face=null;e.cd-=dt;e.at-=dt;e.jcd-=dt;
+ if(stun){mode=e.sleep?'sleep':'stun';e.st='idle'}
+ else if(e.st==='wind'){mode='wind';face=hz;if(e.at<=0){e.st='strike';e.at=.22;e.hitDone=false;if(F.reach>3)e.lunge=1}}
+ else if(e.st==='strike'){mode='strike';if(e.lunge){foeMove(e,Math.sin(e.yaw)*dt*9,Math.cos(e.yaw)*dt*9)}
+  if(!e.hitDone){e.hitDone=true;const fw=efwd(e),v=pc.clone().sub(e.pos),vh=new V(v.x,0,v.z),l=vh.length();
+   if(l<F.reach+.7&&Math.abs(v.y)<1.9&&(l<1||fw.dot(vh.normalize())>.55)){if(tg!==pc){const c=clones.find(c=>!c.gone&&c.pos.distanceTo(e.feet)<F.reach+1.5);if(c)poofClone(c)}else if(P.inv<=0&&!(P.dsh>0)){hurt();P.vel.addScaledVector(fw,9);P.vel.y=Math.max(P.vel.y,5)}}
+   slashFoe(e)}
+  if(e.at<=0){e.st='rec';e.at=.45;e.lunge=0}}
+ else if(e.st==='rec'){mode='idle';if(e.at<=0)e.st='idle'}
+ else if(e.st==='aim'){mode='aim';face=hz;if(!e.aware||!e.los){e.st='idle'}else if(e.at<=0){e.st='shot';e.at=.35;const fr=e.pos.clone().add(new V(0,.55,0)).addScaledVector(hz,.6),aimP=pc.clone().addScaledVector(P.vel,Math.min(.6,dP/48)*.6);shoot(fr,aimP,'arrow',46,6);sfx('throw')}}
+ else if(e.st==='shot'){mode='shoot';if(e.at<=0){e.st='idle';e.cd=2.2+Math.random()*1.4}}
+ else if(e.st==='horn'){mode='horn';if(e.at<=0){e.st='idle';siteAlarm(e.site,'見張りが法螺貝を吹いた！')}else if(Math.random()<dt*3)ringFX(e.pos.clone().add(new V(0,.8,0)),1.5+Math.random(),0xffe08a)}
+ else if(e.st==='throw'){mode='throw';face=hz;if(e.at<=0){e.st='idle';const fr=e.pos.clone().add(new V(0,.6,0));if(F.ninja){const n=e.type==='jonin'?3:1;for(let k=0;k<n;k++)shoot(fr,pc.clone().add(new V((k-(n-1)/2)*1.6,0,0)),'shuri',30,0)}else shoot(fr,pc,'stone',20,10);sfx('throw');e.cd=F.ninja?2+Math.random()*1.5:4}}
+ else if(e.aware){face=hz;
+  const reach=dy<2.4&&dy>-5||tg!==pc;
+  if(F.horn&&e.site&&!e.site.alarm){e.st='horn';e.at=2.3;popText(e.pos,'法螺貝！',0xffe08a,true)}
+  else if(F.horn){goal=e.feet.clone().addScaledVector(hz,-6);spd=5}
+  else if(F.bow){if(e.los&&dP<78&&e.cd<=0){e.st='aim';e.at=e.type==='yumi'?1.05:1}else if(!e.post&&(!e.los||dP>70)){goal=tg.clone();spd=F.spd*.8}else if(!e.post&&dP<6){goal=e.feet.clone().addScaledVector(hz,-4);spd=3}}
+  else if(F.ninja&&e.cd<=0&&dP>7&&dP<30&&e.los){e.st='throw';e.at=.3}
+  else if(F.ninja&&!reach&&e.jcd<=0&&hd<22&&dy>2&&e.vy===0){e.jcd=3.5+Math.random()*2;const t=.9,vx=(tg.x-e.feet.x)/t,vz=(tg.z-e.feet.z)/t;e.vy=(dy+1.5)/t+.5*28*t;e.jv=new V(vx*.92,0,vz*.92);burst(e.feet.clone().add(new V(0,.3,0)),8,5);sfx('swish')}
+  else if(reach){if(hd>F.reach*.85){goal=tg.clone();spd=F.spd}else if(e.cd<=0){e.st='wind';e.at=F.wind*(kuni&&kuni.lv>2?.85:1);e.cd=(F.guard?1.1:1.5)+Math.random()*1.3;if(!e.F.ninja)popText(e.pos.clone().add(new V(0,.3,0)),'！',0xff7a4a)}}
+  else{mode='look';if(hd>4){goal=new V(tg.x,0,tg.z);spd=F.spd*.6}if(e.cd<=0&&hd<20&&!F.ninja&&!F.guard){e.st='throw';e.at=.45}}}
+ else if(e.sus>=.3){mode='look';face=e.look?new V(e.look.x-e.feet.x,0,e.look.z-e.feet.z):null;if(e.sus>.6&&e.look&&!e.post&&e.feet.distanceTo(e.look)>3){goal=e.look;spd=1.8}}
+ else if(!e.post){if(e.path){const p=e.path[e.pi];goal=new V(p[0],0,p[2]);spd=1.7;if(Math.hypot(p[0]-e.feet.x,p[2]-e.feet.z)<1.2){e.pi+=e.dir;if(e.pi>=e.path.length||e.pi<0){e.dir*=-1;e.pi+=2*e.dir}}}
+  else{e.wanT-=dt;if(e.wanT<=0){e.wanT=4+Math.random()*6;const a=Math.random()*TAU,r=Math.random()*7;e.wan=e.home.clone().add(new V(Math.cos(a)*r,0,Math.sin(a)*r))}if(e.wan&&Math.hypot(e.wan.x-e.feet.x,e.wan.z-e.feet.z)>.8){goal=e.wan;spd=1.4}}}
+ else mode=e.t%9<3?'look':'idle';
+ if(goal&&!stun){const gx=goal.x-e.feet.x,gz=goal.z-e.feet.z,gl=Math.hypot(gx,gz);if(gl>.3){const s=Math.min(gl,spd*dt);if(!foeMove(e,gx/gl*s,gz/gl*s)&&e.aware&&e.vy===0&&F.ninja&&e.jcd<=0){e.vy=10;e.jcd=1.5}if(!face)face=new V(gx,0,gz);if(mode==='idle')mode='walk'}else if(e.wan===goal)e.wan=null}
+ if(e.jv&&e.vy!==0){foeMove(e,e.jv.x*dt,e.jv.z*dt)}
+ // gravity, ground, water
+ {const g=foeGround(e.feet.x,e.feet.z,e.feet.y);if(e.vy!==0||e.feet.y>g+.06){e.vy-=28*dt;e.feet.y+=e.vy*dt;if(e.feet.y<=g){e.feet.y=g;e.vy=0;e.jv=null}}else e.feet.y=g;if(TER&&e.feet.y<WY-1.6&&TH(e.feet.x,e.feet.z)<WY-1.2){e.feet.y=WY-1.6}}
+ if(face&&face.lengthSq()>1e-4){let d=Math.atan2(face.x,face.z)-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const tr=(e.aware?7:3)*dt;e.yaw+=Math.max(-tr,Math.min(tr,d))}
+ e.pos.set(e.feet.x,e.feet.y+1,e.feet.z);e.g.position.copy(e.feet);e.g.rotation.y=e.yaw;
+ e.rig.update(dt,{mode,spd:goal&&!stun?spd:0})}
+function slashFoe(e){const g=new THREE.Mesh(arcG,bm(0xffb0a0,.8));g.rotation.x=-Math.PI/2;const p=new THREE.Group();p.add(g);p.position.copy(e.pos);p.rotation.y=e.yaw;p.scale.setScalar(e.F.reach/2.4);addFx(p,.18,(o,k)=>{g.material.opacity=.8*(1-k)});sfx('swish')}
+function updAirFoe(e,dt,pc,stun,dP,toP){const ty=e.type;e.cd-=dt;
+ if(ty==='tako'){e.ang+=dt*(10/Math.max(12,e.R))*(stun?.2:1);const c=e.center,tp=new V(c.x+Math.cos(e.ang)*e.R,c.y+Math.sin(e.t*.6)*2.5,c.z+Math.sin(e.ang)*e.R);
+  if(e.aware&&dP<60){tp.lerp(new V(P.pos.x,Math.max(c.y-6,P.pos.y+10),P.pos.z),.35)}
+  e.pos.lerp(tp,1-Math.exp(-1.2*dt));const vy=Math.atan2(-Math.sin(e.ang),Math.cos(e.ang));e.yaw=e.aware?Math.atan2(toP.x,toP.z):vy+Math.PI/2;
+  let mode='hang';if(e.aware&&!stun&&e.cd<=0&&e.los&&dP<55){e.cd=2.4+Math.random()*1.4;e.thr=.35}if(e.thr>0){e.thr-=dt;mode='throw';if(e.thr<=0){shoot(e.pos.clone(),pc.clone().addScaledVector(P.vel,.25),'shuri',32,0);sfx('throw')}}
+  e.g.position.copy(e.pos).add(new V(0,-1,0));e.g.rotation.y=e.yaw;e.rig.update(dt,{mode});return}
+ if(ty==='shiki'){const c=e.center;if(dP>60||P.pos.distanceTo(c)>70){if(e.aware){e.aware=false;e.sus=0}e.dv=null}
+  if(e.dv){e.dvT-=dt;e.pos.addScaledVector(e.dv,dt);if(e.dvT<=0||e.pos.y<TH(e.pos.x,e.pos.z)+.5)e.dv=null;
+   if(e.pos.distanceTo(pc)<1.2){e.dv=null;if(P.inv<=0&&!(P.dsh>0))hurt()}}
+  else{e.ang+=dt*(stun?.3:1.4);const tp=new V(c.x+Math.cos(e.ang)*e.R,c.y+Math.sin(e.t*1.3+e.ang)*2,c.z+Math.sin(e.ang)*e.R);e.pos.lerp(tp,1-Math.exp(-2.2*dt));
+   if(e.aware&&!stun&&e.cd<=0&&dP<34){e.cd=2.6+Math.random()*2;e.dv=toP.clone().normalize().multiplyScalar(19);e.dvT=dP/19+.5;popText(e.pos,'！',0xff7a4a)}}
+  const v=e.dv||new V(-Math.sin(e.ang),0,Math.cos(e.ang));e.yaw=Math.atan2(v.x,v.z);e.g.position.copy(e.pos);e.g.rotation.set(e.dv?.5:0,e.yaw,Math.sin(e.t*2)*.2,'YXZ');e.rig.update(dt,{mode:e.dv?'dive':'fly'});return}
+ if(ty==='onibi'){const c=e.center;const tp=new V(c.x+Math.cos(e.t*.5+e.ang)*e.R,c.y+Math.sin(e.t*1.1)*1.5,c.z+Math.sin(e.t*.4+e.ang)*e.R);if(e.aware&&dP>9)tp.lerp(pc,.25);e.pos.lerp(tp,1-Math.exp(-1.1*dt));
+  if(e.aware&&!stun&&e.cd<=0&&e.los&&dP<40){e.cd=2.6+Math.random()*1.4;shoot(e.pos.clone(),pc,'wisp',14,0)}e.g.position.copy(e.pos);e.rig.update(dt,{});return}}
+// a foe dies: it falls over and fades (air foes drop)
+function foeDie(e){e.ring.visible=false;if(e.tic)e.tic.visible=false;e.rig.fall();corpses.push({e,t:0,vy:e.F.air?2:0})}
+function updCorpses(dt){for(let i=corpses.length-1;i>=0;i--){const c=corpses[i],e=c.e;c.t+=dt;e.rig.update(dt,{mode:'stun'});if(e.F.air){c.vy-=20*dt;e.g.position.y+=c.vy*dt;e.g.rotation.z+=dt*3}
+  if(c.t>(e.F.air?1.6:1.4)){scene.remove(e.g);e.rig.dispose();corpses.splice(i,1);burst(e.g.position.clone().add(new V(0,.5,0)),6,4)}}}
+// 変わり身: an enemy ninja leaves a log behind and appears behind you
+const logG=new THREE.CylinderGeometry(.3,.3,1.4,8),logM=MSM(0x8a6a44);
+function kawarimi(e){const p=e.pos.clone();const m=new THREE.Mesh(logG,logM);m.position.copy(p);m.rotation.z=.4;scene.add(m);addFx(m,.9,(o,k)=>{o.position.y=p.y-k*.8;o.rotation.z=.4+k*1.2});for(let i=0;i<5;i++)burst(p,3,4);ringFX(p,2,0xffffff);
+ const b=new V(Math.sin(P.facing),0,Math.cos(P.facing)).multiplyScalar(-4.5);let nx=P.pos.x+b.x,nz=P.pos.z+b.z;if(foeBlocked(nx,nz,P.pos.y,true)){nx=P.pos.x-b.x;nz=P.pos.z-b.z}
+ e.feet.set(nx,foeGround(nx,nz,P.pos.y+1),nz);e.pos.set(e.feet.x,e.feet.y+1,e.feet.z);e.yaw=Math.atan2(P.pos.x-nx,P.pos.z-nz);e.cd=Math.min(e.cd,.5);e.st='idle';popText(e.pos,'変わり身',0xd8d8ff,true);sfx('warp');
+ for(const k of kunais)if(k.enemy===e){k.state='hover';k.enemy=null}}
+
+// ---- the land's bases (拠点), the castle, the sortie
+const KMARK={toride:'砦',sekisho:'関',mura:'村',yaei:'陣',tera:'寺',yagura:'物'};
+const OBJ={mitsu:'密書を盗め（蔵の中）',ansatsu:'標的を討て',kyushutsu:'捕らわれた村人を救え',yakiuchi:'兵糧（3か所）を焼き払え',touchi:'敵を全て倒せ'};
+function kuSave(key){const K=save.kuni;if(!K[key])K[key]={done:[],boss:false,coins:[]};return K[key]}
+function kuOpen(key){return key==='yama'||save.kuni.open.includes(key)}
+function enterKuni(key){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.resume()}catch(e){}
+ const KD=KuniMap.DEFS[key],lvl=KuniMap.ORDER.indexOf(key),I=save.items,seed=hashSeed(todaySeed(),save.board,lvl+1);
+ run={mode:'field',kuni:key,seed,star:1,mult:(save.fortune||1)*(om('kin')?1.1:1),stages:['k_'+key],i:0,fuda:[],busy:[],fushi:false,hitStage:false,picks:0,kc:0,done:false,over:false,endT:0,koban:0,
+  doll:!!I.doll,copy:!!I.copy,dango:!!I.dango,onsen:save.onsen,sites:0,t0:0};
+ I.doll=I.copy=I.dango=0;save.onsen=false;save.fortune=1;save.st.runs++;saveNow();SC={};dojo=null;course=null;clearActors();
+ THEMES['k_'+key]={name:KD.name,grass:0,gc:KD.gc,exp:KD.exp,fog:KD.fog,hi:KD.hi,far:KD.far,tint:[0xffffff,0xffffff,0xffffff],ground:0xffffff,light:KD.time};
+ applyTheme(THEMES['k_'+key]);const info=buildKuni(key);
+ kuni={key,def:KD,info,lv:lvl,flats:[...info.sites.map(s=>[s.x,s.z,s.r+2]),[info.castle.x,info.castle.z,info.castle.r-8]],dark:KD.time==='night'||KD.time==='nightcity',sites:[],castle:null,sv:kuSave(key),coins:[],t:0,road:roadMask(info.L),boss:null,lordDone:false};
+ fgCell='';resetPlayer();P.hp=10;score=0;chain=0;playT=0;applyUpgrades();P.hp=P.hpMax;
+ P.pos.set(info.spawn[0],info.spawn[1]+.05,info.spawn[2]);lastSafe.copy(P.pos);yaw=Math.atan2(info.castle.x-P.pos.x,info.castle.z-P.pos.z);camPos.copy(P.pos).add(new V(-Math.sin(yaw)*6,3,-Math.cos(yaw)*6));
+ // bases
+ for(const si of info.sites){const s={si,foes:[],alarm:false,seen:false,objDone:false,done:false,escape:false,first:!kuni.sv.done.includes(si.id),objs:[]};kuni.sites.push(s);
+  for(const g of si.guards){const e=spawnFoe(g.type==='samu'&&g.hat?'yaku':g.type==='shino'&&g.jonin?'jonin':g.type,g.x,g.y,g.z,{yaw:g.yaw,post:g.post,site:s,target:g.target,leader:g.leader});s.foes.push(e)}
+  for(const a of si.air)for(let k=0;k<(a.n||1);k++){const e=spawnFoe(a.type,a.x,a.y,a.z,{center:new V(a.x,a.y+k*1.5,a.z),R:a.R*(1-k*.12),site:s});e.ang=k/(a.n||1)*TAU;s.foes.push(e)}
+  if(si.scroll){const g=addDyn(scrollG.clone());g.position.set(...si.scroll);g.scale.setScalar(1.2);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd24a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(2.4);g.add(sp);s.scroll={g,p:new V(...si.scroll)}}
+  if(si.cage){const g=addDyn(villager(si.id*3+1,false));g.position.set(...si.cage);g.rotation.y=Math.PI;s.cage={g,p:new V(...si.cage)}}
+  s.piles=si.piles.map(p=>{const g=new THREE.Group();for(let k=0;k<5;k++){const m=new THREE.Mesh(k<3?HG.cyl:HG.box,k<3?HM.wood:HM.straw);m.position.set((k%3-1)*.9,.55+(k>2?1:0),(k>2?k-3.5:0)*.8);m.scale.set(.9,1.1,.9);m.castShadow=true;g.add(m)}
+   g.position.set(...p);addDyn(g);boxes.push({min:new V(p[0]-1.5,p[1]-.2,p[2]-1.5),max:new V(p[0]+1.5,p[1]+1.9,p[2]+1.5),s:false});return{g,p:new V(p[0],p[1]+1,p[2]),hp:3,burnt:false}});
+  const fl=addDyn(new THREE.Group());fl.position.set(si.x,si.y,si.z);fl.visible=false;const pole=new THREE.Mesh(HG.cyl,HM.wood);pole.scale.set(.18,9,.18);pole.position.y=4.5;const cl=new THREE.Mesh(HG.box,MSM(0xffffff));cl.scale.set(1.6,4,.06);cl.position.set(.85,6.6,0);
+  const mk=new THREE.Mesh(new THREE.CircleGeometry(.5,20),MSM(0xff5a36));mk.position.set(.85,7,.04);fl.add(pole,cl,mk);s.flag=fl}
+ // the castle: guards, the barrier (結界) until three bases have fallen
+ {const C=info.castle,s={si:{name:KD.sub,x:C.x,y:C.y,z:C.z,r:C.r},foes:[],alarm:false,isCastle:true};kuni.castle=s;
+  for(const g of C.guards){const e=spawnFoe(g.type,g.x,g.y,g.z,{yaw:g.yaw,post:g.post,site:s});s.foes.push(e)}
+  const bar=addDyn(new THREE.Mesh(new THREE.CylinderGeometry(C.barrier,C.barrier,90,48,1,true),new THREE.MeshBasicMaterial({color:0x7a2aff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false,blending:add})));
+  bar.position.set(C.x,C.y+30,C.z);s.bar=bar;bar.visible=kuni.sv.done.length<3&&!kuni.sv.boss}
+ for(const a of info.air)if(!a.site){for(let k=0;k<(a.n||1);k++){const e=spawnFoe(a.type,a.x,a.y,a.z,{center:new V(a.x,a.y,a.z),R:a.R});e.ang=k*2}}
+ for(const p of info.patrols)for(let k=0;k<p.n;k++){const q=p.pts[0];const e=spawnFoe(k===2?'samu':'ashi',q[0]+k*1.2,q[1],q[2]+k*.8,{path:p.pts});e.pi=Math.min(p.pts.length-1,k)}
+ // hidden koban of this land, fire glows, the seal (25% → 45%: it's a big land)
+ info.coins.forEach((c,i)=>{if(kuni.sv.coins.includes(i))return;const g=new THREE.Group(),m=new THREE.Mesh(hubCoinG,hubCoinM);m.rotation.z=Math.PI/2;g.add(m);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd24a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(2.2);g.add(sp);g.position.set(c[0],c[1],c[2]);addDyn(g);kuni.coins.push({g,i})});
+ for(const f of info.fires){const sp=addDyn(new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:f[3]?0xffc070:0xff7a2a,blending:add,depthWrite:false,transparent:true,opacity:kuni.dark?.9:.55})));sp.position.set(f[0],f[1],f[2]);sp.scale.setScalar(f[3]?2.2:5)}
+ {const sr=makeRng(seed+5);if(info.seals.length&&rarePool().length&&sr()<.45){const p=info.seals[Math.floor(sr()*info.seals.length)];placeSeal(new V(p[0],p[1],p[2]));setTimeout(()=>{if(sealO&&kuni&&kuni.key===key)banner('この国のどこかの山の上に封印巻物がある（紫の光の柱）')},4200)}
+  const cs=enemies.filter(e=>e.foe&&!e.F.air&&e.site&&!e.target&&!e.post);if(rarePool().length&&cs.length&&sr()<.5){const pool=rarePool();makeCarrier(cs[Math.floor(sr()*cs.length)],pool[Math.floor(sr()*pool.length)].id)}}
+ setWeather(KD.time==='rain'?'rain':KD.snow?'snow':null);if(KD.time==='mist'){scene.fog.near=12}
+ state='play';$('ov').hidden=true;$('dlg').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;$('cmp').hidden=false;last=performance.now();
+ $('scr').textContent='';fieldGrass(true);banner(`${KD.name}　隠れ家に着いた`);setTimeout(()=>{if(kuni&&kuni.key===key&&state==='play')say(kuni.sv.boss?`${KD.name}はもう平定した。拠点を落として小判や術符を集められる。`:kuni.sv.done.length>=3?`結界は解けている。北の${KD.sub}で${KD.bossName}が待つ。`:`拠点を3つ落とすと、北の${KD.sub}を覆う結界が解ける（拠点 ${kuni.sv.done.length}/3）`)},2600);
+ if(run.copy)openPick(false,'術符の写し：最初の術符を1つ選ぶ')}
+function siteOf(p,m=0){if(!kuni)return null;for(const s of kuni.sites)if(Math.hypot(p.x-s.si.x,p.z-s.si.z)<s.si.r+m)return s;return null}
+function siteObjMark(s){const si=s.si;if(s.objDone)return null;if(si.obj==='mitsu'&&s.scroll)return[s.scroll.p,'密'];if(si.obj==='kyushutsu'&&s.cage)return[s.cage.p.clone().add(new V(0,1.4,0)),'牢'];
+ if(si.obj==='yakiuchi'){const p=s.piles.find(p=>!p.burnt);if(p)return[p.p,'兵']}if(si.obj==='ansatsu'){const t=s.foes.find(e=>e.target&&!e.dead);if(t)return[t.pos,'標']}return null}
+function objDone(s,msg){if(s.objDone)return;s.objDone=true;sfx('warp');ringFX(P.pos.clone().add(new V(0,1,0)),5,0xffd24a);
+ if(s.si.obj==='touchi'){siteDone(s);return}s.escape=true;banner(`${msg}　拠点から離れて脱出せよ`)}
+function siteDone(s){if(s.done)return;s.done=true;s.escape=false;const first=s.first&&!kuni.sv.done.includes(s.si.id),stealth=!s.seen,lv=kuni.lv;
+ let k=40+15*lv;if(stealth)k=Math.round(k*1.5);if(first)k+=100;run.koban+=k;run.sites++;s.flag.visible=true;
+ if(first){kuni.sv.done.push(s.si.id);saveNow()}const n=kuni.sv.done.length;
+ if(first&&n===3&&!kuni.sv.boss){kuni.castle.bar.visible=false;setTimeout(()=>{if(kuni)banner(`${kuni.def.sub}の結界が解けた！　北へ`)},2600)}
+ burst(P.pos.clone().add(new V(0,1,0)),30,14);flash('fl',.6);if(!s.alarm)sealEv('nohit');
+ openPick(false,`${s.si.name}を落とした${stealth?'（隠密）':''}　小判+${k}${first?'（初）':''}`)}
+// the castle lord (城主): appears when you step into the courtyard
+const BOSSA={oni:{hp:60,atk:['slam','sweep','charge'],spd:5},ken:{hp:56,atk:['dash','sweep','dash2'],spd:7},sui:{hp:64,atk:['sweep','geyser','charge'],spd:5},tengu:{hp:58,atk:['fly','gust','dive'],spd:6,flier:1},yuki:{hp:62,atk:['ice','fly','sweep'],spd:5,flier:1},maou:{hp:90,atk:['slam','dash','fire','summon'],spd:6}};
+function spawnLord(){const C=kuni.info.castle,KD=kuni.def,B=BOSSA[KD.boss],rig=Foes.build('boss',KD.boss),g=rig.root;scene.add(g);const ar=new V(...C.arena);
+ const hp=Math.round(B.hp*(1+kuni.lv*.3));const e={foe:true,lord:true,boss:true,type:'lord',F:{lord:1,name:KD.bossName},B,rig,g,feet:ar.clone().add(new V(0,0,10)),pos:new V(),home:ar.clone(),r:2.2*(rig.scale||2)/2,hp,max:hp,aware:true,sus:1,yaw:Math.PI,stun:0,sleep:false,lost:0,t:0,cd:2.5,fl:0,dead:false,st:'idle',at:0,vy:0,ai:0,phase:1,ring:new THREE.Object3D(),site:kuni.castle};
+ e.pos.copy(e.feet).add(new V(0,2,0));g.position.copy(e.feet);enemies.push(e);kuni.boss=e;banner(`${KD.bossName}　見参！`);shake=.8;sfx('boom');ringFX(e.pos,8,0xffd24a);return e}
+function updLord(e,dt,pc){const B=e.B,F=e.feet,toP=pc.clone().sub(e.pos),hz=new V(toP.x,0,toP.z),hd=hz.length();if(hd>1e-4)hz.divideScalar(hd);const sc=e.rig.scale||2;
+ e.t+=dt;e.fl=Math.max(0,e.fl-dt*6);for(const m of e.rig.mats)m.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);
+ if(e.hp<e.max*.5&&e.phase===1){e.phase=2;banner(`${e.F.name}が本気を出した！`);e.cd=.5;shake=.6;ringFX(e.pos,10,0xff4a2a);for(let k=0;k<2+kuni.lv;k++){const a=k*2.4;spawnFoe(B.flier?'shiki':k%2?'samu':'ashi',e.home.x+Math.cos(a)*14,foeGround(e.home.x+Math.cos(a)*14,e.home.z+Math.sin(a)*14,e.home.y+3),e.home.z+Math.sin(a)*14,B.flier?{center:e.home.clone().add(new V(0,10,0)),R:12}:{}).aware=true}}
+ const stun=e.stun>0;if(stun)e.stun-=dt;e.cd-=dt;e.at-=dt;let mode='idle',spd=0;const pf=e.phase>1?1.35:1;
+ if(stun)mode='stun';
+ else if(e.st==='idle'){if(hd>6){spd=B.spd*pf;foeMove(e,hz.x*spd*dt,hz.z*spd*dt);mode='walk'}if(e.cd<=0){const a=B.atk[e.ai++%B.atk.length];e.st=a;e.at={slam:1,sweep:.8,charge:.7,dash:.45,dash2:.4,geyser:1,fly:1.2,gust:.9,dive:.8,ice:.9,fire:.9,summon:1.2}[a]/pf;e.cd=(2.6+Math.random())/pf;popText(e.pos.clone().add(new V(0,1.5,0)),'！',0xff4a2a,true)}}
+ else{const a=e.st;mode=a==='sweep'?'spin':a==='fly'||a==='dive'?'fly':a==='fire'||a==='summon'||a==='ice'||a==='gust'||a==='geyser'?'cast':'wind';
+  if(a==='charge'||a==='dash'||a==='dash2'){e.yaw=Math.atan2(hz.x,hz.z)}
+  if(e.at<=0&&!e.fired){e.fired=true;bossAct(e,a,hz,hd)}
+  if(e.fired){e.act=(e.act||0)+dt;if(e.dash){foeMove(e,e.dash.x*dt,e.dash.z*dt);mode='strike';if(e.pos.distanceTo(pc)<2.2*sc/2+1&&P.inv<=0&&!(P.dsh>0)){hurt();P.vel.addScaledVector(e.dash.clone().normalize(),12);P.vel.y=7}}
+   if(e.fly){e.vy=0;F.y+=(e.fly-F.y)*(1-Math.exp(-3*dt))}
+   if(e.act>(e.dash?.55:e.fly?3.2:.7)){e.st='idle';e.fired=false;e.act=0;e.dash=null;if(e.fly){e.fly=0;e.vy=-1}}}}
+ if(!e.fly&&e.st!=='fly'){const g=foeGround(F.x,F.z,F.y);if(e.vy!==0||F.y>g+.06){e.vy-=30*dt;F.y+=e.vy*dt;if(F.y<=g){F.y=g;e.vy=0}}else F.y=g}
+ // stay in the courtyard
+ {const d=Math.hypot(F.x-e.home.x,F.z-e.home.z);if(d>38){F.x=e.home.x+(F.x-e.home.x)/d*38;F.z=e.home.z+(F.z-e.home.z)/d*38}}
+ if(e.st==='idle'||e.st==='slam'||e.st==='fire'){let d=Math.atan2(hz.x,hz.z)-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=Math.max(-3*dt,Math.min(3*dt,d))}
+ e.pos.set(F.x,F.y+sc,F.z);e.g.position.copy(F);e.g.rotation.y=e.yaw;e.rig.update(dt,{mode,spd})}
+function bossAct(e,a,hz,hd){const p=e.feet.clone(),sc=e.rig.scale||2,pc=P.pos.clone().add(new V(0,.9,0));
+ const shock=(c,r,col)=>{ringFX(c.clone().add(new V(0,.3,0)),r,col||0xffb070);ringFX(c.clone().add(new V(0,.6,0)),r*.7,0xffffff);burst(c,20,12);shake=Math.max(shake,.6);sfx('boom');
+  if(P.onGround&&Math.hypot(P.pos.x-c.x,P.pos.z-c.z)<r&&Math.abs(P.pos.y-c.y)<2.5&&P.inv<=0&&!(P.dsh>0)){hurt();P.vel.y=9}};
+ if(a==='slam'){const c=p.clone().addScaledVector(new V(Math.sin(e.yaw),0,Math.cos(e.yaw)),3*sc/2);shock(c,9+kuni.lv);setTimeout(()=>{if(e.dead||state!=='play')return;shock(c,15+kuni.lv,0xff8a3a)},350)}
+ else if(a==='sweep'){shock(p,6*sc/2+2,0xffe0a0)}
+ else if(a==='charge'||a==='dash'||a==='dash2'){e.dash=hz.clone().multiplyScalar(a==='charge'?22:30);sfx('swish');trailFX(e.pos.clone(),e.pos.clone().addScaledVector(hz,10))}
+ else if(a==='geyser'||a==='ice'){for(let k=0;k<6;k++){const q=new V(P.pos.x+(Math.random()-.5)*14,0,P.pos.z+(Math.random()-.5)*14);q.y=TH(q.x,q.z);if(k===0){q.x=P.pos.x;q.z=P.pos.z;q.y=groundY(P.pos)}
+   setTimeout(()=>{if(e.dead||state!=='play')return;const m=new THREE.Mesh(spikeG,MSM(a==='ice'?0xbfe6ff:0x6ab8e0,{roughness:.2,emissive:a==='ice'?0x204060:0x103050}));m.position.copy(q);scene.add(m);addFx(m,1.2,(o,k2)=>{const u=k2<.15?k2/.15:k2>.75?(1-k2)/.25:1;o.scale.set(1.4*u+.01,6*u+.01,1.4*u+.01);o.position.y=q.y+3*u});
+    if(Math.hypot(P.pos.x-q.x,P.pos.z-q.z)<1.8&&P.pos.y<q.y+5&&P.inv<=0&&!(P.dsh>0)){hurt();P.vel.y=12}},400+k*120);ringFX(q.clone().add(new V(0,.2,0)),1.8,0x8fdfff)}}
+ else if(a==='fly'||a==='dive'){if(a==='fly'){e.fly=p.y+12;for(let k=0;k<5;k++)setTimeout(()=>{if(e.dead||state!=='play')return;const pc2=P.pos.clone().add(new V(0,.9,0));for(const s of[-.3,0,.3])shoot(e.pos.clone(),pc2.clone().add(new V(Math.sin(s)*4,0,Math.cos(s)*4)),'wisp',18,0)},600+k*500)}
+  else{e.dash=hz.clone().multiplyScalar(26);e.vy=8}}
+ else if(a==='gust'){for(const s of[-.5,-.25,0,.25,.5]){const d=hz.clone().applyAxisAngle(UP,s);shoot(e.pos.clone(),e.pos.clone().addScaledVector(d,20),'shuri',24,0)}ringFX(e.pos,6,0xc8ffe0)}
+ else if(a==='fire'){for(let k=0;k<3;k++)setTimeout(()=>{if(e.dead||state!=='play')return;for(const s of[-.4,-.2,0,.2,.4]){const d=new V(P.pos.x-e.pos.x,P.pos.y+.9-e.pos.y,P.pos.z-e.pos.z).normalize().applyAxisAngle(UP,s);shoot(e.pos.clone(),e.pos.clone().addScaledVector(d,20),'orb',17,0)}},k*300)}
+ else if(a==='summon'){for(let k=0;k<3;k++){const q=e.home.clone().add(new V((Math.random()-.5)*30,0,(Math.random()-.5)*20));spawnFoe(k%2?'shino':'samu',q.x,foeGround(q.x,q.z,q.y+3),q.z,{}).aware=true;burst(q.clone().add(new V(0,1,0)),12,8)}}}
+function lordDown(e){const K=kuni,KD=K.def,first=!K.sv.boss;K.lordDone=true;banner(`${KD.bossName}を討ち取った！　${KD.name}平定`);shake=1.2;flash('fl',1);
+ for(const o of enemies)if(!o.dead&&o.site===K.castle)kill(o);run.koban+=first?300+100*K.lv:120+40*K.lv;
+ if(first){K.sv.boss=true;const nx=KuniMap.ORDER[K.lv+1];if(nx&&!save.kuni.open.includes(nx))save.kuni.open.push(nx);save.kuni.lords=(save.kuni.lords||0)+1;const pool=rarePool();if(pool.length)setTimeout(()=>learn(pool[Math.floor(Math.random()*pool.length)].id,`${KD.bossName}の秘伝を得た！`),2500);saveNow()}
+ else if(Math.random()<.4)setTimeout(()=>sealGet(),2500);
+ run.done=true;run.endT=6.5}
+function fieldEnd(how){const R=run,K=kuni,k=Math.round(R.koban*R.mult);save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
+ const sc=fudaNames()||'なし',t=fmtT(playT),KD=K.def;setWeather(null);
+ $('pick').hidden=true;enterHub();openDlg(how==='win'?`${KD.name}を平定した！`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',KD.name,[
+  {name:`落とした拠点 ${R.sites}`,desc:`時間 ${t}　得点 ${score.toLocaleString()}　平定までの拠点 ${Math.min(3,K.sv.done.length)}/3${K.sv.boss?'（平定済み）':''}`},{name:`小判 +${fmtK(k)}`,desc:`稼ぎ ${fmtK(R.koban)}　×${+R.mult.toFixed(2)}（おみくじ・お守り）`},{name:'取った術符',desc:sc},
+  ...(how==='win'&&KuniMap.ORDER[K.lv+1]?[{name:`新しい国が開いた：${KuniMap.DEFS[KuniMap.ORDER[K.lv+1]].name}`,desc:'任務所の天下絵図から行ける。帯が伸び、鍛冶屋で一段上まで鍛えられるようになった'}]:[])],'')}
+// every frame in a land
+function fieldTick(dt,rdt){const K=kuni;if(!K)return;K.t+=dt;fieldGrass();updCorpses(dt);
+ if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){fieldEnd(run.over?'down':'win');return}}
+ const pc=P.pos.clone().add(new V(0,.9,0));
+ // the castle barrier pushes you back; the lord appears in the courtyard
+ {const C=K.info.castle,dx=P.pos.x-C.x,dz=P.pos.z-C.z,d=Math.hypot(dx,dz);
+  if(K.castle.bar.visible){K.castle.bar.material.opacity=.13+Math.sin(K.t*2)*.04;if(d<C.barrier){const n=new V(dx/d,0,dz/d);P.pos.x=C.x+n.x*(C.barrier+.5);P.pos.z=C.z+n.z*(C.barrier+.5);P.vel.x=n.x*14;P.vel.z=n.z*14;if(carrying())releaseHawk();if(!K.barT||K.t-K.barT>3){K.barT=K.t;banner(`結界に阻まれた。拠点を3つ落とすと解ける（${K.sv.done.length}/3）`);sfx('boom')}}
+   for(const k of kunais)if(k.state==='fly'&&Math.hypot(k.pos.x-C.x,k.pos.z-C.z)<C.barrier)k.state='hover'}
+  else if(!K.boss&&!K.lordDone&&Math.hypot(P.pos.x-C.arena[0],P.pos.z-C.arena[2])<30&&Math.abs(P.pos.y-C.y)<12)spawnLord();
+  if(K.boss&&!K.boss.dead&&Math.hypot(P.pos.x-C.x,P.pos.z-C.z)>C.r+50){const e=K.boss;scene.remove(e.g);e.rig.dispose();e.dead=true;enemies.splice(enemies.indexOf(e),1);K.boss=null;banner(`${K.def.bossName}は天守へ退いた`)}}
+ // bases: who has seen you, objectives, escape
+ for(const s of K.sites){if(s.done)continue;const si=s.si,d=Math.hypot(P.pos.x-si.x,P.pos.z-si.z);
+  if(!s.seen&&s.foes.some(e=>e.aware&&!e.dead))s.seen=true;
+  if(si.obj==='mitsu'&&s.scroll&&!s.objDone){s.scroll.g.rotation.y+=dt*1.5;if(pc.distanceTo(s.scroll.p)<2){scene.remove(s.scroll.g);objDone(s,'密書を盗んだ！')}}
+  if(si.obj==='kyushutsu'&&s.cage&&!s.objDone&&pc.distanceTo(s.cage.p.clone().add(new V(0,.9,0)))<3.3){const p=s.cage.p.clone().add(new V(0,1,0));for(let i=0;i<5;i++)burst(p,4,5);ringFX(p,2.5,0xffffff);scene.remove(s.cage.g);say('村人「ありがとうございます！ この御恩は忘れません」');objDone(s,'村人を逃がした！')}
+  if(si.obj==='yakiuchi'&&!s.objDone){for(const p of s.piles){if(p.burnt)continue;for(const k of kunais)if(k.state==='box'&&!k.pileHit&&k.pos.distanceTo(p.p)<2.4){k.pileHit=true;pileHit(s,p,1)}}}
+  if(si.obj==='ansatsu'&&!s.objDone&&s.foes.some(e=>e.target)&&s.foes.filter(e=>e.target).every(e=>e.dead))objDone(s,'標的を討ち取った！');
+  if(si.obj==='touchi'&&!s.objDone&&s.foes.every(e=>e.dead))objDone(s,'拠点の敵を倒した！');
+  if(s.escape&&d>si.r+40)siteDone(s);
+  if(s.escape&&s.foes.every(e=>e.dead))siteDone(s)}
+ // coins
+ for(let i=K.coins.length-1;i>=0;i--){const c=K.coins[i];c.g.rotation.y+=dt*2.5;if(c.g.position.distanceTo(pc)<2.3){scene.remove(c.g);K.coins.splice(i,1);K.sv.coins.push(c.i);save.koban+=30;save.st.earned+=30;saveNow();burst(c.g.position,20,12);ringFX(c.g.position,3,0xffd24a);sfx('warp');banner(`隠し小判 ${K.sv.coins.length}/${K.info.coins.length}　+30`)}}
+ // the hideout: talk to go home
+ {const h=K.info.home,dh=Math.hypot(P.pos.x-h[0],P.pos.z-h[2]);talkSpot=dh<4&&Math.abs(P.pos.y-h[1])<3?{kind:'home',label:'里へ帰る'}:null;const tb=$('bTalk');tb.hidden=!talkSpot||!P.onGround;if(talkSpot)tb.textContent='話す　'+talkSpot.label}
+ // the mark: the current objective (inside a base) / escape / the castle
+ {const s=siteOf(P.pos,60);let m=null;if(s&&!s.done){if(s.escape)m=null;else m=siteObjMark(s)}
+  if(!m&&K.boss&&!K.boss.dead)m=null;if(m)markAt(m[0].clone().add(new V(0,1.2,0)),m[1]);else if(!sealO)$('exk').hidden=true}
+ updCompass();updSeal(dt);
+ const done=K.sites.filter(s=>s.done).length,cur=siteOf(P.pos,30);
+ $('wv').textContent=`${K.def.name}　`+(cur&&!cur.done?`${cur.si.name}：${cur.escape?'脱出せよ':OBJ[cur.si.obj]}`:K.boss&&!K.boss.dead?`${K.def.bossName}を討て`:`拠点 ${done}/${K.sites.length}`)+`　小判${fmtK(run.koban)}`}
+function pileHit(s,p,n){if(p.burnt)return;p.hp-=n;burst(p.p,8,6);sfx('hit');if(p.hp<=0){p.burnt=true;p.g.children.forEach(m=>m.material=HM.roofDark);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff6a1a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(6);sp.position.y=1.5;p.g.add(sp);
+  ringFX(p.p,4,0xff6a1a);burst(p.p,24,12);noiseAt(p.p,22);const left=s.piles.filter(q=>!q.burnt).length;if(left)banner(`兵糧に火を放った（残り${left}）`);else objDone(s,'兵糧を焼き払った！')}}
+function fieldPotHit(c,r){if(!kuni)return;for(const s of kuni.sites){if(s.si.obj!=='yakiuchi'||s.objDone)continue;for(const p of s.piles)if(!p.burnt&&p.p.distanceTo(c)<r+1.8)pileHit(s,p,r>3?3:1)}}
+// compass across the top: directions, bases (red = still held, gold = fallen), the castle
+function updCompass(){const box=$('cmp');if(!kuni){box.hidden=true;return}const W=box.clientWidth||300;let html='';const yw=yaw;
+ const put=(a,txt,cls)=>{let d=a-yw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1.25)return;const x=W/2-d/1.25*W/2;html+=`<i class="${cls}" style="left:${x.toFixed(0)}px">${txt}</i>`};
+ [['北',0],['東',-Math.PI/2],['南',Math.PI],['西',Math.PI/2]].forEach(([t,a])=>put(a,t,'dir'));
+ for(const s of kuni.sites){const a=Math.atan2(s.si.x-P.pos.x,s.si.z-P.pos.z),d=Math.hypot(s.si.x-P.pos.x,s.si.z-P.pos.z);put(a,KMARK[s.si.kind]+(Math.abs(Math.atan2(Math.sin(a-yw),Math.cos(a-yw)))<.35?`<b>${Math.round(d)}</b>`:''),s.done?'done':kuni.sv.done.includes(s.si.id)?'old':'foe')}
+ {const C=kuni.info.castle,a=Math.atan2(C.x-P.pos.x,C.z-P.pos.z);put(a,'城'+(Math.abs(Math.atan2(Math.sin(a-yw),Math.cos(a-yw)))<.35?`<b>${Math.round(Math.hypot(C.x-P.pos.x,C.z-P.pos.z))}</b>`:''),kuni.castle.bar.visible?'lock':'foe')}
+ {const h=kuni.info.home;put(Math.atan2(h[0]-P.pos.x,h[2]-P.pos.z),'家','home')}
+ if(box._h!==html){box.innerHTML=html;box._h=html}}
+// the map of the land (menu → 地図)
+function panelMap(){if(!kuni)return;const T=TER,N=T.N,c=document.createElement('canvas'),S=2;c.width=c.height=N*S;const g=c.getContext('2d'),im=g.createImageData(N*S,N*S);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,y=T.h[k];let r,gg,b;if(y<WY-.2){r=50;gg=96;b=140}else{const f=v=>Math.min(255,Math.round(Math.pow(v*1.3,1/2.2)*255));r=f(T.col[k*3]);gg=f(T.col[k*3+1]);b=f(T.col[k*3+2]);
+   const sh=Math.max(.6,Math.min(1.3,1+(T.h[k]-(T.h[k+1]||T.h[k]))*.05-(T.h[k]-(T.h[k+N]||T.h[k]))*.05));r*=sh;gg*=sh;b*=sh}
+  for(let a=0;a<S;a++)for(let bb=0;bb<S;bb++){const o=(((N-1-j)*S+bb)*N*S+i*S+a)*4;im.data[o]=r;im.data[o+1]=gg;im.data[o+2]=b;im.data[o+3]=255}}
+ g.putImageData(im,0,0);const X=x=>(x-T.X0)/T.S*S,Z=z=>(N-1-(z-T.X0)/T.S)*S;g.font='bold 15px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const tag=(x,z,t,bg)=>{g.fillStyle=bg;g.beginPath();g.arc(X(x),Z(z),10,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.fillText(t,X(x),Z(z)+1)};
+ for(const s of kuni.sites)tag(s.si.x,s.si.z,KMARK[s.si.kind],s.done?'#c8a020':kuni.sv.done.includes(s.si.id)?'#8a7a40':'#b03020');
+ tag(kuni.info.castle.x,kuni.info.castle.z,'城',kuni.castle.bar.visible?'#6a3a9a':'#b03020');tag(kuni.info.home[0],kuni.info.home[2],'家','#2b6a4a');
+ if(sealO)tag(sealO.pos.x,sealO.pos.z,'封','#7a2aff');
+ g.save();g.translate(X(P.pos.x),Z(P.pos.z));g.rotate(-yaw+Math.PI);g.fillStyle='#ff5a36';g.strokeStyle='#fff';g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath();g.fill();g.stroke();g.restore();
+ const rows=[{name:'隠れ家へ戻る',desc:'地図の「家」へ一瞬で移動する',btn:'移動',fn:()=>{closeDlg();fastTo(kuni.info.home)}}];
+ for(const s of kuni.sites)if(s.done)rows.push({name:`${s.si.name}へ`,desc:'落とした拠点へ一瞬で移動する',btn:'移動',fn:()=>{closeDlg();fastTo([s.si.x,s.si.y,s.si.z-4])}});
+ openDlg(`${kuni.def.name}の地図`,`拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定まで ${Math.min(3,kuni.sv.done.length)}/3）　隠し小判 ${kuni.sv.coins.length}/${kuni.info.coins.length}`,rows,'赤＝敵の拠点　金＝今回落とした拠点　紫＝結界　家＝隠れ家（里へ帰れる）');
+ c.style.cssText='width:100%;max-width:420px;display:block;margin:0 auto 8px;border-radius:10px;border:1.5px solid #c9b58a;aspect-ratio:1';$('dlgB').prepend(c)}
+function fastTo(p){if(carrying())releaseHawk();if(hook)removeHook();Object.assign(P,{cling:null,glide:false,slam:false,lunge:0,hang:0,dash:0,dsh:0});P.vel.set(0,0,0);P.pos.set(p[0],TH(p[0],p[2])+.1,p[2]);depen();lastSafe.copy(P.pos);rig.teleport();camPos.copy(P.pos).add(new V(-Math.sin(yaw)*6,3,-Math.cos(yaw)*6));flash('fl',.6);sfx('warp');fgCell=''}
+
 function update(dt,rdt){playT+=rdt;if(P.onGround)airK=0;dashCd-=dt;$('bDash').style.setProperty('--c',Math.max(0,dashCd/dashWait()));atkCd-=dt;skCd-=dt;throwCd-=dt*[1,2,3,5][lv('ren')]*(mk('renda')?1.67:1);comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
  if(holds.atk)attack();
  let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
@@ -1167,7 +1539,7 @@ function update(dt,rdt){playT+=rdt;if(P.onGround)airK=0;dashCd-=dt;$('bDash').st
   P.vel.lerp(tv,1-Math.exp(-3*dt));if(Math.hypot(P.vel.x,P.vel.z)>1)P.facing=Math.atan2(P.vel.x,P.vel.z)}
  else if(P.hang>0){P.hang-=dt;P.vel.set(0,0,0);if(P.hang<=0)P.vel.copy(P.hangV)}
  else if(P.cling){const n=P.cling.n;P.cling.t+=dt;P.vel.set(0,-Math.min(1.2,P.cling.t*.25),0);P.facing=Math.atan2(-n.x,-n.z);P.air=Math.max(P.air,1);
-  const pr=P.pos.clone().addScaledVector(n,-.06);if(!boxes.some(b=>ovl(b,pr))||(wl>.3&&w.dot(n)>.6)||P.onGround)P.cling=null}
+  const pr=P.pos.clone().addScaledVector(n,-.06),tw=TER&&TH(P.pos.x-n.x*(R+.25),P.pos.z-n.z*(R+.25))>P.pos.y+.4;if(!(tw||nearB(pr.x-1,pr.z-1,pr.x+1,pr.z+1).some(b=>ovl(b,pr)))||(wl>.3&&w.dot(n)>.6)||P.onGround)P.cling=null}
  else if(P.water==='swim'&&P.leap<=0){
   if(P.dash>0){P.dash-=dt;P.vel.copy(P.dashV);const c=P.pos.clone().add(new V(0,.9,0));
    for(const e of enemies)if(!e.dead&&!P.dashHit.has(e)&&e.pos.distanceTo(c)<2.6+e.r){P.dashHit.add(e);damage(e,2,true)}
@@ -1190,7 +1562,10 @@ function update(dt,rdt){playT+=rdt;if(P.onGround)airK=0;dashCd-=dt;$('bDash').st
  if(SC.kabe&&P.cling){kabeT+=dt;if(kabeT>1/lv('kabe')){kabeT=0;if(P.hp<P.hpMax){P.hp++;ringFX(P.pos.clone().add(new V(0,1,0)),1.5,0x7dff9a)}}}
  if(pend>0){pend-=dt;if(pend<=0){pend=-1;doSlash()}}
  const was=P.onGround,n=Math.ceil(P.vel.length()*dt/.25)||1,h=dt/n;canStep=was&&P.vel.y<=.5;P.onGround=false;
- let wn=null;clingCd-=dt;for(let i=0;i<n;i++){if(moveAxis('x',P.vel.x*h)){wn=new V(-Math.sign(P.vel.x),0,0);P.vel.x=0}if(moveAxis('z',P.vel.z*h)){wn=new V(0,0,-Math.sign(P.vel.z));P.vel.z=0}if(moveAxis('y',P.vel.y*h)){if(P.vel.y<0)P.onGround=true;P.vel.y=0}}
+ let wn=null;clingCd-=dt;for(let i=0;i<n;i++){tWallN=null;if(moveAxis('x',P.vel.x*h)){wn=tWallN||new V(-Math.sign(P.vel.x),0,0);P.vel.x=0}tWallN=null;if(moveAxis('z',P.vel.z*h)){wn=tWallN||new V(0,0,-Math.sign(P.vel.z));P.vel.z=0}if(moveAxis('y',P.vel.y*h)){if(P.vel.y<0)P.onGround=true;P.vel.y=0}}
+ // walking down a slope: stay on the ground instead of hopping off it
+ if(TER&&was&&!P.onGround&&P.vel.y<=.5&&!P.slam&&P.water==='none'&&!(hook&&hook.state==='pull')&&!(P.dsh>0)&&P.lunge<=0&&!P.cling&&!carrying()){const g=TH(P.pos.x,P.pos.z),dy=P.pos.y-g;
+  if(dy>0&&dy<.8){const y0=P.pos.y;P.pos.y=g;if(nearB(P.pos.x-1,P.pos.z-1,P.pos.x+1,P.pos.z+1).some(b=>ovl(b,P.pos)))P.pos.y=y0;else{P.onGround=true;P.vel.y=0}}}
  if(wn&&!P.onGround&&!P.cling&&!carrying()&&clingCd<=0&&P.water!=='swim'&&P.lunge<=0&&!P.slam&&P.hang<=0&&!(hook&&hook.state==='pull')&&P.vel.y<7){P.cling={n:wn,t:0};P.air=airMax();P.vel.set(0,0,0);P.glide=false;burst(P.pos.clone().add(new V(0,1,0)).addScaledVector(wn,-.3),5,4);sfx('throw')}
  {let st='none';const hs=Math.hypot(P.vel.x,P.vel.z),ft=P.pos.y;
   if(inPool(P.pos)&&!P.cling&&!carrying()){
@@ -1214,14 +1589,15 @@ function update(dt,rdt){playT+=rdt;if(P.onGround)airK=0;dashCd-=dt;$('bDash').st
  tail.rotation.x=Math.min(.9,Math.hypot(P.vel.x,P.vel.z)*.04+Math.max(0,P.vel.y)*.03);
  kiteRoot.visible=P.glide;if(P.glide){kite.rotation.z=Math.sin(playT*3)*.12;tail.rotation.x=1.1}
  updClones(dt);updJutsu(dt);updK(dt);updHook(dt);updKama(dt);updKSpin(dt);updDarts(dt);updSmoke(dt);hawkCd-=dt;updHawk(dt);updShuri(dt);updEnemies(dt);
- if(run){if(waveT>0){waveT-=dt;if(waveT<=0)spawnWave()}
+ if(run&&run.mode==='field'){fieldTick(dt,rdt);if(!run)return}
+ else if(run){if(waveT>0){waveT-=dt;if(waveT<=0)spawnWave()}
   else if(!exitO&&!run.done&&!run.over&&enemies.every(e=>e.dead)){if(wave<stageWaves()){waveT=1.6;openPick(false,`第${wave}波を退けた`)}else if(theme().boss){run.done=true;run.endT=2.2}else openExit()}
   if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){runEnd(!run.over);return}}
   updExit(dt);updSeal(dt)}else hubTick(dt,rdt);
  if(state!=='play')return;
  $('hp').style.width=P.hp/P.hpMax*100+'%';$('sc').textContent=score.toLocaleString();$('ch').textContent=chain>1?chain+'連':'';
- if(run){$('bTalk').hidden=true;const boss=enemies.find(e=>e.boss&&!e.dead);$('bbw').hidden=!boss;if(boss)$('bb').style.width=boss.hp/boss.max*100+'%';
-  $('wv').textContent=`${run.i+1}/${STAGES} ${theme().name}　`+(exitO?'出口へ':waveT>0&&wave===0?'':`第${wave}/${stageWaves()}波　残り${enemies.filter(e=>!e.dead).length}`)+`　小判${fmtK(run.koban)}`}$('bSkill').style.setProperty('--c',Math.max(0,skCd/2.2))}
+ if(run){if(run.mode!=='field')$('bTalk').hidden=true;const boss=enemies.find(e=>e.boss&&!e.dead);$('bbw').hidden=!boss;if(boss)$('bb').style.width=boss.hp/boss.max*100+'%';
+  if(run.mode!=='field')$('wv').textContent=`${run.i+1}/${STAGES} ${theme().name}　`+(exitO?'出口へ':waveT>0&&wave===0?'':`第${wave}/${stageWaves()}波　残り${enemies.filter(e=>!e.dead).length}`)+`　小判${fmtK(run.koban)}`}$('bSkill').style.setProperty('--c',Math.max(0,skCd/2.2))}
 
 const portrait=matchMedia('(orientation: portrait)');
 const onRot=()=>{if(!portrait.matches)return;joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))};
@@ -1233,19 +1609,19 @@ function preview(dt){showT+=dt;if(showT>2.1){showT=0;rig.play(SHOW[showI++%SHOW.
  const left=new V(-Math.cos(a),0,Math.sin(a)),tg=P.pos.clone().add(new V(0,.95,0)).addScaledVector(left,wide?-.85:0);camera.lookAt(tg);
  if(camera.fov!==42){camera.fov=42;camera.updateProjectionMatrix()}camPos.copy(camera.position)}
 {const mc=$('mChars');for(const k of NinjaRig.KEYS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('role','radio');b.textContent=NinjaRig.DEFS[k].name;b.addEventListener('click',()=>setChar(k));mc.appendChild(b)}}
-$('menuBtn').addEventListener('pointerdown',e=>{e.stopPropagation()});$('menuBtn').addEventListener('click',openMenu);$('mResume').addEventListener('click',closeMenu);$('mTitle').addEventListener('click',toTitle);
+$('menuBtn').addEventListener('pointerdown',e=>{e.stopPropagation()});$('menuBtn').addEventListener('click',openMenu);$('mResume').addEventListener('click',closeMenu);$('cmp').addEventListener('pointerdown',e=>{e.stopPropagation();if(kuni&&state==='play'){releaseInputs();panelMap()}});$('mMap').addEventListener('click',()=>{if(!kuni)return;$('menu').hidden=true;state='play';panelMap()});$('mTitle').addEventListener('click',toTitle);
 $('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
 $('dGod').addEventListener('click',()=>{godMode=!godMode;$('dGod').setAttribute('aria-pressed',godMode)});
 $('dHeal').addEventListener('click',()=>{P.hp=P.hpMax});
-$('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead)kill(e)});
-$('dSkip').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';last=performance.now();stageClear()});
-$('mAbort').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';runEnd(false)});
+$('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead&&(!kuni||e.pos.distanceTo(P.pos)<90))kill(e)});
+$('dSkip').addEventListener('click',()=>{if(!run||kuni)return;$('menu').hidden=true;state='play';last=performance.now();stageClear()});
+$('mAbort').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';if(run.mode==='field')fieldEnd('home');else runEnd(false)});
 $('dKoban').addEventListener('click',()=>{save.koban+=1000;saveNow();$('mSeed').textContent=`小判 ${fmtK(save.koban)}`});
 $('dLine').addEventListener('click',()=>{save.lineUp=save.lineUp===false;saveNow();$('dLine').textContent='施設の人を並べる：'+(save.lineUp?'オン':'オフ');if(!run){$('menu').hidden=true;enterHub()}});
 $('dReset').addEventListener('click',()=>{if(!confirm('小判・鍛冶・隠し小判などの記録をすべて消しますか？'))return;try{localStorage.removeItem(SAVE_KEY)}catch(_){}location.reload()});
 $('mMaki').addEventListener('click',()=>{if(run)return;$('menu').hidden=true;state='play';panelPrep()});
 $('dSeal').addEventListener('click',()=>{sealGet();$('mSeed').textContent='封印巻物：'+save.maki.seal.map(x=>SEAL_C.find(c=>c.k===x.k).t).join('／')});
-$('dCarry').addEventListener('click',()=>{if(!run)return;const pool=rarePool(),cs=enemies.filter(e=>!e.dead&&!e.wet&&!e.boss&&!e.tgt&&!e.carry);if(pool.length&&cs.length)makeCarrier(cs[0],pool[0].id);closeMenu()});
+$('dCarry').addEventListener('click',()=>{if(!run)return;const pool=rarePool(),cs=enemies.filter(e=>!e.dead&&!e.wet&&!e.boss&&!e.tgt&&!e.carry&&!(e.F&&e.F.air)).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos));if(pool.length&&cs.length)makeCarrier(cs[0],pool[0].id);closeMenu()});
 $('dPick').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';openPick(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){state==='shop'?closeDlg():state==='pause'?closeMenu():openMenu()}if(e.key==='e'&&state==='play')talk()});
 {const box=$('chars');for(const k of NinjaRig.KEYS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('role','radio');b.textContent=NinjaRig.DEFS[k].name;b.addEventListener('click',()=>setChar(k));box.appendChild(b)}
@@ -1253,8 +1629,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){state==='shop'?closeDlg():st
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const rdt=Math.min((now-last)/1000,.05);last=now;let dt=rdt;if(hitStop>0){hitStop-=rdt;dt*=.06}if(aim.id!==null&&state==='play')dt*=.3;
  if(portrait.matches||state==='pause'||state==='choose'||state==='shop'){}else if(state==='play')update(dt,rdt);else preview(rdt);
- if(state==='play')updateCamera(rdt);updAim();updFx(dt);waterTex.offset.x+=rdt*.015;waterTex.offset.y+=rdt*.008;
- {const cu=inPool(camera.position)&&camera.position.y<WY;if(cu!==uwOn){uwOn=cu;scene.fog.color.setHex(cu?0x1d5670:FOG);scene.fog.near=cu?1:45;scene.fog.far=cu?38:fogFar;sky.visible=farM.visible=!cu;$('uw').style.opacity=cu?1:0}}sky.position.copy(camera.position);farM.position.set(camera.position.x,0,camera.position.z);sky.material.uniforms.t.value+=rdt;
+ if(state==='play')updateCamera(rdt);updAim();updFx(dt);if(TER){const cx=camera.position.x,cz=camera.position.z,L=fogFar+10;for(const m of levelObjs){const c=m.userData.cc;if(c)m.visible=Math.hypot(c[0]-cx,c[1]-cz)<L+c[2]}}updWeather(rdt);waterTex.offset.x+=rdt*.015;waterTex.offset.y+=rdt*.008;
+ {const cu=inPool(camera.position)&&camera.position.y<WY;if(cu!==uwOn){uwOn=cu;scene.fog.color.setHex(cu?0x1d5670:FOG);scene.fog.near=cu?1:45;scene.fog.far=cu?38:fogFar;sky.visible=!cu;farM.visible=!cu&&!TER;$('uw').style.opacity=cu?1:0}}sky.position.copy(camera.position);farM.position.set(camera.position.x,0,camera.position.z);sky.material.uniforms.t.value+=rdt;
  sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
  renderer.render(scene,camera);if(state==='play')updMarkers();updPops(rdt)}
 requestAnimationFrame(frame);
