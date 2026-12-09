@@ -84,7 +84,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、敵の方へ少し曲がって飛び、貫通。1枚2ダメージ）／鎖鎌（鎌は手に持ったまま、鎖の先の分銅を投げる。当たった敵に鎖を巻きつけて引き寄せ、鎌で斬る。投を押している間は分銅を頭上で振り回し、近くの敵を打つ）／吹き矢（気づかれずに眠らせる）／煙玉（煙の中は敵から見えない）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.30</p></div>
+</div><p id="ver">Ver 0.31</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -156,6 +156,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 #pkC .card i{font-style:normal;font-weight:900;font-size:clamp(26px,9vh,40px);line-height:1.1;color:#ffe3a0}#pkC .card b{font-size:16px}#pkC .card span{font-size:12px;line-height:1.45;opacity:.85}
 #pkC .card:active{background:var(--acc);border-color:var(--acc)}
 #bTalk{position:absolute;left:35%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:48px;padding:0 22px;border-radius:999px;border:2px solid #ffd88a;background:rgba(255,90,54,.88);color:#fff;font:900 16px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;pointer-events:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#load{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#2a2418 0%,#0c0a08 75%);color:#f4ecd8;text-align:center;padding:0 12vw}
+#load b{display:block;font-size:30px;letter-spacing:.3em;margin-bottom:14px}#load p{font-size:14px;line-height:1.8;opacity:.9;margin:0 0 18px}#load i{font-style:normal;font-size:12px;opacity:.6;animation:ldb 1s ease-in-out infinite alternate}@keyframes ldb{from{opacity:.25}to{opacity:.8}}
 #say{position:absolute;left:35%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(52vw,420px);background:rgba(10,16,26,.78);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.5;opacity:0;transition:opacity .4s}
 #dlg{position:fixed;inset:0;z-index:26;display:grid;place-items:center;background:rgba(6,10,16,.6);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 #dlg .panel{width:min(640px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#16130f;border:1.5px solid #c9b58a;border-radius:16px;padding:12px 16px}
@@ -167,6 +169,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 .row2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.row2>div{flex:1;min-width:0}.row2 b{display:block;font-size:15px}.row2 span{display:block;font-size:12px;opacity:.78;line-height:1.45}
 </style>
 <div id="pick" hidden><div class="panel" role="dialog" aria-label="術符を選ぶ"><h2>術符を1つ選ぶ</h2><p id="pkS"></p><div id="pkC"></div></div></div>
+<div id="load" hidden><div><b id="loadT"></b><p id="loadP"></p><i>忍び込んでいる…</i></div></div>
 <div id="dlg" hidden><div class="panel" role="dialog" aria-labelledby="dlgT"><div class="hd"><h2 id="dlgT"></h2><span id="dlgK"></span><button id="dlgX" type="button">閉じる</button></div><p id="dlgN"></p><div id="dlgB"></div><p id="dlgF"></p></div></div>
 <div id="menu" hidden><div class="panel" role="dialog" aria-label="メニュー">
   <h2>メニュー</h2>
@@ -967,7 +970,7 @@ $('go').addEventListener('click',()=>enterHub());$('bTalk').addEventListener('po
 
 // ---- save (端末内): 小判, 鍛冶の強化, 持ち物, 隠し小判, 記録
 const SAVE_KEY='senku-save';
-const save={koban:0,up:{kunai:0,blade:0,armor:0,bomb:0},items:{doll:0,copy:0,dango:0},coins:[],st:{runs:0,clears:0,best:0,dojo:0,earned:0},board:0,omikuji:'',fortune:1,fname:'',onsen:false,req:{},course:{},looks:[],omamori:[],maki:{own:[],eq:[],seal:[]},weap:['kunai','hook','shuri','kama'],kuni:{open:[],lords:0}};
+const save={story:{},koban:0,up:{kunai:0,blade:0,armor:0,bomb:0},items:{doll:0,copy:0,dango:0},coins:[],st:{runs:0,clears:0,best:0,dojo:0,earned:0},board:0,omikuji:'',fortune:1,fname:'',onsen:false,req:{},course:{},looks:[],omamori:[],maki:{own:[],eq:[],seal:[]},weap:['kunai','hook','shuri','kama'],kuni:{open:[],lords:0}};
 try{const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o)for(const k in save){if(o[k]===undefined)continue;if(save[k]&&typeof save[k]==='object'&&!Array.isArray(save[k]))Object.assign(save[k],o[k]);else save[k]=o[k]}}catch(_){}
 function saveNow(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(_){}}
 function upg(k){return save.up[k]||0}
@@ -1020,6 +1023,12 @@ function buildHub(){clearLevel();hasPool=false;
  hub.pots=info.pots.map(p=>{const m=addDyn(new THREE.Mesh(potG,potM));m.position.set(p[0],p[1],p[2]);m.rotation.y=Math.random()*TAU;m.scale.setScalar(1.15);m.castShadow=true;return{m,p:new V(p[0],p[1]+.6,p[2])}});
  hub.items=info.reqs.map(r=>{const g=addDyn(reqItem(r));g.position.set(...r.item);return{r,g}});updReqIcons();
  scatterGrass(THEMES.sato,178);
+ // a 幟 for every land brought to peace, along the path from the gate (more fly as the story goes on)
+ KuniMap.ORDER.forEach((k,i)=>{if(!(save.kuni[k]||{}).boss)return;const x=(i%2?5.5:-5.5),z=info.spawn[2]+3+Math.floor(i/2)*4.5,g=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,5.2,6),MSM(0x3a2a1a));pole.position.y=2.6;g.add(pole);
+  const cl=new THREE.Mesh(new THREE.PlaneGeometry(.9,3.4),new THREE.MeshLambertMaterial({map:noboriTex(k),side:THREE.DoubleSide}));cl.position.set(i%2?-.48:.48,3.3,0);g.add(cl);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.05,5),MSM(0x3a2a1a));bar.rotation.z=Math.PI/2;bar.position.set(i%2?-.48:.48,5,0);g.add(bar);
+  g.position.set(x,0,z);addDyn(g)});
  const coinG=new THREE.CylinderGeometry(.55,.55,.12,20),coinM=MSM(0xffd24a,{metalness:.8,roughness:.25,emissive:0x6a4a00});
  info.coins.forEach((c,i)=>{if(save.coins.includes(i))return;const g=new THREE.Group(),m=new THREE.Mesh(coinG,coinM);m.rotation.z=Math.PI/2;g.add(m);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd24a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(2.2);g.add(sp);g.position.set(c[0],c[1],c[2]);addDyn(g);hub.coins.push({g,i})});
@@ -1051,6 +1060,9 @@ function gachaSpin(n,cost){if(save.koban<cost)return;save.koban-=cost;const res=
  saveNow();applyUpgrades();sfx('warp');if(res[0].c==='#ffd24a'){flash('fl',.8);sfx('boom')}panelGacha(res)}
 // ---- hub extras: icons over people, breakable pots, requests (依頼), ring courses, grass
 const iconCache={};
+const NOBORI={yama:['山','#3d6b3a'],take:['竹','#6a7f22'],mizu:['湖','#245a8a'],kiri:['霧','#8a3a2a'],yuki:['雪','#5a6f94'],miyako:['都','#5a2a7a']};
+function noboriTex(k){const c=document.createElement('canvas');c.width=64;c.height=240;const g=c.getContext('2d'),[ch,bg]=NOBORI[k];g.fillStyle='#f4ecd8';g.fillRect(0,0,64,240);g.fillStyle=bg;g.fillRect(0,0,64,24);g.fillRect(6,30,52,204);
+ g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 44px sans-serif';g.fillText(ch,32,80);g.font='900 30px sans-serif';g.fillText('平',32,150);g.fillText('定',32,190);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 function iconTex(ch,bg){const k=ch+bg;if(iconCache[k])return iconCache[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
  g.fillStyle=bg;g.beginPath();g.arc(32,32,27,0,TAU);g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='900 32px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,32,34);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return iconCache[k]=t}
@@ -1094,7 +1106,12 @@ function grassTex(flower){const c=document.createElement('canvas');c.width=c.hei
 const grassMs=[];const grassGeo=(()=>{const g=new THREE.BufferGeometry(),P=[],U=[],I=[];for(let k=0;k<3;k++){const a=k/3*Math.PI,c=Math.cos(a)*.6,s=Math.sin(a)*.6,o=k*4;
   P.push(-c,0,-s,c,0,s,c,1,s,-c,1,-s);U.push(0,0,1,0,1,1,0,1);I.push(o,o+1,o+2,o,o+2,o+3)}
  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(new Array(P.length/3).fill(0).flatMap(()=>[0,1,0]),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g})();
-const grassMat=[false,true].map(f=>new THREE.MeshLambertMaterial({map:grassTex(f),alphaTest:.45,side:THREE.DoubleSide}));
+const grassMat=[false,true].map(f=>{const m=new THREE.MeshLambertMaterial({map:grassTex(f),alphaTest:.45,side:THREE.DoubleSide});
+ // tufts right in front of the camera shrink away instead of covering the screen
+ m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',`#ifdef USE_INSTANCING
+ {vec3 gb=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float gf=smoothstep(1.8,5.,distance(gb,cameraPosition));transformed.y*=gf;transformed.xz*=.4+.6*gf;}
+#endif
+#include <project_vertex>`)};return m});
 // scatter grass tufts and flowers over open ground (not on roads, water, buildings); one draw call each
 function scatterGrass(T,A){for(const m of grassMs)scene.remove(m);grassMs.length=0;const n=T.grass||0;if(!n)return;const r=makeRng(41+(run?run.seed+run.i:0)),hub_=!run;
  const road=(x,z)=>hub_&&((Math.abs(x)<6.5&&z<-26)||(Math.abs(z)<7.5&&x>26&&x<152)||(x>-61&&x<-27&&z>5&&z<15)||(x>-76&&x<-4&&z>-95&&z<-87)||(Math.abs(x)<6.5&&z>26&&z<44)||Math.hypot(x,z)<31);
@@ -1116,7 +1133,7 @@ function oob(){const L=TER?KuniMap.PLAY+3:run?ARENA:170,p=P.pos;
 function leaveKuni(){kuni=null;if(fgrass)fgrass.forEach(m=>m.visible=false);setWeather(null);$('cmp').hidden=true;corpses.length=0}
 function enterHub(show=true){leaveKuni();run=null;SC={};dojo=null;course=null;clearActors();applyTheme(THEMES.sato);const info=buildHub();resetPlayer();P.pos.set(...info.spawn);yaw=info.spawnYaw;
  applyUpgrades();P.hp=P.hpMax;$('scr').textContent='';$('bbw').hidden=true;$('exk').hidden=true;
- if(show){initAudio();try{ac&&ac.resume()}catch(e){}state='play';$('ov').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;last=performance.now();banner('閃の里')}}
+ if(show){initAudio();try{ac&&ac.resume()}catch(e){}state='play';$('ov').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;last=performance.now();banner('閃の里');if(!save.story.pro){save.story.pro=1;saveNow();setTimeout(()=>{if(state==='play'&&!run)storyDlg('頭領',STORY.pro.map(t=>'頭領「'+t+'」'))},1400)}}}
 function say(t){const e=$('say');e.textContent=t;e.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>e.style.opacity=0,4200)}
 function hubTick(dt,rdt){const h=hub;if(!h)return;h.t+=rdt;
  for(const w of h.walkers){const g=w.g;if(w.wait>0){w.wait-=dt;continue}const p=w.pts[w.k],tx=p[0],tz=p[1],dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);
@@ -1166,7 +1183,7 @@ function carryText(){const it=[];if(save.items.doll)it.push('身代わり人形'
  return '持ち物：'+(it.join('・')||'なし')+`　鍛冶：クナイ${upg('kunai')} 刀${upg('blade')} 鎖帷子${upg('armor')} 爆符${upg('bomb')}`}
 function panelBoard(){const K=KuniMap,rows=[{name:'支度を整える',desc:`巻物 ${save.maki.eq.map(id=>makiOf(id).name.replace('の書','')).join('・')||'なし'}　武器 ${AW().map(i=>WEAP[i].name).join('・')}`,btn:'支度',fn:()=>panelPrep()}];
  for(const k of K.ORDER){const D=K.DEFS[k],op=kuOpen(k),sv=save.kuni[k]||{done:[],boss:false,coins:[]};
-  rows.push({name:`${D.name}　${op?(sv.boss?'【平定】':`拠点 ${Math.min(3,sv.done.length)}/3`):'？？？'}`,desc:op?`${D.sub}の${D.bossName}　${TIMEJ[D.time]}　隠し小判 ${sv.coins.length}/12`:'前の国を平定すると開く',btn:op?'出陣':'未開',hot:op&&!sv.boss,off:!op,fn:()=>{$('dlg').hidden=true;state='play';enterKuni(k)}})}
+  rows.push({name:`${D.name}　${op?(sv.boss?'【平定】':`拠点 ${Math.min(3,sv.done.length)}/3`):'？？？'}`,desc:op?`${D.sub}の${D.bossName}　${TIMEJ[D.time]}　隠し小判 ${sv.coins.length}/12`:'前の国を平定すると開く',btn:op?'出陣':'未開',hot:op&&!sv.boss,off:!op,fn:()=>goKuni(k)})}
  rows.push({name:'腕試しの旅',desc:'5つの地をめぐる昔ながらの旅（★1〜3）。小判と腕試しに',btn:'選ぶ',fn:panelTrial});
  openDlg('任務所 — 天下絵図','国を選んで出陣する。拠点を3つ落とすと城の結界が解け、城主を討てば平定。次の国が開き、帯が伸び、鍛冶屋で一段上まで鍛えられる',rows,carryText());$('dlgB').prepend(drawEzu())}
 const TIMEJ={day:'昼',dusk:'夕暮れ',rain:'雨',mist:'霧',night:'雪の夜',nightcity:'夜'};
@@ -1199,7 +1216,7 @@ function panelSmith(){openDlg('鍛冶屋','鍛えたものは倒れても失く�
 function panelCloth(){const rows=[];for(const k of NinjaRig.KEYS){const d=NinjaRig.DEFS[k];if(d.looks)d.looks.forEach((L,i)=>{const on=k===charKey&&i===charLook;if(!lookOwned(k,i))return;rows.push({name:d.name+'・'+L.look+(on?'（いま）':''),desc:L.tag,btn:on?'着ている':'着替える',off:on,fn:()=>{setChar(k,i);panelCloth()}})});else{const on=k===charKey;rows.push({name:d.name+(on?'（いま）':''),desc:d.tag,btn:on?'着ている':'着替える',off:on,fn:()=>{setChar(k);panelCloth()}})}}openDlg('呉服屋','どの姿で行くかね？ 福引きの色違いもここで着られるよ',rows)}
 function panelDojo(){openDlg('道場','師範「里じゅうに的を12個置く。すべて壊すまでの時を計る」',[{name:'的当て',desc:`最高記録 ${save.st.dojo?save.st.dojo.toFixed(1)+'秒':'なし'}　初めて達成で100小判、新記録で30小判`,btn:dojo?'やめる':'始める',hot:!dojo,
   fn:()=>{closeDlg();if(dojo){enemies.forEach(e=>scene.remove(e.g));enemies=[];dojo=null;return}for(const t of hub.info.targets)spawnEnemy('target',new V(...t));dojo={t:0};banner('的当て、始め！')}}])}
-function panelChief(){const s=save.st,n=hub?hub.info.coins.length:12;openDlg('頭領の屋敷','頭領「よく戻った。これまでの働きを見せてもらおう」',[
+function panelChief(){const s=save.st,n=hub?hub.info.coins.length:12;openDlg('頭領の屋敷',`頭領「${chiefWord()}」`,[{name:'話を聞く',desc:save.story.end?'天下泰平までの話をもう一度':'はじめの話をもう一度',btn:'聞く',fn:()=>save.story.end?showEnding():storyDlg('頭領',STORY.pro.map(t=>'頭領「'+t+'」'))},
  {name:'任務',desc:`受けた ${s.runs}回　達成 ${s.clears}回　最も遠く 第${s.best||0}の地`},{name:'小判',desc:`手持ち ${fmtK(save.koban)}　これまでに稼いだ ${fmtK(s.earned)}`},
  {name:'隠し小判',desc:`${save.coins.length} / ${n} 枚見つけた`},{name:'的当て',desc:s.dojo?`最高 ${s.dojo.toFixed(1)}秒`:'まだ挑んでいない'}])}
 // 支度: choose the scrolls (巻物, by length) and the weapons (up to WMAX, クナイ always) to take on missions
@@ -1375,6 +1392,9 @@ const KMARK={toride:'砦',sekisho:'関',mura:'村',yaei:'陣',tera:'寺',yagura:
 const OBJ={mitsu:'密書を盗め（蔵の中）',ansatsu:'標的を討て',kyushutsu:'捕らわれた村人を救え',yakiuchi:'兵糧（3か所）を焼き払え',touchi:'敵を全て倒せ'};
 function kuSave(key){const K=save.kuni;if(!K[key])K[key]={done:[],boss:false,coins:[]};return K[key]}
 function kuOpen(key){return key==='yama'||save.kuni.open.includes(key)}
+// a short loading screen with the chief's order while the land is built (it takes a moment on the phone)
+function goKuni(k){const D=KuniMap.DEFS[k],sv=save.kuni[k]||{};$('dlg').hidden=true;$('hud').hidden=true;state='load';$('loadT').textContent=D.name;$('loadP').textContent=sv.boss?`${D.bossName}はもう討った。拠点にはまた敵が戻っている`:`頭領「${STORY.order[k]}」`;$('load').hidden=false;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{state='play';enterKuni(k)}finally{state='load';setTimeout(()=>{$('load').hidden=true;$('hud').hidden=false;state='play';last=performance.now()},sv.boss?300:1800)}},30)))}
 function enterKuni(key){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.resume()}catch(e){}
  const KD=KuniMap.DEFS[key],lvl=KuniMap.ORDER.indexOf(key),I=save.items,seed=hashSeed(todaySeed(),save.board,lvl+1);
  run={mode:'field',kuni:key,seed,star:1,mult:(save.fortune||1)*(om('kin')?1.1:1),stages:['k_'+key],i:0,fuda:[],busy:[],fushi:false,hitStage:false,picks:0,kc:0,done:false,over:false,endT:0,koban:0,
@@ -1409,7 +1429,7 @@ function enterKuni(key){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.res
   const cs=enemies.filter(e=>e.foe&&!e.F.air&&e.site&&!e.target&&!e.post);if(rarePool().length&&cs.length&&sr()<.5){const pool=rarePool();makeCarrier(cs[Math.floor(sr()*cs.length)],pool[Math.floor(sr()*pool.length)].id)}}
  setWeather(KD.time==='rain'?'rain':KD.snow?'snow':null);if(KD.time==='mist'){scene.fog.near=12}
  state='play';$('ov').hidden=true;$('dlg').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;$('cmp').hidden=false;last=performance.now();
- $('scr').textContent='';fieldGrass(true);banner(`${KD.name}　隠れ家に着いた`);setTimeout(()=>{if(kuni&&kuni.key===key&&state==='play')say(kuni.sv.boss?`${KD.name}はもう平定した。拠点を落として小判や術符を集められる。`:kuni.sv.done.length>=3?`結界は解けている。北の${KD.sub}で${KD.bossName}が待つ。`:`拠点を3つ落とすと、北の${KD.sub}を覆う結界が解ける（拠点 ${kuni.sv.done.length}/3）`)},2600);
+ $('scr').textContent='';fieldGrass(true);banner(`${KD.name}　隠れ家に着いた`);setTimeout(()=>{if(kuni&&kuni.key===key&&state==='play')say(kuni.sv.boss?`${KD.name}はもう平定した。拠点を落として小判や術符を集められる。`:kuni.sv.done.length>=3?`結界は解けている。北の${KD.sub}で${KD.bossName}が待つ。`:`拠点を3つ落とすと、北の${KD.sub}を覆う結界が解ける（拠点 ${kuni.sv.done.length}/3）。地図はメニューか上の方位から`)},2600);
  if(run.copy)openPick(false,'術符の写し：最初の術符を1つ選ぶ')}
 function siteOf(p,m=0){if(!kuni)return null;for(const s of kuni.sites)if(Math.hypot(p.x-s.si.x,p.z-s.si.z)<s.si.r+m)return s;return null}
 function siteObjMark(s){const si=s.si;if(s.objDone)return null;if(si.obj==='mitsu'&&s.scroll)return[s.scroll.p,'密'];if(si.obj==='kyushutsu'&&s.cage)return[s.cage.p.clone().add(new V(0,1.4,0)),'牢'];
@@ -1422,11 +1442,28 @@ function siteDone(s){if(s.done)return;s.done=true;s.escape=false;const first=s.f
  if(first&&n===3&&!kuni.sv.boss){kuni.castle.bar.visible=false;setTimeout(()=>{if(kuni)banner(`${kuni.def.sub}の結界が解けた！　北へ`)},2600)}
  burst(P.pos.clone().add(new V(0,1,0)),30,14);flash('fl',.6);if(!s.alarm)sealEv('nohit');
  openPick(false,`${s.si.name}を落とした${stealth?'（隠密）':''}　小判+${k}${first?'（初）':''}`)}
+// the story: only a few short lines (頭領's orders, the lords' words, the ending)
+const STORY={
+ pro:['六つの国に城主を置き、民から米も刀も取り上げている者がいる。自らを「天下人」と名乗る魔王だ。','閃の里の忍よ。国々に忍び込み、拠点を落として城の結界を解け。そして城主を討て。','まずは山の国。任務所の天下絵図から出陣せよ。'],
+ order:{yama:'山の国は鬼武者・岩鉄が砦で街道を塞いでいる。拠点を3つ落とし、城の結界を破れ。',
+  take:'竹の国の剣豪・刃風は、関所で旅人を斬っているという。夕暮れの竹林に紛れて行け。',
+  mizu:'湖の国では水軍が舟を押さえ、里に米が届かぬ。雨音がおぬしの足音を消してくれよう。',
+  kiri:'霧の国の山には天狗が棲む。空からも見張られていると思え。',
+  yuki:'雪の国の城主は雪女。夜の雪原は冷える。長居は無用だ。',
+  miyako:'ついに都だ。魔王・天下人を討ち、この国々に泰平を。'},
+ hi:{oni:'小さき忍よ。この岩鉄の金棒で砕けぬものはない！',ken:'風より疾い刃、見せてやろう。',sui:'湖はわしの庭よ。沈むがいい！',tengu:'人の子が、空で天狗に勝てると思うてか。',yuki:'凍えて眠りなさい。……永遠に。',maou:'よくぞ来た、閃の忍。天下は余のものだ。'},
+ bye:{oni:'ぐぬ……山が……軽い……',ken:'見事……拙者の刃より、疾い……',sui:'渦が……止まる……',tengu:'空を……奪われたか……',yuki:'あたたかい……これが、春……',maou:'天下は……誰のものでもない、か……'},
+ end:['魔王は倒れ、六つの国の城門が開いた。','奪われた米は民のもとへ、刀は鍬に打ち直された。','閃の里の忍の名を知る者はいない。それでよい。忍とは、そういうものだ。']};
+if(!save.story)save.story={};
+function showEnding(){save.story.end=true;saveNow();storyDlg('天下泰平',[...STORY.end,`頭領「よくやった。${save.st.clears}度の任務、${(save.kuni.lords||0)}人の城主……見事であった。これからは好きに腕を磨くがよい」`,'— 閃駆　おわり —'])}
+// the chief's word: the prologue, then the order for the land to go next
+function chiefWord(){if(save.story.end)return'天下は静かになった。だが忍の腕は磨かねば錆びる。国々の拠点はまた敵が戻っている。';const nx=KuniMap.ORDER.find(k=>kuOpen(k)&&!(save.kuni[k]||{}).boss);return nx?STORY.order[nx]:STORY.pro[2]}
+function storyDlg(title,lines,after){openDlg(title,'',[...lines.map(t=>({name:'',desc:t})),{name:'',desc:'',btn:'承知',hot:true,fn:()=>{closeDlg();after&&after()}}])}
 // the castle lord (城主): appears when you step into the courtyard
-const BOSSA={oni:{hp:60,atk:['slam','sweep','charge'],spd:5},ken:{hp:56,atk:['dash','sweep','dash2'],spd:7},sui:{hp:64,atk:['sweep','geyser','charge'],spd:5},tengu:{hp:58,atk:['fly','gust','dive'],spd:6,flier:1},yuki:{hp:62,atk:['ice','fly','sweep'],spd:5,flier:1},maou:{hp:90,atk:['slam','dash','fire','summon'],spd:6}};
+const BOSSA={oni:{hp:46,atk:['slam','sweep','charge'],spd:5},ken:{hp:50,atk:['dash','sweep','dash2'],spd:7},sui:{hp:54,atk:['sweep','geyser','charge'],spd:5},tengu:{hp:52,atk:['fly','gust','dive'],spd:6,flier:1},yuki:{hp:56,atk:['ice','fly','sweep'],spd:5,flier:1},maou:{hp:80,atk:['slam','dash','fire','summon'],spd:6}};
 function spawnLord(){const C=kuni.info.castle,KD=kuni.def,B=BOSSA[KD.boss],rig=Foes.build('boss',KD.boss),g=rig.root;scene.add(g);const ar=new V(...C.arena);
- const hp=Math.round(B.hp*(1+kuni.lv*.3));const e={foe:true,lord:true,boss:true,type:'lord',F:{lord:1,name:KD.bossName},B,rig,g,feet:ar.clone().add(new V(0,0,10)),pos:new V(),home:ar.clone(),r:2.2*(rig.scale||2)/2,hp,max:hp,aware:true,sus:1,yaw:Math.PI,stun:0,sleep:false,lost:0,t:0,cd:2.5,fl:0,dead:false,st:'idle',at:0,vy:0,ai:0,phase:1,ring:new THREE.Object3D(),site:kuni.castle};
- e.pos.copy(e.feet).add(new V(0,2,0));g.position.copy(e.feet);enemies.push(e);kuni.boss=e;banner(`${KD.bossName}　見参！`);shake=.8;sfx('boom');ringFX(e.pos,8,0xffd24a);return e}
+ const hp=Math.round(B.hp*(1+kuni.lv*.25));const e={foe:true,lord:true,boss:true,type:'lord',F:{lord:1,name:KD.bossName},B,rig,g,feet:ar.clone().add(new V(0,0,10)),pos:new V(),home:ar.clone(),r:2.2*(rig.scale||2)/2,hp,max:hp,aware:true,sus:1,yaw:Math.PI,stun:0,sleep:false,lost:0,t:0,cd:2.5,fl:0,dead:false,st:'idle',at:0,vy:0,ai:0,phase:1,ring:new THREE.Object3D(),site:kuni.castle};
+ e.pos.copy(e.feet).add(new V(0,2,0));g.position.copy(e.feet);enemies.push(e);kuni.boss=e;banner(`${KD.bossName}　見参！`);say(`${KD.bossName}「${STORY.hi[KD.boss]}」`);shake=.8;sfx('boom');ringFX(e.pos,8,0xffd24a);return e}
 function updLord(e,dt,pc){const B=e.B,F=e.feet,toP=pc.clone().sub(e.pos),hz=new V(toP.x,0,toP.z),hd=hz.length();if(hd>1e-4)hz.divideScalar(hd);const sc=e.rig.scale||2;
  e.t+=dt;e.fl=Math.max(0,e.fl-dt*6);for(const m of e.rig.mats)m.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);
  if(e.hp<e.max*.5&&e.phase===1){e.phase=2;banner(`${e.F.name}が本気を出した！`);e.cd=.5;shake=.6;ringFX(e.pos,10,0xff4a2a);for(let k=0;k<2+kuni.lv;k++){const a=k*2.4;spawnFoe(B.flier?'shiki':k%2?'samu':'ashi',e.home.x+Math.cos(a)*14,foeGround(e.home.x+Math.cos(a)*14,e.home.z+Math.sin(a)*14,e.home.y+3),e.home.z+Math.sin(a)*14,B.flier?{center:e.home.clone().add(new V(0,10,0)),R:12}:{}).aware=true}}
@@ -1458,7 +1495,7 @@ function bossAct(e,a,hz,hd){const p=e.feet.clone(),sc=e.rig.scale||2,pc=P.pos.cl
  else if(a==='gust'){for(const s of[-.5,-.25,0,.25,.5]){const d=hz.clone().applyAxisAngle(UP,s);shoot(e.pos.clone(),e.pos.clone().addScaledVector(d,20),'shuri',24,0)}ringFX(e.pos,6,0xc8ffe0)}
  else if(a==='fire'){for(let k=0;k<3;k++)setTimeout(()=>{if(e.dead||state!=='play')return;for(const s of[-.4,-.2,0,.2,.4]){const d=new V(P.pos.x-e.pos.x,P.pos.y+.9-e.pos.y,P.pos.z-e.pos.z).normalize().applyAxisAngle(UP,s);shoot(e.pos.clone(),e.pos.clone().addScaledVector(d,20),'orb',17,0)}},k*300)}
  else if(a==='summon'){for(let k=0;k<3;k++){const q=e.home.clone().add(new V((Math.random()-.5)*30,0,(Math.random()-.5)*20));spawnFoe(k%2?'shino':'samu',q.x,foeGround(q.x,q.z,q.y+3),q.z,{}).aware=true;burst(q.clone().add(new V(0,1,0)),12,8)}}}
-function lordDown(e){const K=kuni,KD=K.def,first=!K.sv.boss;K.lordDone=true;banner(`${KD.bossName}を討ち取った！　${KD.name}平定`);shake=1.2;flash('fl',1);
+function lordDown(e){const K=kuni,KD=K.def,first=!K.sv.boss;K.lordDone=true;banner(`${KD.bossName}を討ち取った！　${KD.name}平定`);say(`${KD.bossName}「${STORY.bye[KD.boss]}」`);shake=1.2;flash('fl',1);
  for(const o of enemies)if(!o.dead&&o.site===K.castle)kill(o);run.koban+=first?300+100*K.lv:120+40*K.lv;
  if(first){K.sv.boss=true;const nx=KuniMap.ORDER[K.lv+1];if(nx&&!save.kuni.open.includes(nx))save.kuni.open.push(nx);save.kuni.lords=(save.kuni.lords||0)+1;const pool=rarePool();if(pool.length)setTimeout(()=>learn(pool[Math.floor(Math.random()*pool.length)].id,`${KD.bossName}の秘伝を得た！`),2500);saveNow()}
  else if(Math.random()<.4)setTimeout(()=>sealGet(),2500);
@@ -1467,6 +1504,7 @@ function fieldEnd(how){const R=run,K=kuni,k=Math.round(R.koban*R.mult);save.koba
  const sc=fudaNames()||'なし',t=fmtT(playT),KD=K.def;setWeather(null);
  $('pick').hidden=true;enterHub();openDlg(how==='win'?`${KD.name}を平定した！`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',KD.name,[
   {name:`落とした拠点 ${R.sites}`,desc:`時間 ${t}　得点 ${score.toLocaleString()}　平定までの拠点 ${Math.min(3,K.sv.done.length)}/3${K.sv.boss?'（平定済み）':''}`},{name:`小判 +${fmtK(k)}`,desc:`稼ぎ ${fmtK(R.koban)}　×${+R.mult.toFixed(2)}（おみくじ・お守り）`},{name:'取った術符',desc:sc},
+  ...(how==='win'&&K.key==='miyako'&&!save.story.end?[{name:'天下泰平',desc:'六つの国すべてを平定した',btn:'見る',hot:true,fn:showEnding}]:[]),
   ...(how==='win'&&KuniMap.ORDER[K.lv+1]?[{name:`新しい国が開いた：${KuniMap.DEFS[KuniMap.ORDER[K.lv+1]].name}`,desc:'任務所の天下絵図から行ける。帯が伸び、鍛冶屋で一段上まで鍛えられるようになった'}]:[])],'')}
 // every frame in a land
 function fieldTick(dt,rdt){const K=kuni;if(!K)return;K.t+=dt;fieldGrass();updCorpses(dt);
@@ -1502,12 +1540,15 @@ function pileHit(s,p,n){if(p.burnt)return;p.hp-=n;burst(p.p,8,6);sfx('hit');if(p
   ringFX(p.p,4,0xff6a1a);burst(p.p,24,12);noiseAt(p.p,22);const left=s.piles.filter(q=>!q.burnt).length;if(left)banner(`兵糧に火を放った（残り${left}）`);else objDone(s,'兵糧を焼き払った！')}}
 function fieldPotHit(c,r){if(!kuni)return;for(const s of kuni.sites){if(s.si.obj!=='yakiuchi'||s.objDone)continue;for(const p of s.piles)if(!p.burnt&&p.p.distanceTo(c)<r+1.8)pileHit(s,p,r>3?3:1)}}
 // compass across the top: directions, bases (red = still held, gold = fallen), the castle
-function updCompass(){const box=$('cmp');if(!kuni){box.hidden=true;return}const W=box.clientWidth||300;let html='';const yw=yaw;
- const put=(a,txt,cls)=>{let d=a-yw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1.25)return;const x=W/2-d/1.25*W/2;html+=`<i class="${cls}" style="left:${x.toFixed(0)}px">${txt}</i>`};
- [['北',0],['東',-Math.PI/2],['南',Math.PI],['西',Math.PI/2]].forEach(([t,a])=>put(a,t,'dir'));
- for(const s of kuni.sites){const a=Math.atan2(s.si.x-P.pos.x,s.si.z-P.pos.z),d=Math.hypot(s.si.x-P.pos.x,s.si.z-P.pos.z);put(a,KMARK[s.si.kind]+(Math.abs(Math.atan2(Math.sin(a-yw),Math.cos(a-yw)))<.35?`<b>${Math.round(d)}</b>`:''),s.done?'done':kuni.sv.done.includes(s.si.id)?'old':'foe')}
- {const C=kuni.info.castle,a=Math.atan2(C.x-P.pos.x,C.z-P.pos.z);put(a,'城'+(Math.abs(Math.atan2(Math.sin(a-yw),Math.cos(a-yw)))<.35?`<b>${Math.round(Math.hypot(C.x-P.pos.x,C.z-P.pos.z))}</b>`:''),kuni.castle.bar.visible?'lock':'foe')}
- {const h=kuni.info.home;put(Math.atan2(h[0]-P.pos.x,h[2]-P.pos.z),'家','home')}
+function updCompass(){const box=$('cmp');if(!kuni){box.hidden=true;return}const W=box.clientWidth||300;const yw=yaw,its=[];
+ // items: [angle, text, class, priority(lower first), distance]; overlapping labels give way to closer/more important ones
+ const put=(a,txt,cls,pr,d)=>{let da=a-yw;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>1.25)return;its.push({x:W/2-da/1.25*W/2,txt:txt+(d!=null&&Math.abs(da)<.35?`<b>${Math.round(d)}</b>`:''),cls,pr})};
+ for(const s of kuni.sites){const dx=s.si.x-P.pos.x,dz=s.si.z-P.pos.z,d=Math.hypot(dx,dz);if(d<s.si.r*.6)continue;put(Math.atan2(dx,dz),KMARK[s.si.kind],s.done?'done':kuni.sv.done.includes(s.si.id)?'old':'foe',s.done?2000+d:d,d)}
+ {const C=kuni.info.castle,dx=C.x-P.pos.x,dz=C.z-P.pos.z,d=Math.hypot(dx,dz);if(d>40)put(Math.atan2(dx,dz),'城',kuni.castle.bar.visible?'lock':'foe',kuni.castle.bar.visible?1500:-1,d)}
+ {const h=kuni.info.home,dx=h[0]-P.pos.x,dz=h[2]-P.pos.z,d=Math.hypot(dx,dz);if(d>25)put(Math.atan2(dx,dz),'家','home',2500,d)}
+ [['北',0],['東',-Math.PI/2],['南',Math.PI],['西',Math.PI/2]].forEach(([t,a])=>put(a,t,'dir',3000));
+ its.sort((a,b)=>a.pr-b.pr);const got=[];let html='';
+ for(const it of its){if(got.some(x=>Math.abs(x-it.x)<(it.txt.length>3?26:16)))continue;got.push(it.x);html+=`<i class="${it.cls}" style="left:${it.x.toFixed(0)}px">${it.txt}</i>`}
  if(box._h!==html){box.innerHTML=html;box._h=html}}
 // the map of the land (menu → 地図)
 function panelMap(){if(!kuni)return;const T=TER,N=T.N,c=document.createElement('canvas'),S=2;c.width=c.height=N*S;const g=c.getContext('2d'),im=g.createImageData(N*S,N*S);

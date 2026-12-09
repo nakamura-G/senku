@@ -384,6 +384,32 @@
 
     // ---- trees, rocks, a few roadside things
     const flats = [...L.sites.map(s => [s.x, s.z, s.r + 6]), [L.castle.x, L.castle.z, L.castle.r + 10], [L.spawn.x, L.spawn.z, L.spawn.r + 6]];
+    // the castle town (都): rows of houses along the roads, a lantern here and there
+    if (def.town) {
+      const hs = [];
+      for (const rd of L.roads) for (let i = 3; i < rd.length - 3; i++) {
+        const [x, z] = rd[i], [x2, z2] = rd[i + 1], l = Math.hypot(x2 - x, z2 - z) || 1, nx = -(z2 - z) / l, nzz = (x2 - x) / l;
+        for (const sg of [-1, 1]) {
+          if (r() < .15) continue;
+          for (const back of [0, 1]) { if (back && r() < .45) continue;
+          const w = 6 + r() * 4, d = 6 + r() * 3, off = 5.5 + Math.max(w, d) / 2 + back * 13, hx = x + nx * sg * off, hz = z + nzz * sg * off;
+          if (Math.abs(hx) > PLAY - 20 || Math.abs(hz) > PLAY - 20) continue;
+          const y = TH(hx, hz), lo = minH(hx - w / 2, hx + w / 2, hz - d / 2, hz + d / 2), hi = Math.max(TH(hx - w / 2, hz - d / 2), TH(hx + w / 2, hz - d / 2), TH(hx - w / 2, hz + d / 2), TH(hx + w / 2, hz + d / 2));
+          if (lo < .6 || hi - lo > 3.2) continue;
+          if (flats.some(f => Math.hypot(hx - f[0], hz - f[1]) < f[2] + Math.max(w, d) / 2)) continue;
+          if (roadD(hx, hz) < Math.max(w, d) / 2 + 3) continue;
+          if (hs.some(h => Math.abs(h[0] - hx) < (h[2] + w) / 2 + 2 && Math.abs(h[1] - hz) < (h[3] + d) / 2 + 2)) continue;
+          if (L.river && polyDist(hx, hz, L.river) < 14) continue;
+          hs.push([hx, hz, w, d]);
+          const big = r() < .2;
+          house(hx, y, hz, w, d, big ? 4.2 : 3.4, { second: big, lit: r() < .5, wall: r() < .3 ? 'wood' : 'plaster' });
+          if (r() < .35) { const lx = hx + (r() < .5 ? -1 : 1) * (w / 2 + .5), lz = hz + d / 2 + .4; D(G.box, M.paper, lx, y + 2.6, lz, 0, .45, .7, .45, false); info.fires.push([lx, y + 2.6, lz, 1]); }
+          }
+        }
+      }
+      for (const h of hs) flats.push([h[0], h[1], Math.max(h[2], h[3]) / 2 + 2]);
+      info.town = hs.length;
+    }
     const nz = L.nz; let placed = 0;
     for (let t = 0; t < def.treeN * 5 && placed < def.treeN; t++) {
       const x = (r() * 2 - 1) * (PLAY + 14), z = (r() * 2 - 1) * (PLAY + 14), y = TH(x, z);

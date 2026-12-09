@@ -18,7 +18,7 @@
     for (const g of list) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); col.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; g.dispose(); }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setAttribute('normal', new T3.BufferAttribute(nor, 3)); g.setAttribute('color', new T3.BufferAttribute(col, 3)); g.computeBoundingSphere(); return g;
   }
-  const BOX = new T3.BoxGeometry(1, 1, 1), CYL = new T3.CylinderGeometry(.5, .5, 1, 8), CYLT = new T3.CylinderGeometry(.42, .5, 1, 8), CONE = new T3.ConeGeometry(.5, 1, 10), BALL = new T3.SphereGeometry(.5, 10, 8), BALLH = new T3.SphereGeometry(.5, 10, 6, 0, TAU, 0, Math.PI / 2), TOR = new T3.TorusGeometry(.5, .06, 5, 14, Math.PI), DISC = new T3.CylinderGeometry(.5, .5, .04, 12);
+  const BOX = new T3.BoxGeometry(1, 1, 1), CYL = new T3.CylinderGeometry(.5, .5, 1, 8), CYLT = new T3.CylinderGeometry(.42, .5, 1, 8), CONE = new T3.ConeGeometry(.5, 1, 10), BALL = new T3.SphereGeometry(.5, 10, 8), BALLH = new T3.SphereGeometry(.5, 10, 6, 0, TAU, 0, Math.PI / 2), TOR = new T3.TorusGeometry(.5, .06, 5, 14, Math.PI), BOW = new T3.TorusGeometry(.8, .028, 4, 16, Math.PI * .7).rotateZ(Math.PI * .15).translate(0, -.8, 0), DISC = new T3.CylinderGeometry(.5, .5, .04, 12);
   const SKIN = 0xe7c09a, DARK = 0x1c1f26, WHITE = 0xf0ece0, METAL = 0xb9c2cc, WOOD = 0x6a4a2e;
 
   // ---- looks per type
@@ -56,7 +56,7 @@
     const body = new T3.Mesh(merge(b), mat); body.castShadow = true; hips.add(body);
     // legs (hip pivot)
     const legs = []; for (const sg of [-1, 1]) { const piv = new T3.Group(); piv.position.set(sg * .12, 0, 0); hips.add(piv); const l = [];
-      P(l, CYLT, L.cloth2, 0, -.25, 0, .2, .5, .22); P(l, CYL, WHITE, 0, -.66, 0, .13, .34, .13); P(l, BOX, DARK, 0, -.87, .04, .13, .08, .24);
+      P(l, CYLT, L.cloth2, 0, -.25, 0, .2, .5, .22); P(l, CYL, L.kyahan || 0x3a3630, 0, -.66, 0, .13, .34, .13); P(l, CYL, WHITE, 0, -.53, 0, .135, .04, .135); P(l, BOX, DARK, 0, -.87, .04, .13, .08, .24);
       const m = new T3.Mesh(merge(l), mat); m.castShadow = true; piv.add(m); piv.scale.y = s; legs.push(piv); }
     // arms (shoulder pivot); the weapon is part of the right arm
     const arms = []; for (const sg of [-1, 1]) { const piv = new T3.Group(); piv.position.set(sg * .3 * slim, .52, 0); hips.add(piv); const a = [];
@@ -69,7 +69,7 @@
     else if (L.wep === 'lantern') { P(w, CYL, WOOD, 0, .35, 0, .035, .8, .035); }
     if (w.length) { const m = new T3.Mesh(merge(w), mat); m.castShadow = true; hand.add(m); }
     const handL = new T3.Group(); handL.position.y = -.6; arms[0].add(handL);
-    if (L.wep === 'bow') { P(wl, TOR, WOOD, 0, 0, .05, 1.5, 1.5, 1.5, 0, -Math.PI / 2, -Math.PI / 2); P(wl, CYL, WHITE, 0, 0, .05, .012, 1.48, .012); }
+    if (L.wep === 'bow') { P(wl, BOW, 0x5a2a1a, 0, 0, .05, 1, 1, 1, 0, -Math.PI / 2, -Math.PI / 2); P(wl, CYL, WHITE, 0, 0, -.39, .012, 1.43, .012); }
     if (L.wep === 'tanto2') { P(wl, BOX, METAL, 0, .4, 0, .03, .45, .07); }
     if (wl.length) { const m = new T3.Mesh(merge(wl), mat); m.castShadow = true; handL.add(m); }
     let lamp = null;
