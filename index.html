@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、敵の方へ少し曲がって飛び、貫通。1枚2ダメージ）／鎖鎌（鎌は手に持ったまま、鎖の先の分銅を投げる。当たった敵に鎖を巻きつけて引き寄せ、鎌で斬る。投を押している間は分銅を頭上で振り回し、近くの敵を打つ）／吹き矢（気づかれずに眠らせる）／煙玉（煙の中は敵から見えない）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.32</p></div>
+</div><p id="ver">Ver 0.33</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -972,9 +972,11 @@ $('go').addEventListener('click',()=>enterHub());$('bTalk').addEventListener('po
 
 // ---- save (端末内): 小判, 鍛冶の強化, 持ち物, 隠し小判, 記録
 const SAVE_KEY='senku-save';
-const save={story:{},koban:0,up:{kunai:0,blade:0,armor:0,bomb:0},items:{doll:0,copy:0,dango:0},coins:[],st:{runs:0,clears:0,best:0,dojo:0,earned:0},board:0,omikuji:'',fortune:1,fname:'',onsen:false,req:{},course:{},looks:[],omamori:[],maki:{own:[],eq:[],seal:[]},weap:['kunai','hook','shuri','kama'],kuni:{open:[],lords:0}};
+const save={pend:0,story:{},koban:0,up:{kunai:0,blade:0,armor:0,bomb:0},items:{doll:0,copy:0,dango:0},coins:[],st:{runs:0,clears:0,best:0,dojo:0,earned:0},board:0,omikuji:'',fortune:1,fname:'',onsen:false,req:{},course:{},looks:[],omamori:[],maki:{own:[],eq:[],seal:[]},weap:['kunai','hook','shuri','kama'],kuni:{open:[],lords:0}};
 try{const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o)for(const k in save){if(o[k]===undefined)continue;if(save[k]&&typeof save[k]==='object'&&!Array.isArray(save[k]))Object.assign(save[k],o[k]);else save[k]=o[k]}}catch(_){}
-function saveNow(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(_){}}
+function saveNow(){if(run&&run.mode==='field'&&!run.ended)save.pend=Math.round(run.koban*run.mult);try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(_){}}
+// a trip cut short (the app was closed in a land): what you had earned there is kept and handed over next time
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&run&&run.mode==='field')saveNow()});
 function upg(k){return save.up[k]||0}
 function applyUpgrades(){K_RANGE=50+upg('kunai')*6;WEAP[0].range=WEAP[1].range=K_RANGE;P.hpMax=10+upg('armor')*2+(run&&run.onsen?2:0)+(om('ken')?1:0)+(mk('gouken')?3:0)}
 const fmtK=n=>Math.round(n).toLocaleString();
@@ -1135,7 +1137,7 @@ function oob(){const L=TER?KuniMap.PLAY+3:run?ARENA:170,p=P.pos;
 function leaveKuni(){kuni=null;if(fgrass)fgrass.forEach(m=>m.visible=false);setWeather(null);$('cmp').hidden=true;corpses.length=0}
 function enterHub(show=true){leaveKuni();run=null;SC={};dojo=null;course=null;clearActors();applyTheme(THEMES.sato);const info=buildHub();resetPlayer();P.pos.set(...info.spawn);yaw=info.spawnYaw;
  applyUpgrades();P.hp=P.hpMax;$('scr').textContent='';$('bbw').hidden=true;$('exk').hidden=true;
- if(show){initAudio();try{ac&&ac.resume()}catch(e){}state='play';$('ov').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;last=performance.now();banner('閃の里');if(!save.story.pro){save.story.pro=1;saveNow();setTimeout(()=>{if(state==='play'&&!run)storyDlg('頭領',STORY.pro.map(t=>'頭領「'+t+'」'))},1400)}}}
+ if(show){initAudio();try{ac&&ac.resume()}catch(e){}state='play';$('ov').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;last=performance.now();banner('閃の里');if(save.pend>0){const k=save.pend;save.pend=0;save.koban+=k;save.st.earned+=k;saveNow();setTimeout(()=>say(`前回、国で稼いだ小判 ${fmtK(k)} を受け取った`),1800)}if(!save.story.pro){save.story.pro=1;saveNow();setTimeout(()=>{if(state==='play'&&!run)storyDlg('頭領',STORY.pro.map(t=>'頭領「'+t+'」'))},1400)}}}
 function say(t){const e=$('say');e.textContent=t;e.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>e.style.opacity=0,4200)}
 function hubTick(dt,rdt){const h=hub;if(!h)return;h.t+=rdt;
  for(const w of h.walkers){const g=w.g;if(w.wait>0){w.wait-=dt;continue}const p=w.pts[w.k],tx=p[0],tz=p[1],dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);
@@ -1164,7 +1166,7 @@ function hubTick(dt,rdt){const h=hub;if(!h)return;h.t+=rdt;
  talkSpot=best;const tb=$('bTalk');tb.hidden=!best||!P.onGround&&P.water!=='swim';if(best)tb.textContent='話す　'+best.label;
  $('wv').textContent=course?`${course.c.name} ${course.t.toFixed(1)}秒　輪 ${course.i}/${course.ms.length}`:dojo?`的当て ${dojo.t.toFixed(1)}秒　残り${enemies.filter(e=>!e.dead).length}`:`閃の里　小判 ${fmtK(save.koban)}`}
 function talk(){if(state!=='play'||!talkSpot)return;if(run&&talkSpot.kind!=='home')return;const s=talkSpot;releaseInputs();sfx('throw');
- if(s.kind==='home'){openDlg('隠れ家',`${kuni.def.name}　稼ぎ 小判${fmtK(run.koban)}　落とした拠点 ${run.sites}`,[{name:'里へ帰る',desc:'稼いだ小判を持って帰る（術符はここまで）',btn:'帰る',hot:true,fn:()=>{closeDlg();fieldEnd('home')}},{name:'まだ残る',desc:'',btn:'戻る',fn:closeDlg}]);return}
+ if(s.kind==='home'){openDlg('隠れ家',`${kuni.def.name}　稼ぎ 小判${fmtK(run.koban)}　落とした拠点 ${run.sites}`,[{name:'里へ帰る',desc:'稼いだ小判を持って帰る（術符はここまで）',btn:'帰る',hot:true,fn:()=>{closeDlg();fieldEnd('home')}},{name:'焚き火で休む',desc:P.hp<P.hpMax?`体力を全快する（${P.hp}/${P.hpMax}）。休むと、落とした拠点以外の敵の警戒も解ける`:'体力は満ちている',btn:'休む',off:P.hp>=P.hpMax,fn:()=>{P.hp=P.hpMax;for(const e of enemies)if(e.foe&&!e.lord&&!e.dead&&e.aware){e.aware=false;e.sus=0;e.st='idle'}for(const st of kuni.sites)st.alarm=false;ringFX(P.pos.clone().add(new V(0,1,0)),3,0x7dff9a);sfx('warp');closeDlg();say('焚き火で一息ついた。体力が戻った')}},{name:'まだ残る',desc:'',btn:'戻る',fn:closeDlg}]);return}
  if(s.kind==='walker'){say(TIPS[tipI++%TIPS.length]);return}
  if(s.kind==='gacha'){panelGacha();return}
  if(s.kind==='tip'){say('屋台の主「'+s.line+'」');return}if(s.kind==='req'){panelReq(s);return}if(s.kind==='course'){panelCourse(s);return}
@@ -1445,7 +1447,7 @@ function siteDone(s){if(s.done)return;s.done=true;s.escape=false;const first=s.f
  let k=40+15*lv;if(stealth)k=Math.round(k*1.5);if(first)k+=100;run.koban+=k;run.sites++;s.flag.visible=true;
  if(first){kuni.sv.done.push(s.si.id);saveNow()}const n=kuni.sv.done.length;
  if(first&&n===3&&!kuni.sv.boss){kuni.castle.bar.visible=false;setTimeout(()=>{if(kuni)banner(`${kuni.def.sub}の結界が解けた！　北へ`)},2600)}
- burst(P.pos.clone().add(new V(0,1,0)),30,14);flash('fl',.6);if(!s.alarm)sealEv('nohit');
+ burst(P.pos.clone().add(new V(0,1,0)),30,14);flash('fl',.6);if(!s.alarm)sealEv('nohit');P.hp=Math.min(P.hpMax,P.hp+3);
  openPick(false,`${s.si.name}を落とした${stealth?'（隠密）':''}　小判+${k}${first?'（初）':''}`)}
 // the story: only a few short lines (頭領's orders, the lords' words, the ending)
 const STORY={
@@ -1505,7 +1507,7 @@ function lordDown(e){const K=kuni,KD=K.def,first=!K.sv.boss;K.lordDone=true;bann
  if(first){K.sv.boss=true;const nx=KuniMap.ORDER[K.lv+1];if(nx&&!save.kuni.open.includes(nx))save.kuni.open.push(nx);save.kuni.lords=(save.kuni.lords||0)+1;const pool=rarePool();if(pool.length)setTimeout(()=>learn(pool[Math.floor(Math.random()*pool.length)].id,`${KD.bossName}の秘伝を得た！`),2500);saveNow()}
  else if(Math.random()<.4)setTimeout(()=>sealGet(),2500);
  run.done=true;run.endT=6.5}
-function fieldEnd(how){const R=run,K=kuni,k=Math.round(R.koban*R.mult);save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
+function fieldEnd(how){const R=run,K=kuni,k=Math.round(R.koban*R.mult);R.ended=true;save.pend=0;save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
  const sc=fudaNames()||'なし',t=fmtT(playT),KD=K.def;setWeather(null);
  $('pick').hidden=true;enterHub();openDlg(how==='win'?`${KD.name}を平定した！`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',KD.name,[
   {name:`落とした拠点 ${R.sites}`,desc:`時間 ${t}　得点 ${score.toLocaleString()}　平定までの拠点 ${Math.min(3,K.sv.done.length)}/3${K.sv.boss?'（平定済み）':''}`},{name:`小判 +${fmtK(k)}`,desc:`稼ぎ ${fmtK(R.koban)}　×${+R.mult.toFixed(2)}（おみくじ・お守り）`},{name:'取った術符',desc:sc},
@@ -1534,7 +1536,7 @@ function fieldTick(dt,rdt){const K=kuni;if(!K)return;K.t+=dt;fieldGrass();updCor
  // coins
  for(let i=K.coins.length-1;i>=0;i--){const c=K.coins[i];c.g.rotation.y+=dt*2.5;if(c.g.position.distanceTo(pc)<2.3){scene.remove(c.g);K.coins.splice(i,1);K.sv.coins.push(c.i);save.koban+=30;save.st.earned+=30;saveNow();burst(c.g.position,20,12);ringFX(c.g.position,3,0xffd24a);sfx('warp');banner(`隠し小判 ${K.sv.coins.length}/${K.info.coins.length}　+30`)}}
  // the hideout: talk to go home
- {const h=K.info.home,dh=Math.hypot(P.pos.x-h[0],P.pos.z-h[2]);talkSpot=dh<4&&Math.abs(P.pos.y-h[1])<3?{kind:'home',label:'里へ帰る'}:null;const tb=$('bTalk');tb.hidden=!talkSpot||!P.onGround;if(talkSpot)tb.textContent='話す　'+talkSpot.label}
+ {const h=K.info.home,dh=Math.hypot(P.pos.x-h[0],P.pos.z-h[2]);talkSpot=dh<7&&Math.abs(P.pos.y-h[1])<3?{kind:'home',label:'隠れ家（休む・帰る）'}:null;const tb=$('bTalk');tb.hidden=!talkSpot||!P.onGround;if(talkSpot)tb.textContent='話す　'+talkSpot.label}
  // the mark: the current objective (inside a base) / escape / the castle
  {const s=siteOf(P.pos,60);let m=null;if(s&&!s.done){if(s.escape)m=null;else m=siteObjMark(s)}
   if(!m&&K.boss&&!K.boss.dead)m=null;if(m)markAt(m[0].clone().add(new V(0,1.2,0)),m[1]);else if(!sealO)$('exk').hidden=true}
