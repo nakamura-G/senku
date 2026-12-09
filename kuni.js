@@ -284,8 +284,8 @@
         { const kx = x - 9, kz = z - 6, kw = 8, kd = 7, kh = 5;
           box(kx - kw / 2, kx + kw / 2, y - .5, y + kh, kz + kd / 2 - .6, kz + kd / 2, 'plaster'); box(kx - kw / 2, kx - kw / 2 + .6, y - .5, y + kh, kz - kd / 2, kz + kd / 2, 'plaster'); box(kx + kw / 2 - .6, kx + kw / 2, y - .5, y + kh, kz - kd / 2, kz + kd / 2, 'plaster');
           box(kx - kw / 2, kx - 1.3, y - .5, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster'); box(kx + 1.3, kx + kw / 2, y - .5, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster'); box(kx - 1.3, kx + 1.3, y + 3, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster');
-          D(G.box, M.roofDark, kx, y + .5, kz, 0, kw + .1, 1, kd + .1); roof(kx, y + kh, kz, kw, kd, 2, 'roof');
-          si.scroll = [kx, y + .9, kz + 1]; }
+          D(G.box, M.wood, kx, y + .04, kz, 0, kw - 1, .08, kd - 1); D(G.box, M.wood, kx, y + .45, kz + 1, 0, 1.4, .9, .9); roof(kx, y + kh, kz, kw, kd, 2, 'roof');
+          si.scroll = [kx, y + 1.25, kz + 1]; }
         fire(x + 2, y, z - 4); nobori(x - 4, y, z - hs + 2); nobori(x + 4, y, z - hs + 2); for (let k = 0; k < 4; k++) { const [bx, bz] = spot(1.6, R * .6); barrels(bx, y, bz); }
         for (let k = 0; k < 6; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
         { const [gx, gz] = spot(); addG('samu', gx, gz, { leader: true }); }
