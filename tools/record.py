@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 from _common import ROOT, launch, serve
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 steps = json.load(open(sys.argv[1])); out = sys.argv[2]
-W, H = (int(x) for x in (sys.argv[3] if len(sys.argv) > 3 else '844x390').split('x')); SC = float(sys.argv[4]) if len(sys.argv) > 4 else 1.5
+W, H = (int(x) for x in (sys.argv[3] if len(sys.argv) > 3 else '844x390').split('x')); SC = float(sys.argv[4]) if len(sys.argv) > 4 else 1
 tmp = tempfile.mkdtemp(); site = os.path.join(tmp, 'site'); shutil.copytree(ROOT, site, ignore=shutil.ignore_patterns('.git', 'tools', 'docs'))
 # the same hooks as shot.py
 src = open(os.path.join(ROOT, 'tools', 'shot.py')).read()
@@ -55,6 +55,6 @@ with sync_playwright() as p:
 srv.shutdown()
 ow, oh = int(W * SC) // 2 * 2, int(H * SC) // 2 * 2
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(frames, '%05d.png'), '-vf', f'scale={ow}:{oh}',
-                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-preset', 'slow', '-movflags', '+faststart', out], check=True)
+                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', out], check=True)
 print('frames', n, '->', out, os.path.getsize(out) // 1024, 'KB')
 shutil.rmtree(tmp, ignore_errors=True)
