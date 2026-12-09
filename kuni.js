@@ -231,7 +231,7 @@
       else { D(G.box, M.wood, x, y + h - .6, z, 0, .7, .6, w + 1.6); roof(x, y + h, z, 2, w + 1, 1.2, 'roofDark'); }
     }
     function nobori(x, y, z, m = 'clothR') { D(G.cyl6, M.wood, x, y + 3, z, 0, .12, 6, .12, false); D(G.box, M[m], x + .45, y + 3.6, z, 0, .8, 3.4, .05, false); }
-    function fire(x, y, z) { D(G.cone7, M.wood, x, y + .4, z, 0, 1.4, .8, 1.4, false); D(G.cone7, M.glow, x, y + .9, z, 0, .9, 1.4, .9, false); info.fires.push([x, y + 1.2, z]); }
+    function fire(x, y, z) { D(G.cone7, M.wood, x, y + .4, z, 0, 1.4, .8, 1.4, false); info.fires.push([x, y + 1.2, z]); } // the flame itself is drawn (and can be put out) by the game
     function barrels(x, y, z) { box(x - .6, x + .6, y - .3, y + 1.2, z - .6, z + .6, 'wood'); D(G.cyl, M.wood, x, y + .6, z, 0, 1.1, 1.2, 1.1); }
     info.fires = [];
 
