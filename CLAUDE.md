@@ -46,6 +46,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `three.min.js` … three.js r128 を同梱（CDNなしでオフライン起動するため。差し替えない）。
 - `sw.js` … オフライン用。ページ本体はネット優先で `cache:'no-store'`、それ以外はキャッシュ優先。
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。
+- `docs/concept-for-ai.md` … 他のAIに相談するための説明（コンセプト・背景・仕様の理由）。プレイ動画は `docs/media/gameplay.mp4`（`tools/record.py` で撮る：時計を1/30秒ずつ進めて1コマずつ撮るので滑らか。台本はJSONの手順）。仕様が大きく変わったら更新する。
 - `tools/` … 上記のチェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
 ## 操作と仕様（現在 Ver 0.41）
