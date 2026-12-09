@@ -2,7 +2,7 @@
 // Updates: the page itself is always fetched fresh from the network (bypassing the
 // browser's HTTP cache) when online, and falls back to the cached copy offline.
 // Bump VERSION on every release so the new service worker installs and old caches are cleared.
-const VERSION = 'senku-v43';
+const VERSION = 'senku-v44';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
@@ -20,8 +20,11 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const save = (key, res) => { if (res && res.ok) { const c = res.clone(); caches.open(VERSION).then(x => x.put(key, c)); } return res; };
-  const url = new URL(e.request.url);
-  const isPage = e.request.mode === 'navigate' || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));
+  const url = new URL(e.request.url), root = new URL(self.registration.scope).pathname;
+  // Only the game's own files are handled here. Anything else (docs pages, the gameplay video, other sites)
+  // goes straight to the network untouched: Safari plays videos with Range requests, which must not be cached or rewritten.
+  if (url.origin !== location.origin || url.pathname.startsWith(root + 'docs/') || e.request.headers.has('range')) return;
+  const isPage = url.pathname === root || url.pathname === root + 'index.html';
   if (isPage) {
     // Network first, never from the HTTP cache, so a relaunch always gets the latest version.
     e.respondWith(fetch(e.request.url, {cache: 'no-store'})
