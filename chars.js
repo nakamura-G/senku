@@ -467,9 +467,11 @@
         // ninja run: at full speed the body leans far forward and both arms trail straight back
         const nr = sm(cl((st.spd - 6) / 5, 0, 1));
         if (nr > 0) {
-          const N = { spine: [.85, 0, 0], chest: [.25, -.08 * s, 0], neck: [-.52, 0, 0], head: [-.5, 0, 0], pelvis: [0, .12 * s, 0],
-            shL: [.8 + .05 * s, 0, .16], elL: [-.05, 0, 0], haL: [.5, 0, 0], shR: [.8 - .05 * s, 0, -.16], elR: [-.05, 0, 0], haR: [.5, 0, 0],
-            hipL: [-1.25 * s - .4, 0, .04], hipR: [1.25 * s - .4, 0, -.04] };
+          // straight back: the whole body tilts from the hips (pelvis), not a hunched spine; head up, arms straight back
+          const L = .78;
+          const N = { pelvis: [L, .1 * s, 0], spine: [.02, 0, 0], chest: [.04, -.06 * s, 0], neck: [-.38, 0, 0], head: [-.36, 0, 0],
+            shL: [1.12 + .04 * s, 0, .12], elL: [0, 0, 0], haL: [.25, 0, 0], shR: [1.12 - .04 * s, 0, -.12], elR: [0, 0, 0], haR: [.25, 0, 0],
+            hipL: [-1.15 * s - L - .2, 0, .04], hipR: [1.15 * s - L - .2, 0, -.04] };
           for (const n in N) for (let i = 0; i < 3; i++) p[n][i] = mix(p[n][i], N[n][i], nr);
           p.y -= .14 * nr;
         }

@@ -10,7 +10,7 @@ steps = json.loads(sys.argv[1]); W, H = (int(x) for x in (sys.argv[2] if len(sys
 tmp = tempfile.mkdtemp(); site = os.path.join(tmp, 'site'); shutil.copytree(ROOT, site, ignore=shutil.ignore_patterns('.git', 'tools'))
 f = os.path.join(site, 'index.html'); s = open(f).read()
 s = s.replace("const P={pos:new V()", "const P=window.__P={pos:new V()", 1).replace("let yaw=0,pitch=.12,", "let yaw=0,pitch=.12;window.__cam=v=>{yaw=v[0];pitch=v[1]};let ", 1)
-s = s.replace("let last=performance.now();", "window.__G={renderer,hurt,get kunais(){return kunais},buildStage,enterHub,startRun,talk,openDlg,closeDlg,get save(){return save},get hub(){return hub},get talkSpot(){return talkSpot},genLayout,checkStage,addBox,runEnd,THEMES,hashSeed,openPick,stageClear,kill,get run(){return run},get stageInfo(){return stageInfo},get boxes(){return boxes},get enemies(){return enemies},get state(){return state},get SC(){return SC},sealGet,makeCarrier,panelMaki,panelShop,damage,stunE,openPick,get sealO(){return sealO},sealEv};let last=performance.now();", 1)
+s = s.replace("let last=performance.now();", "window.__G={renderer,hurt,get kunais(){return kunais},buildStage,enterHub,startRun,talk,openDlg,closeDlg,get save(){return save},get hub(){return hub},get talkSpot(){return talkSpot},genLayout,checkStage,addBox,runEnd,THEMES,hashSeed,openPick,stageClear,kill,get run(){return run},get stageInfo(){return stageInfo},get boxes(){return boxes},get enemies(){return enemies},get state(){return state},get SC(){return SC},sealGet,makeCarrier,panelMaki,panelShop,damage,stunE,openPick,get sealO(){return sealO},sealEv,panelPrep,setW,get wi(){return wi}};let last=performance.now();", 1)
 open(f, 'w').write(s)
 srv = serve(site, 8792)
 with sync_playwright() as p:
