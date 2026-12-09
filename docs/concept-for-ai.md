@@ -4,7 +4,7 @@
 この資料は Ver 0.41（2026年12月）時点の内容です。
 
 - **遊べる場所**：https://nakamura-g.github.io/senku/ （iPhoneの横画面向け。PCのブラウザでもキーボードで動きます）
-- **プレイ動画**：[media/gameplay.mp4](media/gameplay.mp4)（約50秒。クナイの瞬間移動・空中戦・暗殺・滑空・術）
+- **プレイ動画**：[media/gameplay.mp4](media/gameplay.mp4)（約30秒・実時間の速さ。クナイの瞬間移動・空中戦・暗殺・滑空・術）
   動画を見られない場合は [media/gameplay-frames.jpg](media/gameplay-frames.jpg)（動画のコマを並べた画像）を見てください。
 - **ソース**：このリポジトリ（nakamura-G/senku）。開発の決まりは `CLAUDE.md`、案の一覧は `docs/ideas.md`、各テーマの設計メモは `docs/plan-*.md` にあります。
 
@@ -154,11 +154,11 @@
 
 ## 6. 動画について
 
-- [media/gameplay.mp4](media/gameplay.mp4) は、本物のゲームをヘッドレスブラウザで動かし、1/30秒ずつ時間を進めて撮ったものです（`tools/record.py`）。
+- [media/gameplay.mp4](media/gameplay.mp4) は、本物のゲームをヘッドレスブラウザで動かし、1/30秒ずつ時間を進めて撮ったものです（`tools/record.py`、台本は `tools/demo_scenario.json`：`python3 tools/record.py tools/demo_scenario.json docs/media/gameplay.mp4`、約15分）。
   - 画面の上に出ている黒い帯の説明文は、動画用に足したものです。
   - ボタンを押した操作は、キーボード操作で再現しています。
   - 無敵の設定で撮っています。
-- 内容（およそ50秒）：
+- 内容（約30秒）：
   1. 物見櫓の拠点を眺める
   2. 気づいていない敵にクナイ → 「印」→ 背後へワープ → 暗殺（2体）
   3. クナイを空中で止めてワープ、を続けて関所の上空へ
