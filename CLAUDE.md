@@ -47,7 +47,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。
 - `tools/` … 上記のチェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.35）
+## 操作と仕様（現在 Ver 0.36）
 
 画面：左側ドラッグ＝移動スティック、右側ドラッグ＝視点。右下にボタン群、右上「≡」でメニュー。
 
