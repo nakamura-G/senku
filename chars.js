@@ -521,6 +521,11 @@
         set('shL', -1.55 - 1.35 * s, 0, .3); set('elL', -.25 - .55 * Math.max(0, s), 0, 0); set('shR', -1.55 + 1.35 * s, 0, -.3); set('elR', -.25 - .55 * Math.max(0, -s), 0, 0);
         set('hipL', .28 * kk, 0, .05); set('knL', .22 + .22 * Math.max(0, kk), 0, 0); set('hipR', -.28 * kk, 0, -.05); set('knR', .22 + .22 * Math.max(0, -kk), 0, 0);
         set('anL', .55, 0, 0); set('anR', .55, 0, 0); set('neck', -.55, 0, 0); set('head', -.25, 0, 0);
+      } else if (m === 'crawl') {                                       // lying flat (the body is pitched face down by st.pitch); commando crawl while moving
+        const mv = cl((st.spd || 0) / 1.2, 0, 1), s = Math.sin(this.ph * .9) * mv, sL = Math.max(0, s), sR = Math.max(0, -s);
+        set('shL', -2.35 - .45 * s, 0, .55); set('elL', -1.15 + .5 * s, 0, 0); set('haL', .2, 0, 0); set('shR', -2.35 + .45 * s, 0, -.55); set('elR', -1.15 - .5 * s, 0, 0); set('haR', .2, 0, 0);
+        set('hipL', -.85 * sL + .05, 0, .12 + .55 * sL); set('knL', .15 + 1.5 * sL, 0, 0); set('anL', .5, 0, 0); set('hipR', -.85 * sR + .05, 0, -.12 - .55 * sR); set('knR', .15 + 1.5 * sR, 0, 0); set('anR', .5, 0, 0);
+        set('spine', -.05, .08 * s, 0); set('chest', -.05, 0, 0); set('neck', -.95, 0, 0); set('head', -.3, 0, 0); set('pelvis', 0, -.1 * s, 0); p.y = -.74;
       } else if (m === 'dash') {
         set('shL', -3.0, 0, .12); set('elL', 0, 0, 0); set('shR', -3.0, 0, -.12); set('elR', 0, 0, 0);
         set('hipL', .06, 0, .03); set('hipR', .06, 0, -.03); set('knL', .1, 0, 0); set('knR', .1, 0, 0); set('anL', .7, 0, 0); set('anR', .7, 0, 0); set('neck', -.5, 0, 0);

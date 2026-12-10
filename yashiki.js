@@ -447,11 +447,16 @@
     // =========================================================== grounds: the walls around, gardens, the gate, the pond
     const pond = { x0: 22, x1: 46, z0: 39, z1: 49 };
     for (const q of subAll(BOUND, [pond, RM.kura])) B(q.x0, q.x1, -2, 0, q.z0, q.z1, 'ydirt');
-    B(pond.x0, pond.x1, -2.4, -1.4, pond.z0, pond.z1, 'ymud'); M(pond.x0 + .1, pond.x1 - .1, -.36, -.3, pond.z0 + .1, pond.z1 - .1, 'ywater'); obst.push(pond);
+    // a real pond: the water lies 1m below the garden (y −1, the game's water level) and is about 2.6m deep (swim, dive, breathe through a bamboo tube)
+    B(pond.x0 - .5, pond.x1 + .5, -5, -3.6, pond.z0 - .5, pond.z1 + .5, 'ymud');
+    B(pond.x0 - .5, pond.x0, -3.6, -2, pond.z0, pond.z1, 'ystone'); B(pond.x1, pond.x1 + .5, -3.6, -2, pond.z0, pond.z1, 'ystone');
+    B(pond.x0 - .5, pond.x1 + .5, -3.6, -2, pond.z0 - .5, pond.z0, 'ystone'); B(pond.x0 - .5, pond.x1 + .5, -3.6, -2, pond.z1, pond.z1 + .5, 'ystone');
+    for (const [x, z] of [[pond.x0 + 3, pond.z0 + 4], [pond.x1 - 4, pond.z1 - 3], [pond.x0 + 9, pond.z1 - 2.5], [pond.x1 - 9, pond.z0 + 2.5]]) B(x - .8, x + .8, -3.6, -2.6 + R() * .6, z - .7, z + .7, 'yrock');   // rocks on the bottom
+    obst.push(pond); info.pond = Object.assign({}, pond);
     for (let t = 0; t < 26; t++) { const s = R() * 4, side = t % 4, w = 1 + R() * 1.4, h = .3 + R() * .7; const x = side < 2 ? pond.x0 + 1 + R() * (pond.x1 - pond.x0 - 2) : side === 2 ? pond.x0 : pond.x1, z = side >= 2 ? pond.z0 + 1 + R() * (pond.z1 - pond.z0 - 2) : side === 0 ? pond.z0 : pond.z1; void s; B(x - w / 2, x + w / 2, -.8, h, z - w * .4, z + w * .4, 'yrock'); }
     B(33.5, 36.5, -.2, .3, pond.z0 - .5, pond.z1 + .5, 'ystone');                                    // a stone bridge
     // ground cover: white sand in the inner court, moss in the gardens, gravel in front
-    M(-30, 21, 0, .02, -18, 6, 'ysand'); M(25.5, 66, 0, .02, -18, 6, 'ymoss'); M(6, 66, 0, .02, 34.5, 54, 'ymoss'); M(52.5, 66, 0, .02, -54, 34.5, 'ymoss'); M(-24, 52.5, 0, .02, -54, -43.5, 'ymoss'); M(-30, 6, 0, .02, 36, 48, 'ygravel');
+    M(-30, 21, 0, .02, -18, 6, 'ysand'); M(25.5, 66, 0, .02, -18, 6, 'ymoss'); for (const q of subAll({ x0: 6, x1: 66, z0: 34.5, z1: 54 }, [pond])) M(q.x0, q.x1, 0, .02, q.z0, q.z1, 'ymoss'); M(52.5, 66, 0, .02, -54, 34.5, 'ymoss'); M(-24, 52.5, 0, .02, -54, -43.5, 'ymoss'); M(-30, 6, 0, .02, 36, 48, 'ygravel');
     for (const z of [-15, -12, -9, -6, -3, 0, 3]) M(-30, 21, .02, .03, z - .06, z + .06, 'ysandL');                        // raked lines
     info.zones.push({ name: '中庭', x0: -30, x1: 21, z0: -18, z1: 6 }, { name: '庭園', x0: 6, x1: 66, z0: 34.5, z1: 54 }, { name: '東の庭', x0: 25.5, x1: 66, z0: -54, z1: 34.5 }, { name: '奥庭', x0: -24, x1: 25.5, z0: -54, z1: -43.5 },
       { name: '蔵の前', x0: -66, x1: -24, z0: -54, z1: 0 }, { name: '前庭', x0: -30, x1: 6, z0: 36, z1: 54 }, { name: '勝手口の外', x0: -66, x1: -30, z0: 36, z1: 54 }, { name: '台所の脇', x0: -66, x1: -60, z0: 0, z1: 36 });
@@ -493,18 +498,18 @@
     const hang = (x, y, z) => { M(x - .02, x + .02, y + .9, y + 2.6, z - .02, z + .02, 'ydark'); M(x - .4, x + .4, y - .2, y + .9, z - .4, z + .4, 'ypaperL'); M(x - .3, x + .3, y - .3, y - .2, z - .3, z + .3, 'ydark'); info.lamps.push({ p: [x, y + .3, z], hang: true }); };
     const ITEMS = {
       tansu: [1.9, 1, (r, s) => { const y = s.y; bx(s, 0, .5, y, y + 2.5, 1.9, 1, 'ylacq', 1); for (let k = 0; k < 4; k++) bx(s, 0, 1.01, y + .35 + k * .55, y + .39 + k * .55, 1.7, .02, 'ydark'); for (let k = 0; k < 4; k++) for (const u of [-.45, .45]) bx(s, u, 1.03, y + .5 + k * .55, y + .56 + k * .55, .16, .04, 'ymetal');
-        H(s, 'tansu', '箪笥', .5, .85, 1.55, 1.7); }],
+        H(s, 'tansu', '箪笥', .5, 1.12, 1.55, 1.7); }],
       oshiire: [3.4, 1.1, (r, s) => { const y = s.y; bx(s, 0, .55, y, y + 2.8, 3.4, 1.1, 'yjuraku', 1); bx(s, 0, 1.11, y + .05, y + 2.65, 3.3, .02, 'yfusuma'); bx(s, 0, 1.13, y + 1.3, y + 1.37, 3.3, .03, 'ydark'); bx(s, -.1, 1.14, y + .8, y + 1.7, .06, .03, 'ydark');
-        H(s, 'oshiire', '押入れ', .55, .9, 1.4, 1.8, { eu: -.05 }); }],
+        H(s, 'oshiire', '押入れ', .55, 1.22, 1.4, 1.8, { eu: -.05 }); }],
       toko: [3.6, 1.2, (r, s) => { const y = s.y, t = Math.min(r.h - .6, 4.6); bx(s, 0, .6, y, y + .24, 3.6, 1.2, 'ylacq', 1); bx(s, 1.85, .6, y, y + t, .26, .26, 'ybark', 1); bx(s, 0, .6, y + t - .3, y + t, 3.8, 1.2, 'ydark');
         bx(s, 0, .04, y + 1.0, y + 3.6, 1.2, .04, 'yscroll'); bx(s, 0, .07, y + 3.55, y + 3.65, 1.35, .06, 'ydark'); bx(s, 0, .07, y + .95, y + 1.05, 1.3, .06, 'ydark'); bx(s, 0, .06, y + 1.5, y + 3, .7, .02, 'yink'); bx(s, 1.1, .6, y + .24, y + .8, .32, .32, 'yvase');
-        H(s, 'jiku', '掛け軸の裏', .25, -.25, 1.6, 1.9, { eu: .45, py: .24 }); }],
+        H(s, 'jiku', '掛け軸の裏', .25, .14, 1.6, 1.9, { eu: .74, py: .24 }); }],
       tana: [3.6, 1, (r, s) => { const y = s.y; bx(s, 0, .5, y, y + .8, 3.6, 1, 'ylacq', 1); bx(s, -.8, .5, y + 1.9, y + 1.98, 1.9, .9, 'ylacq'); bx(s, .8, .5, y + 2.3, y + 2.38, 1.9, .9, 'ylacq'); bx(s, 0, .5, y + 2.1, y + 2.16, .1, .9, 'ylacq'); bx(s, 0, .5, y + 3.4, y + 4, 3.6, 1, 'ylacq');
         bx(s, 0, 1.01, y + .1, y + .7, 3.4, .02, 'ygold'); bx(s, 0, 1.01, y + 3.45, y + 3.95, 3.4, .02, 'ygold'); bx(s, -1, .5, y + 1.98, y + 2.3, .4, .4, 'yvase'); }],
       shoin: [3.6, .8, (r, s) => { const y = s.y; bx(s, 0, .4, y, y + 1, 3.6, .8, 'ylacq', 1); bx(s, 0, .03, y + 1.2, y + 3.1, 3.3, .04, 'yshoji'); for (let k = -2; k <= 2; k++) bx(s, k * .8, .06, y + 1.2, y + 3.1, .05, .04, 'ydark'); bx(s, 0, .06, y + 2.1, y + 2.16, 3.3, .04, 'ydark'); bx(s, -.9, .5, y + 1, y + 1.06, .6, .4, 'ypaper'); bx(s, .6, .5, y + 1, y + 1.3, .12, .12, 'ydark'); }],
-      tsukue: [2.8, 2.4, (r, s) => { const y = s.y; bx(s, 0, 1.6, y + .95, y + 1.07, 2.6, 1.4, 'ylacq', 1); bx(s, 0, 2.31, y + .3, y + 1, 2.6, .03, 'ycloth'); bx(s, -1.31, 1.6, y + .3, y + 1, .03, 1.4, 'ycloth'); bx(s, 1.31, 1.6, y + .3, y + 1, .03, 1.4, 'ycloth');
+      tsukue: [2.8, 2.4, (r, s) => { const y = s.y; bx(s, 0, 1.6, y + .95, y + 1.07, 2.6, 1.4, 'ylacq', 1); bx(s, 0, 2.31, y + .72, y + 1, 2.6, .03, 'ycloth'); bx(s, -1.31, 1.6, y + .3, y + 1, .03, 1.4, 'ycloth'); bx(s, 1.31, 1.6, y + .3, y + 1, .03, 1.4, 'ycloth');
         for (const u of [-1.2, 1.2]) for (const v of [1, 2.2]) bx(s, u, v, y, y + .95, .1, .1, 'ydark'); bx(s, -.6, 1.6, y + 1.07, y + 1.13, .5, .35, 'ypaper'); bx(s, .7, 1.7, y + 1.07, y + 1.32, .08, .08, 'ydark');
-        H(s, 'tsukue', '机の下', 1.6, 2.15, .55, 3.4, { x: { exp: 3.2 } }); }],
+        H(s, 'tsukue', '机の下', 1.6, 2.2, .45, 3.4, { x: { exp: 3.2 } }); }],
       byobu: [5.6, 1.8, (r, s) => { const y = s.y; for (let k = 0; k < 6; k++) { const u = -1.5 + k * .6, v = 1.3 + (k % 2 ? .12 : -.12); bx(s, u, v, y, y + 1.9, .6, .06, 'ygold'); bx(s, u - .3, v, y, y + 1.92, .04, .08, 'ydark'); } bx(s, 0, 1.3, y + 1.88, y + 1.95, 3.6, .12, 'ydark'); B(...(() => { const [px, pz] = rot(s, 0, 1.3), hw = s.ax === 'x' ? .1 : 1.8, hd = s.ax === 'x' ? 1.8 : .1; return [px - hw, px + hw, y, y + 1.9, pz - hd, pz + hd]; })(), 'none');
         H(s, 'byobu', '屏風の陰', .55, .7, .9, 2.4, { eu: 1.9, x: { exp: 2.6 }, }); const h = info.hides[info.hides.length - 1]; const [ox, oz] = rot(s, 2.5, 1.5); h.out = [ox, y, oz]; }],
       yuka: [1.6, 2.8, (r, s) => { const y = s.y, [hx, hz] = rot(s, 0, 1.3), hw = s.ax === 'x' ? .95 : .55, hd = s.ax === 'x' ? .55 : .95; M(hx - hw, hx + hw, y + .02, y + .045, hz - hd, hz + hd, 'yhatch');
@@ -513,7 +518,7 @@
       katana: [1.6, .6, (r, s) => { const y = s.y; bx(s, 0, .3, y, y + .9, 1.6, .6, 'ylacq', 1); for (let k = 0; k < 3; k++) bx(s, 0, .35, y + 1 + k * .25, y + 1.06 + k * .25, 1.5, .06, k ? 'ydark' : 'ylacqr'); }],
       yari: [4.2, .4, (r, s) => { const y = s.y; for (const u of [-1.6, 1.6]) bx(s, u, .1, y + 2.2, y + 3.4, .12, .2, 'ydark'); for (let k = 0; k < 3; k++) { bx(s, 0, .22, y + 2.5 + k * .3, y + 2.56 + k * .3, 4.4, .06, 'ylacq'); bx(s, 2.35, .22, y + 2.49 + k * .3, y + 2.57 + k * .3, .5, .07, 'ymetal'); } }],
       nagamochi: [2.6, 1.2, (r, s) => { const y = s.y; bx(s, 0, .6, y, y + 1.1, 2.6, 1.2, 'ylacq', 1); bx(s, 0, .6, y + 1.1, y + 1.18, 2.7, 1.3, 'ydark'); for (const u of [-1, 1]) bx(s, u, 1.21, y + .3, y + .9, .25, .02, 'ymetal'); bx(s, 0, 1.22, y + .75, y + .95, .3, .03, 'ygoldt');
-        H(s, 'tansu', '長持の中', .6, 1.05, .95, 1.9); }],
+        H(s, 'tansu', '長持の中', .6, 1.3, 1.0, 1.9); }],
       shelf: [2.6, .8, (r, s) => { const y = s.y; bx(s, 0, .4, y, y + 2.6, 2.6, .8, 'yfloor', 1); for (let q = 0; q < 3; q++) for (let k = 0; k < 3; k++) bx(s, -.85 + k * .85, .45, y + .3 + q * .85, y + .75 + q * .85, .6, .5, R() < .5 ? 'ypaper' : 'yvase'); }],
       tawara: [3.4, 2.9, (r, s) => { const y = s.y; for (let k = 0; k < 3; k++) { const [px, pz] = rot(s, -1.1 + k * 1.1, 1.4); B(px - .5, px + .5, y, y + .9, pz - .45, pz + .45, 'ystraw'); } for (let k = 0; k < 2; k++) { const [px, pz] = rot(s, -.55 + k * 1.1, 1.4); B(px - .5, px + .5, y + .9, y + 1.8, pz - .45, pz + .45, 'ystraw'); }
         H(s, 'byobu', '米俵の陰', .45, .75, 1.0, 2.6, { eu: 1.4, x: { exp: 2.2 } }); }],
@@ -521,7 +526,7 @@
       kamado: [5, 1.5, (r, s) => { const y = s.y; bx(s, 0, .75, y, y + 1.1, 5, 1.5, 'ydirtw', 1); for (const u of [-1.5, 0, 1.5]) { bx(s, u, .75, y + 1.1, y + 1.45, .9, .9, 'ymetal'); bx(s, u, 1.51, y + .15, y + .65, .55, .02, 'yfire'); } bx(s, 0, .75, y + 1.45, y + 1.6, 1, 1, 'yfloor');
         const [lx, lz] = rot(s, 0, 1.9); info.lamps.push({ p: [lx, y + .6, lz], fire: true }); }],
       kame: [1.8, 1.8, (r, s) => { const y = s.y, [px, pz] = rot(s, 0, .9); B(px - .75, px + .75, y, y + 1.4, pz - .75, pz + .75, 'ykame'); M(px - .85, px + .85, y + 1.3, y + 1.45, pz - .85, pz + .85, 'ykame'); M(px - .6, px + .6, y + 1.45, y + 1.5, pz - .6, pz + .6, 'yfloor');
-        H(s, 'tansu', '大甕の中', .9, .9, 1.35, 2.3); }],
+        H(s, 'tansu', '大甕の中', .9, 1.0, 1.62, 2.3); }],
       nagashi: [3.2, 1, (r, s) => { const y = s.y; bx(s, 0, .5, y, y + .9, 3.2, 1, 'ystone', 1); bx(s, 0, .5, y + .9, y + .92, 2.8, .7, 'ywater'); bx(s, 1.1, .6, y + .9, y + 1.3, .5, .5, 'yfloor'); }],
       mizuya: [2.4, .9, (r, s) => { const y = s.y; bx(s, 0, .45, y, y + 2.3, 2.4, .9, 'ylacq', 1); bx(s, 0, .91, y + 1.2, y + 2.1, 2.2, .02, 'ylattice'); bx(s, 0, .91, y + .1, y + 1.1, 2.2, .02, 'yitado'); }],
       butsudan: [2.6, 1.2, (r, s) => { const y = s.y; bx(s, 0, .6, y, y + 2.9, 2.6, 1.2, 'ylacq', 1); bx(s, 0, 1.21, y + .7, y + 2.6, 2.1, .02, 'ygoldt'); for (const u of [-1.25, 1.25]) bx(s, u * 1.05, 1.5, y + .7, y + 2.6, .05, .6, 'ygold');
@@ -768,7 +773,7 @@
       fp(info.scroll); fp(info.key); fp(info.lordP); if (info.cage) { fp(info.cage.p); fp(info.cage.door); }
       { const b = info.cageBox, t = b[0]; b[0] = -b[1]; b[1] = -t; }
       fp(info.spawn); fp(info.exit); info.spawnYaw = -info.spawnYaw;
-      info.rooms.forEach(fr); info.zones.forEach(fr); info.uguisu.forEach(fr); info.stairsMap.forEach(fr);
+      fr(info.pond); info.rooms.forEach(fr); info.zones.forEach(fr); info.uguisu.forEach(fr); info.stairsMap.forEach(fr);
     }
     info.mirror = FX;
     return info;

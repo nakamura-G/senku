@@ -445,7 +445,7 @@
       info.seals = far.slice(0, 4).map(p => [p[0], p[1] - .2, p[2]]); cand.push(...far.slice(4, 9));
       if (info.keepTop) cand.push([info.keepTop[0], info.keepTop[1] + 1.4, info.keepTop[2]]);
       for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
-      info.coins = cand.slice(0, 12); }
+      info.coins = cand.slice(0, 12); info.fuda = cand.slice(12, 17); }   // hidden 札箱 (talisman boxes) on the leftover spots
     return info;
   }
 
