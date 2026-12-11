@@ -364,6 +364,8 @@
     }
     const chainGroup = new T.Group(); for (const c of chains) chainGroup.add(c.group);
     root.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
+    // 見た目の仕上げ（gfx.js）：アニメ調の陰影と輪郭線
+    if (window.Gfx) { for (const r of [root, chainGroup]) r.traverse(o => { if (o.isMesh) Gfx.toonize(o.material); }); Gfx.outline(root); } // 揺れもの（襟巻き・髪）は節ごとに線が出るので付けない
 
     return new Rig(key, d, root, J, items, chains, chainGroup);
   }

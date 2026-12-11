@@ -189,12 +189,18 @@
     return { root, update, mats: [mat], fall() { fallT = 0; }, dispose() { root.traverse(o => o.isMesh && o.geometry.dispose()); mat.dispose(); }, h: 1.8 * B.scale, scale: B.scale };
   }
 
-  function build(type, o) {
+  function build0(type, o) {
     if (type === 'tako') return kite();
     if (type === 'shiki') return bird();
     if (type === 'onibi') return wisp();
     if (type === 'boss') return boss(o);
     return humanoid(type, o);
+  }
+  // 見た目の仕上げ（gfx.js）：アニメ調の陰影と輪郭線
+  function build(type, o) {
+    const r = build0(type, o), G = window.Gfx;
+    if (G) { r.root.traverse(m => { if (m.isMesh) G.toonize(m.material); }); if (type !== 'onibi') G.outline(r.root, { minL: .08 }); }
+    return r;
   }
   window.Foes = { build, LOOK, BOSS };
 })();

@@ -55,13 +55,15 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。調査は docs/plan-yashiki.md。
 - `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・敵の忍・上忍）、空の敵（凧忍・式神・鬼火）、城主（6種）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
+- `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENKU_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senku-gfx`）、`Gfx.perf`（自動で画質を下げる）。
+  背景の陰影は `lights_physical_pars_fragment` を差し替えて全体に効かせている。計画は docs/plan-graphics.md。
 - `three.min.js` … three.js r128 を同梱（オフライン起動のため。差し替えない）。
 - `sw.js` … オフライン用。ページ本体はネット優先で `cache:'no-store'`、それ以外はキャッシュ優先。扱うのはゲーム本体のファイルだけ（`docs/`・他サイト・Range付きは素通し）。
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.43）
+## 操作と仕様（現在 Ver 0.44）
 
 画面：左側ドラッグ＝移動スティック、右側ドラッグ＝視点。右下にボタン群、左に隠密の構えの列（`#lpad`）、右上「≡」でメニュー。
 
@@ -185,9 +187,16 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **支度**（`panelPrep('maki'|'weap')`、`#dlg` に `.tabs`）：巻物タブと武器タブ。メニュー（里のみ「支度（巻物・武器）」）と任務所の掲示板の先頭の行から開く。
 - ほかに鍛冶屋の強化、お守り、色違いの装束。
 
+### 見た目（gfx.js）
+
+- 目標は原神寄りのアニメ調（作者）。キャラ・敵は2段の陰影＋縁の光＋輪郭線、背景はやわらかい陰影、後処理で光のにじみ・色調整。
+- 画質（メニュー）：高＝解像度1.75倍・後処理・MSAA・影2048／中＝1.5倍・後処理・MSAA・影1024／低＝1.25倍・後処理なし・輪郭線なし。既定は高。遊んでいて8秒続けて40fps未満なら1段下げて知らせる。
+- 草は光の計算をしない（`MeshBasicMaterial`、根元→先の明るさ、`grassLit`）。斬撃は `slashTex`（三日月）、当たりは `hitFlash`。
+- 輪郭線は細い物（最小の厚み1.2cm未満）・半透明・加算・揺れものに付けない。新しく作るキャラ・敵の部品もこの決まりで自動に付く。
+
 ### メニュー
 
-- ゲームを一時停止。キャラ変更、支度、地図、ゲームに戻る、タイトルへ、デバッグ（無敵、体力全回復、敵を全滅、ステージを飛ばす、術符の3択、封印巻物を得る、巻物持ちを出す、小判+1000、セーブを消す、施設の人を並べる、種・生成回数・到達率・術符と巻物の表示）。**今後のデバッグ用ボタンはここに足す**。
+- ゲームを一時停止。キャラ変更、支度、地図、ゲームに戻る、タイトルへ、画質、デバッグ（無敵、体力全回復、敵を全滅、ステージを飛ばす、術符の3択、封印巻物を得る、巻物持ちを出す、小判+1000、fps表示、セーブを消す、施設の人を並べる、種・生成回数・到達率・術符と巻物の表示）。**今後のデバッグ用ボタンはここに足す**。
 
 ## キャラクター（決定済み）
 

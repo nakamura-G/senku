@@ -13,22 +13,22 @@
   const DEFS = {
     yama: { name: '山の国', sub: '山の砦', seed: 1101, base: 8, relief: 1, ridge: 1, river: 1, lake: 0, time: 'day',
       fog: 0xbfcdd6, hi: 0x4a7fb8, exp: .9, far: 320, gc: 0x6f9446, grass: 1,
-      pal: { g1: 0x6c8f43, g2: 0x8ea85a, rock: 0x857f74, dirt: 0x8d7454, sand: 0xb7a582, bed: 0x4a4a3c },
+      pal: { g1: 0x4f8a30, g2: 0x8cb440, rock: 0x8a8478, dirt: 0x9c7a4c, sand: 0xb7a582, bed: 0x4a4a3c },
       trees: { pine: .65, broad: .35 }, treeN: 1500, sites: ['toride', 'sekisho', 'mura', 'yaei', 'yagura'],
       names: ['鷲尾', '岩切', '黒沢', '狐塚', '大杉', '風見', '白滝'], boss: 'oni', bossName: '鬼武者・岩鉄' },
     take: { name: '竹の国', sub: '竹林の館', seed: 2203, base: 6, relief: .7, ridge: .6, river: 1, lake: 0, time: 'dusk',
       fog: 0xc9c9a6, hi: 0x6a7f6a, exp: .86, far: 280, gc: 0x7f9a52, grass: 1.1,
-      pal: { g1: 0x7c9a4a, g2: 0x9cae5c, rock: 0x8a8670, dirt: 0x947a52, sand: 0xbcae84, bed: 0x4f4c3a },
+      pal: { g1: 0x6a9a3a, g2: 0xa8b84c, rock: 0x8a8670, dirt: 0xa07c4e, sand: 0xbcae84, bed: 0x4f4c3a },
       trees: { bamboo: .6, pine: .15, broad: .25 }, treeN: 1100, sites: ['sekisho', 'mura', 'tera', 'yaei', 'toride'],
       names: ['青葉', '笹原', '竹谷', '月見', '鈴鳴', '風早', '夕凪'], boss: 'ken', bossName: '竹林の剣豪・刃風' },
     mizu: { name: '湖の国', sub: '水城', seed: 3307, base: 5, relief: .6, ridge: .5, river: 0, lake: 1, time: 'rain',
       fog: 0x9aabb8, hi: 0x3e5670, exp: .8, far: 240, gc: 0x6f9a5a, grass: .9,
-      pal: { g1: 0x5f8a4e, g2: 0x7c9c5a, rock: 0x6f7378, dirt: 0x7a6a52, sand: 0xa89c80, bed: 0x3a4a48 },
+      pal: { g1: 0x3f8a4c, g2: 0x72ae54, rock: 0x707680, dirt: 0x86704e, sand: 0xa89c80, bed: 0x3a4a48 },
       trees: { broad: .55, pine: .45 }, treeN: 1100, sites: ['mura', 'yagura', 'sekisho', 'yaei', 'toride'],
       names: ['葦辺', '水無瀬', '鷺沼', '霞浦', '舟木', '浮御堂', '波切'], boss: 'sui', bossName: '水軍の将・渦丸' },
     kiri: { name: '霧の国', sub: '霧隠れの寺', seed: 4409, base: 10, relief: 1.2, ridge: 1.3, river: 1, lake: 0, time: 'mist',
       fog: 0xc4c8d0, hi: 0x6c7690, exp: .9, far: 170, gc: 0x8a8a50, grass: .8,
-      pal: { g1: 0x7a8a48, g2: 0x9a8c50, rock: 0x7a7670, dirt: 0x83705a, sand: 0xa89a80, bed: 0x45443c },
+      pal: { g1: 0x7a9040, g2: 0xb89442, rock: 0x7a7670, dirt: 0x8c7050, sand: 0xa89a80, bed: 0x45443c },
       trees: { maple: .55, pine: .45 }, treeN: 1300, sites: ['tera', 'yagura', 'toride', 'mura', 'yaei'],
       names: ['朧', '天狗岳', '霧ヶ峰', '狐火', '鞍馬', '紅葉谷', '幽谷'], boss: 'tengu', bossName: '大天狗・颪' },
     yuki: { name: '雪の国', sub: '氷の城', seed: 5501, base: 9, relief: 1.1, ridge: 1.1, river: 1, lake: 0, time: 'night', snow: 1,
@@ -38,7 +38,7 @@
       names: ['白峰', '氷室', '雪見', '凍月', '樹氷', '銀嶺', '吹雪'], boss: 'yuki', bossName: '雪女・氷雨' },
     miyako: { name: '都', sub: '天守閣', seed: 6607, base: 5, relief: .45, ridge: .4, river: 1, lake: 0, time: 'nightcity',
       fog: 0x2c2238, hi: 0x140c24, exp: 1, far: 260, gc: 0x7a8a52, grass: .5,
-      pal: { g1: 0x5e7044, g2: 0x748452, rock: 0x6c6460, dirt: 0x86745e, sand: 0xa89880, bed: 0x34302c },
+      pal: { g1: 0x4c7036, g2: 0x6c8c44, rock: 0x6c6460, dirt: 0x8a7458, sand: 0xa89880, bed: 0x34302c },
       trees: { sakura: .4, pine: .6 }, treeN: 800, sites: ['mura', 'sekisho', 'toride', 'tera', 'yagura'], town: 1,
       names: ['朱雀', '一条', '五条', '鴨川', '羅生', '東山', '西陣'], boss: 'maou', bossName: '魔王・天下人' }
   };
@@ -247,13 +247,13 @@
       } else if (kind === 'broad' || kind === 'maple' || kind === 'sakura') {
         const lm = kind === 'maple' ? (r() < .6 ? M.kmaple : M.kmaple2) : kind === 'sakura' ? M.sakura : (r() < .5 ? M.kleaf : M.kleaf2);
         B(x - .4 * s, x + .4 * s, y - 1, y + 5 * s, z - .4 * s, z + .4 * s, 'bark', { hide: true }); D(G.cyl6, M.kbark, x, y + 2.5 * s, z, 0, .75 * s, 5 * s, .75 * s);
-        for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), rr = (i ? 1.6 : 0) * s; D(G.ico, lm, x + Math.cos(a) * rr, y + (5.6 + r() * 1.6 + (i ? 0 : 1.2)) * s, z + Math.sin(a) * rr, r() * 3, (3.4 + r()) * s, (2.7 + r() * .6) * s, (3.4 + r()) * s); }
+        for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), rr = (i ? 1.6 : 0) * s; D(G.leaf || G.ico, lm, x + Math.cos(a) * rr, y + (5.6 + r() * 1.6 + (i ? 0 : 1.2)) * s, z + Math.sin(a) * rr, r() * 3, (3.4 + r()) * s, (2.7 + r() * .6) * s, (3.4 + r()) * s); }
         if (s > 1.05 && r() < .4) { B(x - 1.4 * s, x + 1.4 * s, y + 7.3 * s, y + 7.7 * s, z - 1.4 * s, z + 1.4 * s, 'leaf', { hide: true }); info.perches.push([x, y + 7.7 * s, z]); }
       } else if (kind === 'bamboo') {
         const n = 4 + Math.floor(r() * 5);
         for (let i = 0; i < n; i++) { const bx = x + (r() - .5) * 6, bz = z + (r() - .5) * 6, bh = (13 + r() * 9) * s, by = TH(bx, bz) - .3;
           B(bx - .22, bx + .22, by, by + bh, bz - .22, bz + .22, 'bamboo', { hide: true }); D(G.cyl6, M.bamboo, bx, by + bh / 2, bz, 0, .36, bh, .36, false);
-          if (i % 2 === 0) D(G.ico, M.kleaf2, bx, by + bh - .5, bz, r() * 3, 3.2, 2.2, 3.2, false); }
+          if (i % 2 === 0) D(G.leaf || G.ico, M.kleaf2, bx, by + bh - .5, bz, r() * 3, 3.2, 2.2, 3.2, false); }
       }
     }
     function rock(x, y, z, s) { D(G.ico, M.krock, x, y + s * .3, z, r() * 6, s * 1.6, s * 1.1, s * 1.4); B(x - s * .6, x + s * .6, y - .5, y + s * .85, z - s * .5, z + s * .5, 'rock', { hide: true }); }
