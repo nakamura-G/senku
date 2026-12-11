@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>閃駆 造形の案（3D）</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#101418;color:#eee;font:14px/1.5 "Hiragino Sans",sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#bar{position:fixed;left:8px;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#bar button{pointer-events:auto;font:700 13px "Hiragino Sans",sans-serif;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px}
+#bar button.on{background:#c8402a;border-color:#ffb08a}
+#cap{position:fixed;left:10px;bottom:8px;right:10px;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="bar"></div><div id="cap"></div>
+<script src="../../three.min.js"></script>
+<script src="../../gfx.js"></script>
+<script src="../../art/kit.js"></script>
+<script src="../../art/nature.js"></script>
+<script src="../../art/arch.js"></script>
+<script src="../../art/ninja.js"></script>
+<script>
+// 造形の案を並べて見るページ（ゲームとは別）。ドラッグで回す、2本指で寄る。
+const T=THREE,V=T.Vector3,cv=document.getElementById('cv');
+const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,600);
+const hemi=new T.HemisphereLight(0xb8d2ff,0x6a5840,.9),sun=new T.DirectionalLight(0xffe4c0,2.05);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:120});sun.shadow.bias=-.0005;scene.add(hemi,sun,sun.target);
+Gfx.init(renderer,sun);
+const sky=new T.Mesh(new T.SphereGeometry(300,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{lo:{value:new T.Color()},hi:{value:new T.Color()}},
+ vertexShader:'varying vec3 vp;void main(){vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 lo;uniform vec3 hi;varying vec3 vp;void main(){float h=normalize(vp).y;gl_FragColor=vec4(mix(lo,hi,pow(clamp(h*1.4,0.,1.),.7)),1.);}'}));scene.add(sky);
+const ground=(()=>{const g=new T.CircleGeometry(60,64);g.rotateX(-Math.PI/2);const p=g.attributes.position,c=[],a=ArtKit.lin(0x4a7a2e),b=ArtKit.lin(0x86ad4a),t=new T.Color();
+ for(let i=0;i<p.count;i++){const n=ArtKit.fbm(p.getX(i)*.12,0,p.getZ(i)*.12)*.5+.5;t.copy(a).lerp(b,n);c.push(t.r,t.g,t.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));
+ const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));m.receiveShadow=true;return m})();
+let root=new T.Group();scene.add(root);
+function setEnv(night){if(night){hemi.color.setHex(0x6a88d0);hemi.groundColor.setHex(0x182030);hemi.intensity=.55;sun.color.setHex(0x9ab8ff);sun.intensity=.45;renderer.toneMappingExposure=1;
+  sky.material.uniforms.lo.value.setHex(0x23304a);sky.material.uniforms.hi.value.setHex(0x070b18);scene.fog=new T.Fog(0x1a2238,30,160)}
+ else{hemi.color.setHex(0xb8d2ff);hemi.groundColor.setHex(0x6a5840);hemi.intensity=.9;sun.color.setHex(0xffe4c0);sun.intensity=2.05;renderer.toneMappingExposure=.95;
+  sky.material.uniforms.lo.value.setHex(0xcfe0ee);sky.material.uniforms.hi.value.setHex(0x3f78c0);scene.fog=new T.Fog(0xcfe0ee,60,260)}}
+const place=(o,x,z,ry=0,s=1)=>{o.position.set(x,0,z);o.rotation.y=ry;o.scale.setScalar(s);root.add(o);return o};
+const N=ArtNature,A=window.ArtArch,J=window.ArtNinja;
+// 場面：[名前, 説明, 作る関数, カメラ[距離,yaw,pitch,注視の高さ], 夜]
+const SC={
+ nature:['樹木・自然','松（雲のような葉の段）・広葉樹・紅葉・桜・竹・岩・草。種ごとに形が変わる',()=>{root.add(ground);
+   place(N.pine(1),-7,-2,0);place(N.pine(2),7.5,-4,1,1.1);place(N.broad(3,'green'),-1,-8,0,1.1);place(N.broad(5,'maple'),4,3,0,.95);place(N.broad(7,'sakura'),-6,6,0,.9);
+   place(N.bamboo(2),12,-10);place(N.rock(1),1.5,1.5,0,.9);place(N.rock(4),-3,2.5,1,.6);place(N.bush(2),3,-2);place(N.bush(5,{flowers:0xffc8dc}),-3.5,-1,0,.9);
+   const R=ArtKit.rng(5);for(let i=0;i<90;i++){const t=N.tuft(i%6+1);t.position.set((R()-.5)*26,0,(R()-.5)*20);t.rotation.y=R()*6;t.scale.setScalar(.8+R()*.6);root.add(t)}},[24,.5,.2,3],false],
+ trees:['樹木の近く','1本ずつ：松／広葉樹／紅葉／桜',()=>{root.add(ground);place(N.pine(3),-9,0);place(N.broad(9,'green'),-3,0);place(N.broad(11,'maple'),3,0);place(N.broad(13,'sakura'),9,0);
+   const R=ArtKit.rng(9);for(let i=0;i<60;i++){const t=N.tuft(i%6+1);t.position.set((R()-.5)*24,0,(R()-.5)*8+2);t.rotation.y=R()*6;root.add(t)}},[22,0,.12,3.5],false],
+ arch:['建物（城下町の町家）','2階建ての商家：反った瓦屋根・千本格子・虫籠窓・のれん・卯建・提灯・看板',()=>{if(!A)return;root.add(ground);const g=A.machiya(1);place(g,0,0);place(A.machiya(2,{sign:'茶',noren:0x7a2a22,bench:true}),-8.6,1.2,.08);
+   place(A.props.barrel(1),4.6,3.2);place(A.props.crates(2),5.2,4.4,.4);place(A.props.lantern(1),-4.2,4.5)},[17,.35,.12,3.2],false],
+ archNight:['建物（夜）','同じ町家の夜。提灯と格子の奥の灯り',()=>{if(!A)return;root.add(ground);place(A.machiya(1,{lit:true}),0,0);place(A.machiya(2,{sign:'茶',noren:0x7a2a22,lit:true,bench:true}),-8.6,1.2,.08);place(A.props.barrel(1),4.6,3.2);place(A.props.lantern(1,true),-4.2,4.5);place(A.props.toro(1,true),5,5)},[15,-.4,.08,3],true],
+ shrine:['社と鳥居','朱の柱・白壁・反った屋根、石灯籠、鳥居',()=>{if(!A)return;root.add(ground);place(A.shrine(1),0,-3);place(A.torii(1),0,7);place(A.props.toro(1),-3.5,4);place(A.props.toro(2),3.5,4)},[20,.5,.16,3],false],
+ ninjaA:['忍者 A「影鴉」','機動型：重ね着の装束、片側の肩当て、長い襟巻き、籠手・脚絆・足袋、背中の忍刀',()=>{if(!J)return;root.add(ground);const n=J.build('kage');place(n,0,0,0)},[2.7,.5,.08,1.0],false],
+ ninjaB:['忍者 B「鉄心」','重装型：両肩の当て、胸の鎧、鉢金、背中に二本差し',()=>{if(!J)return;root.add(ground);const n=J.build('tetsu');place(n,0,0,0)},[2.7,-.5,.08,1.0],false],
+ ninjaAB:['忍者 A と B','左＝A 影鴉、右＝B 鉄心',()=>{if(!J)return;root.add(ground);place(J.build('kage'),-.75,0,.3);place(J.build('tetsu'),.75,0,-.3)},[5.2,0,.06,1],false],
+ street:['まとめ：城下町の通り','町家・社・木・忍者を同じ画風で並べた絵',()=>{root.add(ground);if(A){place(A.machiya(1),-6,-2,Math.PI/2);place(A.machiya(2,{sign:'宿',noren:0x2a3a6a}),-6,-10.8,Math.PI/2);place(A.machiya(3,{sign:'茶',noren:0x7a2a22}),6.5,-6,-Math.PI/2);
+   place(A.props.lantern(1),-2.4,1);place(A.props.barrel(2),3,-1);place(A.props.crates(3),3.4,-2.6)}place(N.pine(4),3.5,-17,0,1);place(N.broad(5,'sakura'),-2.5,-19,0,1);
+   const road=new T.Mesh(new T.PlaneGeometry(7,40),new T.MeshStandardMaterial({color:new T.Color(0xa08a68).convertSRGBToLinear(),roughness:1}));road.rotation.x=-Math.PI/2;road.position.y=.01;road.receiveShadow=true;root.add(road);
+   if(J)place(J.build('kage'),.3,5,.35);const R=ArtKit.rng(3);for(let i=0;i<40;i++){const t=N.tuft(i%6+1);t.position.set((R()<.5?-1:1)*(4+R()*2),0,R()*14-6);root.add(t)}},[15,.3,.13,2.6],false]
+};
+let cur=location.hash.slice(1)||'nature',dist=10,yaw=0,pitch=.15,ty=1;
+function show(k){cur=k;scene.remove(root);root=new T.Group();scene.add(root);const s=SC[k];s[2]();setEnv(s[4]);[dist,yaw,pitch,ty]=s[3];
+ document.getElementById('cap').textContent=s[0]+'　'+s[1];for(const b of bar.children)b.classList.toggle('on',b.dataset.k===k);location.hash=k;window.__ready=true}
+const bar=document.getElementById('bar');for(const k in SC){const b=document.createElement('button');b.textContent=SC[k][0];b.dataset.k=k;b.onclick=()=>show(k);bar.appendChild(b)}
+// 操作：1本指で回す、2本指で寄る
+let pt=null,pd=0;cv.addEventListener('pointerdown',e=>{pt=[e.clientX,e.clientY]});addEventListener('pointerup',()=>pt=null);
+addEventListener('pointermove',e=>{if(!pt)return;yaw-=(e.clientX-pt[0])*.008;pitch=Math.max(-.2,Math.min(1.2,pitch+(e.clientY-pt[1])*.006));pt=[e.clientX,e.clientY]});
+addEventListener('wheel',e=>{dist*=1+Math.sign(e.deltaY)*.08});
+cv.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)dist*=pd/d;pd=d;pt=null}},{passive:true});
+cv.addEventListener('touchend',()=>pd=0);
+function fit(){const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+function frame(){requestAnimationFrame(frame);const c=new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(dist);camera.position.set(c.x,c.y+ty,c.z);camera.lookAt(0,ty,0);
+ sky.position.copy(camera.position);sun.position.set(18,30,14);sun.target.position.set(0,0,0);Gfx.render(renderer,scene,camera)}
+window.__show=show;window.__cam=(d,y,p,t)=>{dist=d;yaw=y;pitch=p;if(t!==undefined)ty=t};
+show(SC[cur]?cur:'nature');frame();
+</script></body></html>
