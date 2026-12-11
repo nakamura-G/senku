@@ -1,0 +1,20 @@
+# docs の案内
+
+開発の決まりと今の仕様はリポジトリ直下の `CLAUDE.md`。ここは資料の一覧と、それぞれの状態。
+
+| ファイル | 中身 | 状態 |
+|---|---|---|
+| [changelog.md](changelog.md) | 版ごとの変更と理由（経緯・やめた形） | 新しい版のたびに追記 |
+| [ideas.md](ideas.md) | すべての案の一覧（作者・Claude・思いつき・やめた案） | 案が出たらその回に追記 |
+| [concept-for-ai.md](concept-for-ai.md) | 他のAIに相談するための説明書 | 仕様が大きく変わったら更新 |
+| [plan-roguelite.md](plan-roguelite.md) | ローグライト化（地形の自動生成・旅・里） | ✅ Ver 0.20〜0.21 で実装。今は「腕試しの旅」 |
+| [plan-gameplay.md](plan-gameplay.md) | 敵の種類・地ごとの目的の調査（Ver 0.23） | 一部は国（plan-main）で実装。残りは返事待ち |
+| [plan-motivation.md](plan-motivation.md) | 長く続けたくなる仕組み（Ver 0.24） | 🟡 返事待ち |
+| [plan-gear.md](plan-gear.md) | 武器とビルドで極端に強くなる（Ver 0.25） | 🟡 返事待ち。言葉は plan-build.md を優先 |
+| [plan-build.md](plan-build.md) | 武器・装備・巻物・術符の全体像（Ver 0.26） | 巻物・術符は Ver 0.27 で実装。装備は一旦なし |
+| [plan-main.md](plan-main.md) | メインの進行と忍者らしい任務 | ✅ Ver 0.30〜0.38 で実装（国・天下絵図） |
+| [plan-yashiki.md](plan-yashiki.md) | 屋敷の調査とゲームへの置き換え | ✅ Ver 0.41 で実装 |
+| design/ | キャラデザの一覧（`tools/design/make_sheet.py` で作る） | 決定稿あり |
+| media/ | プレイ動画（`tools/record.py` で撮る） | |
+
+plan-*.md は「その時点のたたき台」。中の「返事待ち」は書いた時点のもので、今の状態は上の表と ideas.md を見る。
