@@ -14,6 +14,7 @@
 | [plan-build.md](plan-build.md) | 武器・装備・巻物・術符の全体像（Ver 0.26） | 巻物・術符は Ver 0.27 で実装。装備は一旦なし |
 | [plan-main.md](plan-main.md) | メインの進行と忍者らしい任務 | ✅ Ver 0.30〜0.38 で実装（国・天下絵図） |
 | [plan-yashiki.md](plan-yashiki.md) | 屋敷の調査とゲームへの置き換え | ✅ Ver 0.41 で実装 |
+| [plan-graphics.md](plan-graphics.md) | グラフィックの大幅な向上（調査と改修計画、Ver 0.43後） | 🟡 返事待ち。段階ごとに前後のスクショで決める |
 | design/ | キャラデザの一覧（`tools/design/make_sheet.py` で作る） | 決定稿あり |
 | media/ | プレイ動画（`tools/record.py` で撮る） | |
 
