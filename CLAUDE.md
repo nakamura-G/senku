@@ -36,7 +36,8 @@ md だけの変更は 1〜6 不要。
 `window.__P`＝プレイヤー、`window.__cam([yaw,pitch])`＝視点、`window.__G`＝中身（試験用コピーにだけ付く）。主なもの：
 `enterHub()`、`startRun(任務)`、`talk()`、`hurt()`、`save`、`hub`、`talkSpot`、`renderer`、`stageClear()`、`openPick()`、`kill(e)`、`runEnd(win)`、`run`、`stageInfo`、`enemies`、`SC`（術符のLv）、`sealGet()`、`makeCarrier(e,id)`、`panelMaki()`、`panelShop()`、`damage`、`stunE`、`sealO`、`sealEv`、
 国：`enterKuni(key)`、`kuni`、`step(n,dt)`（更新だけをn回）、`spawnFoe`、`spawnLord`、`siteDone`、`objDone`、`panelMap`、`panelBoard`、`fieldEnd`、`TH`、
-屋敷：`enterYashiki(key)`、`ysk`、`yskHide(h)`、`yskUnhide()`、`yskPeekDoor(d)`、`yskTalk`、`yskEnd`、`panelYMap`、`yskDon`、`wallNear`、`kakureOn`、`toggleProne`、`toggleWalk`、`cast`、`fbox`、`yFaces`、`Pk`（＝P.kakure）。
+天梯：`startTower(階)`、`towerRest()`、`panelTower()`、`TRULE`（`run.rule` を書き換えて掟を試せる）。
+屋敷：`enterYashiki(key)`、`ysk`、`yskHide(h)`、`yskUnhide()`、`yskPeekDoor(d)`、`yskTalk`、`yskEnd`、`panelYMap`、`yskDon`、`wallNear`、`kakureOn`、`toggleProne`、`cast`、`fbox`、`yFaces`、`Pk`（＝P.kakure）。
 shot.py では「はじめの話」は出ない。
 
 ```
@@ -45,7 +46,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["shot","/tmp/hud.png"]]' 5
 python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],["wait",300],["shot","/tmp/pick.png"]]' 568x320   # 術符の3択
 ```
 
-キー操作（デバッグ用）：WASD移動、矢印で視点、Space跳（押し続けで滑空）、J斬、K投、L飛、U技、Q替、H鷹、F術、G分、Shift駆、C伏、X歩/走、Z隠れ身、E話す、Esc メニュー。
+キー操作（デバッグ用）：WASD移動、矢印で視点、Space跳（押し続けで滑空）、J斬、K投、L飛、U技、Q替、H鷹、F術、G分、Shift駆、C伏、Z隠れ身、E話す、Esc メニュー。
 
 ## ファイル構成
 
@@ -65,9 +66,10 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.45）
+## 操作と仕様（現在 Ver 0.46）
 
-画面：左側ドラッグ＝移動スティック、右側ドラッグ＝視点。右下にボタン群、左に隠密の構えの列（`#lpad`）、右上「≡」でメニュー。
+画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
+登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
 
 ### 移動と攻撃
 
@@ -85,7 +87,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **術**（`#bJutsu`、字は `JUTSU[charKey].ic`、`jutsu()`、待ち11秒 `JUTSU_CD`。泳ぎ中は鷹匠以外使えない）：
   伊賀＝火遁・豪火球（`jballs`、半径7m・4ダメージ、壺も割る）／甲賀＝土遁・岩槍（前へ9本 `rockSpike`、各3ダメージ＋打ち上げ・気絶）／
   くノ一＝風遁・鎌鼬（前方34m・約60°に3ダメージ＋ひるみ。刃10枚は見た目）／鷹匠＝雷遁・雷鳥（45m以内の4体に落雷 `bolt`、3ダメージ＋1.6秒しびれ）。
-- **分**（影分身、`#bClone`、`bunshin()`）：今のキャラ・着物の分身2体（`clones`）が9秒、近くの敵を斬る（1ダメージ）。敵は近い方を狙う（分身は距離×0.8、`decoyFor`）。弾が当たると消える。待ち18秒（`CLONE_CD`）。
+- **分**（影分身、`#bClone`、`bunshin()`）：今のキャラ・着物の分身2体（`clones`）が9秒、近くの敵を斬る（1ダメージ）。敵は近い方を狙う（分身は距離×0.8、`decoyFor`）。弾が当たると消える。待ち18秒（`CLONE_CD`）。斬撃の光は分身の位置に出る（`slashFX(c,at,face)`）。
 - **走り**：速いと体を腰（`pelvis`）から約45°前へ倒し、背中はまっすぐ、両腕を後ろへ流す忍者走り（chars.js、6〜11m/sで混ぜる。背骨は曲げない）。〜4m/sは背筋を伸ばした普通の歩き（`ww`）。
 - **ダメージ表示**：`damage()` が `dmgNum()`（`popText` の `cls`＝`dmg`/`dmg big`）。暗殺＝赤・大、不意打ち＝金・大、その他は攻撃ごとの色。
 - **場外**：範囲（±ARENA／里は±170）を越える・y<-30 で、最後の安全な地面（`lastSafe`）へ戻す（`oob()`）。飛んでいるクナイは端で止まる。
@@ -106,7 +108,6 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   気づいていない敵を近接で斬る＝**暗殺**（一撃）。背後・気絶中・睡眠中を斬る＝**不意打ち**（2倍）。
   気づいていない敵にクナイが刺さると無音の**印**（ダメージなし）→ そのクナイへ「飛」で**敵の背後**に出る。残り3体以下で全員が気づく。表示は `popText`。
 - **隠密の構え**（左の列 `#lpad`）：
-  - 「走／歩」（`bWalk`、`P.walk`、`toggleWalk`）：歩きはスティックを少し倒すだけで一定の秒速3.4m（鶯張りも鳴らない）。屋敷では歩き、ほかは走りで始まる（`resetPlayer`）。空中は変わらない。
   - 「伏」（`bProne`、`P.prone`、`toggleProne`）：伏せる・這う（秒速1.8m、chars.js の `crawl`、体を前へ1.47倒す、カメラ低め）。見える距離×0.8、怪しみの溜まり×0.6、すぐ気づかれる距離3m。跳ぶと起きる。斬る・駆ける・0.3秒以上の空中・水で解ける。
   - 「隠」（`bKakure`、`P.kakure`、`kakureOn`/`kakureOff`、`wallNear`）：隠れ身の術。胸と頭の高さの両方に壁があるすぐそばで、壁と同じ見た目の布（箱の材質 `box.m`、屋敷では壁の表面 `yFaces` の材質）をかぶる。正面（壁の法線から約63°以内）からは怪しみが溜まらない。横から・2.2m以内は見つかる。スティックを大きく倒す・斬る・駆けると解ける。
 
@@ -177,6 +178,16 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - 天守閣は城主（大きな球、体力36＋★、5方向弾、手下）を倒せば達成（40%で封印巻物）。倒れたら（身代わり人形で1回復活）結果画面から里へ。メニューの「任務をやめて里へ」で中断。
 - **地形の自動生成**：アリーナ（±132m）を60mの4×4マスに分け、各マスに部品（`PARTS`：柱の林／竹やぶ／浮島／塔／低い足場の広場／建物／空き地／池と橋）を回転して置く。出やすさと色は地ごと（`THEMES`）。池は最大1つ（湖は必ず）。スタート周り14mは空ける。
   `checkStage` が足場の上面を「ジャンプ・滑空」「クナイ（58m以内・遮蔽なし）」で結び、地面から85%以上に届き、出口を置ける高い足場があるか確認。だめなら種を変えて最大12回。
+
+### 天梯（てんてい、試作）
+
+- 任務所の天下絵図の一番下「天梯【試作】」（`panelTower`）。今は最初から挑める（本来は天下統一のあとに開く案）。
+- 旅の仕組み（`run`、`!run.mode`）に `run.tower=true` を足した形（`startTower(f)`、`towerPrep`、`run.T`＝その階の見た目）。種は挑戦ごとにランダム。
+- 1階＝自動生成の地1つ。敵1波（数 `min(14,4+階×0.6)`、体力 3+区切り）→ 出口の光の柱 → 術符3択 → 次の階（体力+3）。地は5階ごとに竹林・城下町・湖・霧の浮島を種で並べ替え。
+- **5階ごとに区切り**：第5・10・15…階は天守閣の城主（体力36+12×区切り）。倒すと休み場（`towerRest`）：全快、`save.tower={best,ckpt}` に記録、「登り続ける（術符を1つ選んで次へ）」か「里へ帰る」。
+  天梯の入口で区切りから再開できる（区切りの数×2枚、最大8枚の術符を先に選ぶ。`run.pp`）。
+- **掟**（`TRULE`、`towerRuleOf`：第1階と区切りの階以外で60%）：無音（見つかると入口へ戻されクナイが消える。敵は入口から50m以上に出る）／空（4秒後から地面（高さ0.6m未満）に立つと1秒に1減る、地面は紫）／暗殺（暗殺・不意打ち以外は「効かぬ」）／闇（夜の暗さ、敵の見える距離×0.6）／鬼ごっこ（倒せない鬼 `spawnOni`/`updOni` が壁を抜けて追ってくる。出口は最初から開く）。無音と暗殺では「残り3体で全員気づく」をしない。
+- 終わり（倒れる・帰る・メニューで中断）は `towerEnd`：到達階・小判（稼ぎ×おみくじ等）・最高記録。小判は1階ごとに10+3×階、撃破3+区切り。
 
 ### ビルド
 
