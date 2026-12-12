@@ -158,8 +158,8 @@
     b.add(K.lathe([[0, -.12], [.13, -.06], [.12, .06], [0, .13]], 12), C.gold, { p: [0, base + H - .2, D / 2 + .3], m: 'metal' });
     return b.build('shrine');
   }
-  function torii(seed = 1) {
-    const b = K.builder(), H = 4.6, Wd = 4.6;
+  function torii(seed = 1, o = {}) {
+    const b = K.builder(), H = o.H || 4.6, Wd = o.Wd || 4.6;
     for (const s of [1, -1]) {
       b.add(K.lathe([[.2, 0], [.18, H], [0, H]], 14), 0xffffff, { p: [s * Wd / 2, 0, 0], r: [0, 0, -s * .04], grad: [C.shuD, C.shu, 0, 1.5] });
       b.add(K.lathe([[.28, 0], [.27, .45], [.2, .55], [0, .55]], 14), 0x1a1a1a, { p: [s * Wd / 2, 0, 0] }); // 根巻
@@ -207,5 +207,179 @@
     },
     bench
   };
-  window.ArtArch = { machiya, shrine, torii, props, chochin, C, textTex, grain, plaster, stones };
+
+  // ================= 里の建物（当たり判定の箱に合わせる汎用の形）。正面は +z、足元 y=0、中心が原点 =================
+  const NOREN = { noren: 0x24365e, red: 0xb8322a, purple: 0x55306e, clothR: 0xc0402e, clothB: 0x2c4a7a, clothY: 0xd9a63a, clothW: 0xe8e0cc, indigo: 0x24365e };
+  const ROOFC = { tile: [0x3c4756, 0x1e252e], red: [0x8e3a2c, 0x4e1c16], copper: [0x4f8a7a, 0x2e5a50], straw: [0x9a7c48, 0x6a5232] };
+  // 壁の塊：腰板＋漆喰（wood なら板壁）、柱・梁。sides＝[前,後,左,右] のどれを描くか
+  function block(b, W, H, D, o = {}) {
+    const y0 = o.y0 || 0, wood = o.wall === 'wood', woodV = grain(C.wood, C.woodD, 'y', 10), KH = Math.min(1.7, H * .32), inset = .1, sides = o.sides || [1, 1, 1, 1];
+    const koshi = (t, x, y, z) => { grain(C.woodL, C.wood, 'y', 5)(t, x, y, z); if ((((x + z) * 3.2) % 1 + 1) % 1 < .08) t.multiplyScalar(.62); };
+    const board = (t, x, y, z) => { grain(0x6a4630, C.woodD, 'y', 5)(t, x, y, z); if ((((x + z) * 2.6) % 1 + 1) % 1 < .07) t.multiplyScalar(.6); };
+    const walls = [[0, D / 2, W, 0], [0, -D / 2, W, 0], [-W / 2, 0, D, 1], [W / 2, 0, D, 1]];
+    walls.forEach(([cx, cz, L, rot], k) => {
+      if (!sides[k]) return; const n = Math.max(1, Math.round(L / 3.2)), at = (u, y) => rot ? [cx + Math.sign(cx) * 0, y, -L / 2 + u] : [-L / 2 + u, y, cz];
+      const slab = (h, yy, paint, th = .18, dn = 1.5) => b.add(K.rbox(rot ? th : L - .1, h, rot ? L - .1 : th, .02, 1, dn), 0xffffff, { p: [cx - Math.sign(cx) * inset * (rot ? 1 : 0), y0 + yy, cz - Math.sign(cz) * inset * (rot ? 0 : 1)], paint });
+      if (wood) slab(H - .1, H / 2, board, .18, .4); else { slab(KH, KH / 2, koshi, .18, .45); slab(H - KH, KH + (H - KH) / 2, plaster()); }
+      for (let i = 0; i <= n; i++) { const [x, , z] = at(L * i / n, 0); b.add(K.rbox(.3, H, .3, .03, 1), 0xffffff, { p: [rot ? cx : x, y0 + H / 2, rot ? z : cz], paint: woodV }); }
+      for (const [yy, hh] of [[KH, .16], [H - .2, .34]]) b.add(K.rbox(rot ? .3 : L + .3, hh, rot ? L + .3 : .3, .03, 1), 0xffffff, { p: [cx, y0 + yy, cz], paint: grain(C.wood, C.woodD, rot ? 'z' : 'x') });
+      // 窓（横と後ろ）：格子の窓
+      if (k > 0 && !wood && L > 5 && !o.noWin) for (let i = 0; i < n; i++) { if ((i + k) % 2) continue; const u = L * (i + .5) / n, [x, , z] = at(u, 0), ww = Math.min(1.8, L / n * .55), wh = Math.min(1.2, (H - KH) * .4), wy = y0 + KH + (H - KH) * .45, off = rot ? [Math.sign(cx) * .02, 0] : [0, Math.sign(cz) * .02];
+        b.add(K.rbox(rot ? .06 : ww + .24, wh + .24, rot ? ww + .24 : .06, .02, 1), C.woodD, { p: [(rot ? cx : x) + off[0] * 3, wy, (rot ? z : cz) + off[1] * 3] });
+        b.add(K.rbox(rot ? .04 : ww, wh, rot ? ww : .04, .01, 1), 0x1a1410, { p: [(rot ? cx : x) + off[0] * 4, wy, (rot ? z : cz) + off[1] * 4] });
+        const m = Math.round(ww / .16); for (let j = 1; j < m; j++) b.add(K.rbox(rot ? .05 : .05, wh, rot ? .05 : .05, .01, 1), C.woodL, { p: [(rot ? cx : x - ww / 2 + ww * j / m) + off[0] * 5, wy, (rot ? z - ww / 2 + ww * j / m : cz) + off[1] * 5] }); }
+    });
+  }
+  // 反った寄棟の瓦屋根（軒瓦の列・棟・降り棟・鬼瓦）。W×D の軒の外寸、高さ H、y0 から
+  function hipRoof(b, W, D, H, y0, o = {}) {
+    const st = o.style || 'tile', [c1, c2] = ROOFC[st] || ROOFC.tile, straw = st === 'straw';
+    const opt = straw ? { hip: true, color: c1, color2: c2, sori: .05, lift: .05, th: .7, amp: 0, flatTile: true, nv: 8, tile: .5, paint: (c, x, y, z, u, v) => { const n = fbm(x * .8, z * .8, 1.3) * .5 + .5; c.multiplyScalar(.7 + n * .5); if ((v * 7) % 1 < .18) c.multiplyScalar(.72); if (((x + z) * 3.1 % 1 + 1) % 1 < .3) c.multiplyScalar(.9); } }
+      : { hip: true, color: c1, color2: c2, sori: o.sori ?? .16, lift: o.lift ?? .5, th: .22, amp: .08, tile: o.tile || .6, nv: 8 };
+    const rf = K.roof(W, D, H, opt); b.add(rf, 0xffffff, { vc: true, p: [0, y0, 0], ao: .2 });
+    const S = rf.userData.surf, SE = rf.userData.surfE, RL = rf.userData.RL, dark = c2;
+    // 軒先：鼻隠し＋軒瓦（4辺）
+    const edge = (F, s, n, L) => { const pts = []; for (let i = 0; i <= 16; i++) { const [x, y, z] = F(i / 8 - 1, 1, s); pts.push([x, y + y0 - .05, z]); }
+      b.add(K.ribbon(pts, straw ? .7 : .26, .14, 24, 0, [0, 1, 0]), straw ? c2 : C.woodD, { ao: 0 });
+      if (!straw) { const m = Math.round(L / (o.tile || .6)); for (let i = 0; i <= m; i++) { const [x, y, z] = F(i / m * 2 - 1, 1, s), dx = F === S ? 0 : s, dz = F === S ? s : 0; b.add(K.lathe([[.1, 0], [.1, .06], [0, .08]], 5), c1, { p: [x + dx * .06, y + y0 + .05, z + dz * .06], r: [dz * PI / 2, 0, -dx * PI / 2] }); } } };
+    for (const s of [1, -1]) { edge(S, s, 0, W); edge(SE, s, 0, D); }
+    // 棟と降り棟
+    const rc = straw ? 0x5a4a2a : dark, rr = straw ? .35 : .2;
+    if (RL > .2) b.add(K.rbox(RL * 2 + .4, rr * 1.6, rr * 2, rr * .6, 2), rc, { p: [0, y0 + H + rr * .4, 0] });
+    for (const sx of [1, -1]) for (const sz of [1, -1]) { const pts = []; for (let i = 0; i <= 6; i++) { const v = i / 6, [x, y, z] = S(sx, v, sz); pts.push([x, y + y0 + rr * .5, z]); } b.add(K.tube(pts, [rr * .8, rr * .6], 6, 8), rc, {}); }
+    if (!straw) for (const sx of [1, -1]) b.add(K.extrude([[-.45, 0], [.45, 0], [.42, .5], [.24, .75], [0, .85], [-.24, .75], [-.42, .5]], .25, .04), dark, { p: [sx * (RL + .2), y0 + H + .05, 0], r: [0, PI / 2, 0] });
+    else b.add(K.rbox(RL * 2 + 1, .25, .9, .1, 1), 0x3a2a18, { p: [0, y0 + H + .55, 0] });
+    // 軒下の垂木（前後）
+    if (!straw) for (const s of [1, -1]) { const n = Math.round(W / .9); for (let i = 1; i < n; i++) { const x = -W / 2 + W * i / n; b.add(K.rbox(.1, .12, 1.3, .02, 1), C.woodL, { p: [x * .94, y0 - .16, s * (D / 2 - .75)], r: [-s * .18, 0, 0] }); } }
+    return rf;
+  }
+  // 家（里の house() と同じ寸法）：W＝正面の幅、D＝奥行き、H＝壁の高さ、rh＝屋根の高さ
+  function house(o = {}) {
+    const b = K.builder(), W = o.w, D = o.d, H = o.h, R = rng((o.seed || 1) * 97 + 5), woodV = grain(C.wood, C.woodD, 'y', 10), wood = o.wall === 'wood';
+    b.add(K.rbox(W + .7, .7, D + .7, .08, 1, 1.2), 0xffffff, { p: [0, .35, 0], paint: stones(C.stone, C.stoneD, 1.2) });
+    block(b, W, H, D, { wall: o.wall, sides: [0, 1, 1, 1] });
+    // 正面：柱の間に 障子／格子／入口（のれん）
+    const n = Math.max(3, Math.round(W / 3.2)), mid = Math.floor(n / 2), zf = D / 2 - .1, KH = Math.min(1.7, H * .32);
+    for (let i = 0; i <= n; i++) b.add(K.rbox(.32, H, .32, .03, 1), 0xffffff, { p: [-W / 2 + W * i / n, H / 2, zf + .04], paint: woodV });
+    b.add(K.rbox(W + .3, .36, .34, .03, 1), 0xffffff, { p: [0, H - .2, zf + .04], paint: grain(C.wood, C.woodD, 'x') });
+    const dh = Math.min(H - 1.2, 3.2);
+    b.add(K.rbox(W + .2, .26, .3, .03, 1), 0xffffff, { p: [0, .55 + dh, zf + .02], paint: grain(C.wood, C.woodD, 'x') });
+    b.add(K.rbox(W - .1, H - .75 - dh, .16, .02, 1, 1.5), 0xffffff, { p: [0, .65 + dh + (H - .75 - dh) / 2, zf - .04], paint: wood ? grain(0x6a4630, C.woodD, 'y', 5) : plaster() });
+    for (let i = 0; i < n; i++) {
+      const x0 = -W / 2 + W * i / n + .18, x1 = -W / 2 + W * (i + 1) / n - .18, cx = (x0 + x1) / 2, bw = x1 - x0, y0 = .62;
+      if (i === mid) { // 入口
+        b.add(K.rbox(bw, dh, .06, .01, 1), 0x20160e, { p: [cx, y0 + dh / 2, zf - .25] });
+        for (let k = 0; k <= 4; k++) b.add(K.rbox(.05, dh, .06, .01, 1), C.woodL, { p: [x0 + bw * k / 4, y0 + dh / 2, zf - .2] });
+        if (o.noren) { const nc = lin(NOREN[o.noren] || o.noren), wc = lin(0xf2ead8), m = 3; for (let k = 0; k < m; k++) { const w = bw / m - .04, xm = x0 + bw * (k + .5) / m;
+          b.add(K.rbox(w, 1.3, .03, .01, 1, .1), 0xffffff, { p: [xm, y0 + dh - .7, zf + .14], r: [.05, 0, 0], m: 'double', paint: (t, x, y) => { t.copy(nc); const dd = Math.hypot(x - xm, y - (y0 + dh - .85)); if (k === 1 && ((dd < .22 && dd > .14) || dd < .07)) t.copy(wc); } }); } }
+      } else if ((i + (o.seed || 0)) % 2) { // 障子
+        b.add(K.rbox(bw, dh - .5, .05, .01, 1), C.paper, { p: [cx, y0 + .5 + (dh - .5) / 2, zf - .06], ao: 0 }); b.add(K.rbox(bw, .5, .06, .01, 1), C.woodL, { p: [cx, y0 + .25, zf - .06] });
+        for (let k = 1; k < 4; k++) b.add(K.rbox(.04, dh - .5, .04, .01, 1), C.woodL, { p: [x0 + bw * k / 4, y0 + .5 + (dh - .5) / 2, zf - .02] });
+        for (let k = 1; k < 6; k++) b.add(K.rbox(bw, .04, .04, .01, 1), C.woodL, { p: [cx, y0 + .5 + (dh - .5) * k / 6, zf - .02] });
+      } else { // 千本格子
+        b.add(K.rbox(bw, dh, .04, .01, 1), 0x1c140e, { p: [cx, y0 + dh / 2, zf - .2] });
+        const m = Math.round(bw / .14); for (let k = 0; k <= m; k++) { const long = k % 3 === 0, h = long ? dh : dh - .5; b.add(K.rbox(.045, h, .07, .008, 1), k % 3 ? C.woodL : C.wood, { p: [x0 + bw * k / m, y0 + h / 2, zf - .1] }); }
+        b.add(K.rbox(bw, .07, .09, .01, 1), C.wood, { p: [cx, y0 + 1.1, zf - .1] });
+      }
+    }
+    // 縁側（当たり判定は 0〜0.55、奥行き 2.2）と庇
+    b.add(K.rbox(W, .14, 2.2, .03, 1), 0xffffff, { p: [0, .48, D / 2 + 1.1], paint: (t, x, y, z) => { grain(C.woodL, C.wood, 'x', 4)(t, x, y, z); if (((z * 5) % 1 + 1) % 1 < .08) t.multiplyScalar(.7); } });
+    for (let i = 0; i <= n; i++) b.add(K.rbox(.16, .42, .16, .02, 1), C.woodD, { p: [-W / 2 + W * i / n + (i === 0 ? .1 : i === n ? -.1 : 0), .21, D / 2 + 2.1] });
+    const py = .55 + dh + .35;
+    if (py + 1 < H) { const pent = K.roof(W + .4, 3.4, .7, { sides: 1, lift: .1, sori: .12, th: .12, nv: 5, tile: .42, color: (ROOFC[o.roof] || ROOFC.tile)[0], color2: (ROOFC[o.roof] || ROOFC.tile)[1] });
+      b.add(pent, 0xffffff, { vc: true, p: [0, py, D / 2], ao: .3 });
+      for (let i = 0; i <= n; i++) b.add(K.rbox(.12, .16, 1.6, .02, 1), C.woodL, { p: [-W / 2 + W * i / n, py - .08, D / 2 + .8], r: [.2, 0, 0] }); }
+    // 大屋根（当たり判定：H〜H+0.5 の軒の板、その上に段）
+    hipRoof(b, W + 2.8, D + 2.8, o.rh, H + .35, { style: o.roof === 'red' ? 'red' : o.roof === 'straw' ? 'straw' : 'tile' });
+    b.add(K.rbox(W + .4, .5, D + .4, .05, 1), C.woodD, { p: [0, H + .2, 0] });
+    if (o.second) { // 二階（当たり判定：幅0.6倍、H+0.5〜H+5）
+      const W2 = W * .6, D2 = D * .6; block(b, W2, 4.5, D2, { y0: H + .5, wall: o.wall });
+      hipRoof(b, W2 + 2.8, D2 + 2.8, Math.min(o.w, o.d) * .2, H + 5.35, { style: o.roof === 'red' ? 'red' : 'tile' });
+      b.add(K.rbox(W2 + .4, .5, D2 + .4, .05, 1), C.woodD, { p: [0, H + 5.2, 0] });
+    }
+    return b.build('house');
+  }
+  // 大門（朱の柱2本・貫・瓦屋根・扁額）。柱の中心 ±X、高さ H
+  function gate(o = {}) {
+    const b = K.builder(), X = o.X || 8.75, H = o.H || 12, red = (t, x, y) => { t.copy(lin(C.shu)).lerp(lin(C.shuD), cl(1 - y / 3, 0, 1) * .6); };
+    for (const s of [1, -1]) { b.add(K.rbox(2.2, H, 2.7, .15, 2), 0xffffff, { p: [s * X, H / 2, 0], paint: red }); b.add(K.rbox(2.6, .9, 3.1, .1, 1), 0x1a1a1a, { p: [s * X, .45, 0] }); b.add(K.rbox(2.6, .5, 3.1, .08, 1), C.gold, { p: [s * X, H - 3, 0], m: 'metal' }); }
+    b.add(K.rbox(2 * X + 6.6, 1.2, 4, .08, 1), C.shu, { p: [0, H + .6, 0] }); b.add(K.rbox(2 * X + 1, .7, 1.6, .06, 1), C.shu, { p: [0, H - 3.6, 0] });
+    for (let i = 0; i < 9; i++) b.add(K.rbox(.6, .5, 4.2, .06, 1), C.gold, { p: [-X - 1 + (2 * X + 2) * i / 8, H + 1.3, 0], m: 'metal' });
+    if (!o.noRoof) hipRoof(b, 2 * X + 7, 8, 3.2, H + 1.6, { sori: .22, lift: .9 });
+    b.add(K.rbox(3.2, 1.8, .3, .1, 1), 0x1a120c, { p: [0, H - 1.7, 1.2] }); b.add(K.rbox(2.8, 1.4, .1, .05, 1), C.gold, { p: [0, H - 1.7, 1.38], m: 'metal' });
+    return b.build('gate');
+  }
+  // 屋台：台・柱・布の屋根・提灯・品物
+  function stall(cloth = 'clothR', seed = 1) {
+    const b = K.builder(), R = rng(seed * 11), cc = lin(NOREN[cloth] || 0xc0402e), wc = lin(0xf0e8d6);
+    b.add(K.rbox(3.4, 1.05, 1.2, .04, 1), 0xffffff, { p: [0, .525, .4], paint: grain(C.woodL, C.wood, 'x', 5) });
+    b.add(K.rbox(3.6, .1, 1.4, .03, 1), C.wood, { p: [0, 1.08, .4] });
+    for (const x of [-1.6, 1.6]) for (const z of [-.9, .9]) b.add(K.rbox(.14, 2.7, .14, .02, 1), 0xffffff, { p: [x, 1.35, z], paint: grain(C.wood, C.woodD) });
+    const stripe = (t, x) => { t.copy(((x * 1.6) % 1 + 1) % 1 < .5 ? cc : wc); };
+    b.add(K.roof(4.0, 2.8, .5, { sides: 2, flatTile: true, color: 0xffffff, color2: 0xffffff, th: .06, sori: .1, lift: 0, nv: 3, nx: 8, paint: (c, x) => stripe(c, x) }), 0xffffff, { vc: true, p: [0, 2.7, 0] });
+    for (let i = 0; i < 6; i++) b.add(K.rbox(.6, .55, .02, .01, 1), 0xffffff, { p: [-1.6 + i * .64, 2.45, -1.38], r: [-.08, 0, 0], m: 'double', paint: t => t.copy(cc) });
+    for (let i = 0; i < 5; i++) { const x = -1.3 + i * .65, k = i % 3; if (k === 0) b.add(K.lathe([[.001, 0], [.2, .02], [.22, .1], [.001, .12]], 10), 0xd8c8a0, { p: [x, 1.13, .4] });
+      for (let j = 0; j < (k ? 3 : 0); j++) b.add(K.blob(.07, { det: 1, amp: 0 }), [0xf2c8d0, 0xf4f0e0, 0x8ab060, 0xc86a3a][(i + j) % 4], { p: [x + (j - 1) * .15, 1.2, .4 + (R() - .5) * .3] }); }
+    const g = b.build('stall'); g.add(chochin(1.5, 1.9, -1.25, false)); return g;
+  }
+  // 幟（竿と布、紋の丸）
+  function nobori(cloth = 'clothR', seed = 1) {
+    const b = K.builder(), cc = lin(NOREN[cloth] || 0xc0402e), wc = lin(0xf2ead8);
+    b.add(K.lathe([[.06, 0], [.05, 5.2], [.0, 5.25]], 6), 0xffffff, { paint: grain(C.wood, C.woodD) });
+    b.add(K.rbox(.9, .05, .05, .02, 1), C.wood, { p: [.45, 4.85, 0] });
+    b.add(K.rbox(.82, 3.2, .03, .01, 1, .1), 0xffffff, { p: [.47, 3.2, 0], m: 'double', paint: (t, x, y) => { t.copy(cc); if (y > 4.55) t.copy(wc); const d = Math.hypot(x - .47, y - 4.0); if (d < .26 && d > .17) t.copy(wc); if (((y * 2.5) % 1) < .03) t.multiplyScalar(.85); } });
+    return b.build('nobori');
+  }
+  // 柵（杭と2本の横木）。長さ L、+z 方向
+  function fence(L) {
+    const b = K.builder(), n = Math.max(1, Math.ceil(L / 2.4));
+    for (let i = 0; i <= n; i++) b.add(K.lathe([[.1, 0], [.1, 1.15], [.05, 1.25], [0, 1.27]], 6), 0xffffff, { p: [0, 0, -L / 2 + L * i / n], paint: grain(C.woodL, C.wood) });
+    for (const y of [.45, .95]) b.add(K.rbox(.07, .1, L, .02, 1), 0xffffff, { p: [.08, y, 0], paint: grain(C.woodL, C.wood, 'z') });
+    return b.build('fence');
+  }
+  // 井戸（石の井筒・屋根・つるべ）
+  function well() {
+    const b = K.builder(); b.add(K.lathe([[1.3, 0], [1.3, .9], [1.0, .9], [1.0, .1], [.001, .1]], 14), 0xffffff, { paint: stones(0x9a958a, 0x6a665e, .45), flat: true });
+    b.add(K.lathe([[.98, 0], [.001, 0]], 14), 0x2a4a5a, { p: [0, .7, 0] });
+    for (const sx of [-1, 1]) b.add(K.rbox(.18, 2.3, .18, .02, 1), 0xffffff, { p: [sx * 1.15, 1.6, 0], paint: grain(C.wood, C.woodD) });
+    b.add(K.rbox(2.7, .18, .18, .02, 1), C.wood, { p: [0, 2.7, 0] }); b.add(K.lathe([[.08, -.3], [.08, .3]], 8), C.woodL, { p: [0, 2.45, 0], r: [0, 0, PI / 2] });
+    b.add(K.roof(3.2, 2.4, .7, { lift: .1, sori: .2, th: .12, nv: 4, tile: .4 }), 0xffffff, { vc: true, p: [0, 2.85, 0] });
+    b.add(K.lathe([[.2, 0], [.22, .3], [.001, .3]], 10), C.woodL, { p: [.4, 1.5, 0] }); b.add(K.tube([[.4, 1.8, 0], [.2, 2.45, 0]], [.015, .015], 4, 2), 0xd8c8a0, {});
+    return b.build('well');
+  }
+  // 荷車（車輪・荷台・俵）。前は +z
+  function cart() {
+    const b = K.builder(); b.add(K.rbox(1.6, .14, 2.8, .03, 1), 0xffffff, { p: [0, .95, 0], paint: grain(C.woodL, C.wood, 'z', 4) });
+    for (const sx of [-1, 1]) { b.add(K.rbox(.08, .3, 2.8, .02, 1), C.wood, { p: [sx * .8, 1.15, 0] });
+      b.add(K.lathe([[.6, -.06], [.62, 0], [.6, .06], [.5, .06], [.5, -.06]], 18), C.woodD, { p: [sx * .95, .62, -.2], r: [0, 0, PI / 2] });
+      for (let k = 0; k < 6; k++) b.add(K.rbox(.05, 1.0, .05, .01, 1), C.wood, { p: [sx * .95, .62, -.2], r: [k * PI / 6, 0, 0] }); }
+    for (const sx of [-1, 1]) b.add(K.rbox(.08, .08, 2.2, .02, 1), C.wood, { p: [sx * .5, .9, 2.2], r: [-.25, 0, 0] });
+    for (let i = 0; i < 3; i++) b.add(K.lathe([[.001, -.5], [.3, -.46], [.36, -.2], [.36, .2], [.3, .46], [.001, .5]], 10), 0xd8c08a, { p: [(i - 1) * .5, 1.38, (i % 2 - .5) * .6], r: [PI / 2, 0, 0], paint: (t, x, y, z) => { t.copy(lin(0xd8c08a)); if (Math.abs(((y * 3) % 1)) < .1) t.copy(lin(0x8a6a3a)); } });
+    return b.build('cart');
+  }
+  // 物干し（竿と布）。長さ 6、x 方向
+  function laundry(n = 4) {
+    const b = K.builder(); for (const sx of [-3, 3]) b.add(K.rbox(.12, 2.6, .12, .02, 1), C.wood, { p: [sx, 1.3, 0] }); b.add(K.lathe([[.04, -3.1], [.04, 3.1]], 6), C.woodL, { p: [0, 2.5, 0], r: [0, 0, PI / 2] });
+    const cols = [0xf0ebe0, 0x2c4a7a, 0xc0402e, 0xd9a63a];
+    for (let i = 0; i < n; i++) { const t = -2.2 + i * 4.4 / (n - 1); b.add(K.ribbon([[t - .5, 2.45, 0], [t - .45, 1.95, .05], [t - .5, 1.45, 0]], .05, .02, 4), cols[i % 4], { m: 'double' }); b.add(K.rbox(1, 1, .03, .01, 1, .1), cols[i % 4], { p: [t, 1.95, 0], r: [0, 0, (i % 2 - .5) * .06], m: 'double' }); }
+    return b.build('laundry');
+  }
+  // 太鼓橋（朱の欄干と擬宝珠）。長さ L を x 方向、幅 Wd、頂の高さ Hp（両端は h0）
+  function bridge(L, Wd, Hp, h0 = .5) {
+    const b = K.builder(), N = 28, yAt = u => h0 + (Hp - h0) * Math.sin(PI * u);
+    for (let i = 0; i < N; i++) { const u = (i + .5) / N, x = -L / 2 + L * u, sl = Math.atan((Hp - h0) * PI / L * Math.cos(PI * u)); b.add(K.rbox(L / N + .02, .25, Wd, .02, 1), 0xffffff, { p: [x, yAt(u) - .12, 0], r: [0, 0, sl], paint: grain(C.woodL, C.wood, 'z', 3) }); }
+    for (const s of [1, -1]) {
+      const rail = [], low = []; for (let i = 0; i <= 20; i++) { const u = i / 20; rail.push([-L / 2 + L * u, yAt(u) + 1.05, s * (Wd / 2 - .1)]); low.push([-L / 2 + L * u, yAt(u) + .45, s * (Wd / 2 - .1)]); }
+      b.add(K.tube(rail, [.08, .08], 6, 40), C.shu, {}); b.add(K.tube(low, [.06, .06], 5, 40), C.shu, {});
+      for (let i = 0; i <= 10; i++) { const u = i / 10, x = -L / 2 + L * u; b.add(K.rbox(.18, 1.15, .18, .03, 1), C.shu, { p: [x, yAt(u) + .55, s * (Wd / 2 - .1)] });
+        if (i === 0 || i === 10 || i === 5) b.add(K.lathe([[.14, 0], [.14, .08], [.1, .12], [.13, .22], [.08, .34], [0, .44]], 10), C.gold, { p: [x, yAt(u) + 1.12, s * (Wd / 2 - .1)], m: 'metal' }); }
+    }
+    for (const x of [-L / 2 + 1, L / 2 - 1, -L * .22, L * .22]) for (const s of [1, -1]) b.add(K.lathe([[.32, -6], [.3, 0]], 10), C.shuD, { p: [x, yAt((x + L / 2) / L) - .2, s * (Wd / 2 - .4)] });
+    return b.build('bridge');
+  }
+  // 塔の1層（壁・欄干・屋根）
+  function tier(b, s, h, y0, o = {}) {
+    block(b, s, h, s, { y0, noWin: true });
+    for (const x of [-s / 2 - .6, s / 2 + .6]) b.add(K.rbox(.12, .9, s + 1.4, .02, 1), C.shu, { p: [x, y0 + .45, 0] }); for (const z of [-s / 2 - .6, s / 2 + .6]) b.add(K.rbox(s + 1.4, .9, .12, .02, 1), C.shu, { p: [0, y0 + .45, z] });
+  }
+  window.ArtArch = { machiya, shrine, torii, props, chochin, C, textTex, grain, plaster, stones, house, block, hipRoof, gate, stall, nobori, fence, well, cart, laundry, bridge, tier, NOREN, ROOFC };
 })();

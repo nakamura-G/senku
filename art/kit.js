@@ -32,6 +32,7 @@
   // 面取りした箱（r＝角の丸み）。seg を増やすと丸く、少ないと面取り。
   // dens＝この長さ(m)ごとに面を分ける（頂点色の模様を細かく塗るとき）
   function rbox(w, h, d, r = .02, seg = 2, dens = 0) {
+    if (seg <= 1) { const n = L => dens ? Math.max(1, Math.ceil(L / dens)) : 1; return new T.BoxGeometry(w, h, d, n(w), n(h), n(d)); } // 小さな部品は面取りなし（軽く）
     r = Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4);
     const sg = L => Math.max(seg * 2 + 1, dens ? Math.ceil(L / dens) : 0);
     const g = new T.BoxGeometry(w, h, d, sg(w), sg(h), sg(d)), p = g.attributes.position, v = new V(), q = new V(), hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
@@ -90,28 +91,29 @@
   }
   // 反った切妻屋根（瓦の波・軒の反り・下面つき）。W＝棟の長さ、D＝軒から軒、H＝高さ、sides＝2（切妻）か1（庇）
   function roof(W, D, H, o = {}) {
-    const nx = o.nx || Math.max(8, Math.round(W / .26) * 2), nv = o.nv || 10, sori = o.sori ?? .22, lift = o.lift ?? .18, tile = o.tile ?? .26, th = o.th ?? .14, amp = o.amp ?? .045;
-    const sides = o.sides || 2, P = [], C = [], I = [], cT = lin(o.color || 0x3a4552), cT2 = lin(o.color2 || 0x232a33), cU = lin(o.under || 0x5a4030);
-    const surf = (u, v, s) => { // u: -1..1 along the ridge, v: 0 ridge → 1 eave
-      const x = u * W / 2, z = s * v * D / 2, yb = H * (1 - v) - sori * H * Math.sin(PI * v) * .55, ly = lift * Math.pow(v, 2) * Math.pow(Math.abs(u), 6);
-      return [x, yb + ly, z];
-    };
+    const tile = o.tile ?? .26, nx = o.nx || Math.max(8, Math.round(W / tile) * 2), nv = o.nv || 10, sori = o.sori ?? .22, lift = o.lift ?? .18, th = o.th ?? .14, amp = o.amp ?? .045;
+    const sides = o.sides || 2, hip = !!o.hip, RL = hip ? Math.max(0, (W - D) / 2) : W / 2, P = [], C = [], I = [], cT = lin(o.color || 0x3a4552), cT2 = lin(o.color2 || 0x232a33), cU = lin(o.under || 0x5a4030);
+    const yv = (u, v) => H * (1 - v) - sori * H * Math.sin(PI * v) * .55 + lift * Math.pow(v, 2) * Math.pow(Math.abs(u), 6);
+    // u: -1..1 along the ridge, v: 0 ridge → 1 eave. 寄棟(hip) は棟が短く、端は三角の面（end）
+    const surf = (u, v, s) => hip ? [u * (RL + (W / 2 - RL) * v), yv(u, v), s * v * D / 2] : [u * W / 2, yv(u, v), s * v * D / 2];
+    const surfE = (u, v, s) => [s * (RL + (W / 2 - RL) * v), yv(u, v), u * v * D / 2];
     let base = 0;
-    for (const s of sides === 2 ? [1, -1] : [1]) {
-      // top (tiles): rows of round tiles along x, courses along v
-      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nx; i++) {
-        const u = i / nx * 2 - 1, v = j / nv, [x, y, z] = surf(u, v, s), wave = Math.abs(Math.sin(x / tile * PI)), crs = (v * D / 2 / tile * 1.3) % 1;
-        P.push(x, y + wave * amp + th * .5, z); const c = cT.clone().lerp(cT2, (1 - wave) * .7 + (crs < .12 ? .35 : 0)); C.push(c.r, c.g, c.b);
+    const face = (F, s, n, tileLen, flip) => {
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= n; i++) {
+        const u = i / n * 2 - 1, v = j / nv, [x, y, z] = F(u, v, s), wv = Math.abs(Math.sin((flip ? z : x) / tile * PI)) * (o.flatTile ? 0 : 1), crs = (v * D / 2 / tile * 1.3) % 1;
+        P.push(x, y + wv * amp + th * .5, z); const c = cT.clone().lerp(cT2, (1 - wv) * (o.flatTile ? 0 : .7) + (crs < .12 && !o.flatTile ? .35 : 0)); if (o.paint) o.paint(c, x, y, z, u, v); C.push(c.r, c.g, c.b);
       }
-      for (let j = 0; j < nv; j++) for (let i = 0; i < nx; i++) { const a = base + j * (nx + 1) + i, b = a + nx + 1; s > 0 ? I.push(a, b, a + 1, a + 1, b, b + 1) : I.push(a, a + 1, b, a + 1, b + 1, b); }
+      const ccw = flip ? s < 0 : s > 0;
+      for (let j = 0; j < nv; j++) for (let i = 0; i < n; i++) { const a = base + j * (n + 1) + i, b = a + n + 1; ccw ? I.push(a, b, a + 1, a + 1, b, b + 1) : I.push(a, a + 1, b, a + 1, b + 1, b); }
       base = P.length / 3;
-      // underside (rafters' colour)
-      for (let j = 0; j <= nv; j++) for (let i = 0; i <= 2; i++) { const u = i - 1, [x, y, z] = surf(u, j / nv, s); P.push(x, y - th * .5, z); C.push(cU.r, cU.g, cU.b); }
-      for (let j = 0; j < nv; j++) for (let i = 0; i < 2; i++) { const a = base + j * 3 + i, b = a + 3; s > 0 ? I.push(a, a + 1, b, a + 1, b + 1, b) : I.push(a, b, a + 1, a + 1, b, b + 1); }
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= 2; i++) { const [x, y, z] = F(i - 1, j / nv, s); P.push(x, y - th * .5, z); C.push(cU.r, cU.g, cU.b); }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < 2; i++) { const a = base + j * 3 + i, b = a + 3; ccw ? I.push(a, a + 1, b, a + 1, b + 1, b) : I.push(a, b, a + 1, a + 1, b, b + 1); }
       base = P.length / 3;
-    }
+    };
+    for (const s of sides === 2 ? [1, -1] : [1]) face(surf, s, nx, tile, false);
+    if (hip) for (const s of [1, -1]) face(surfE, s, Math.max(6, Math.round(D / tile) * 2), tile, true);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
-    g.userData.surf = surf; return g;
+    g.userData.surf = surf; g.userData.surfE = surfE; g.userData.RL = RL; return g;
   }
 
   // ---- 組み立て：形＋色＋置き方を集め、材質ごとに1メッシュへ

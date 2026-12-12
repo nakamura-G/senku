@@ -4,6 +4,10 @@
 (function () {
   function build(c) {
     const { B, D, G, M, rng, setPool } = c;
+    // 新しい見た目（art/*.js）：当たり判定の箱は見せずに残し（ghost）、作り込んだ形を置く（c.art が全部を材質ごとにまとめる）
+    const ART = !!(c.art && window.ArtArch && window.ArtNature), A = window.ArtArch, N = window.ArtNature, K = window.ArtKit, GH = ART ? { ghost: true } : {};
+    const put = (o, x, y, z, ry = 0, s = 1) => c.art(o, x, y, z, ry, s);
+    let seedN = 1; const sd = () => seedN++;
     const HB = 170, info = { spawn: [0, 0, -36], spawnYaw: 0, spots: [], coins: [], walkers: [], deco: {} };
 
     // ---- ground, pond, mountains
@@ -42,19 +46,26 @@
     for (let k = 1; k <= 32; k++) B(18, 28, 0, k * .5, 43 + k - 1, 43 + k, 'stone');      // stone steps up to the terrace
     const rockG = (() => { const g = new T3.IcosahedronGeometry(1, 1).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + .22 * Math.sin(x * 5 + z * 3) * Math.cos(y * 4); p.setXYZ(i, x * n, y * n * .8, z * n); } g.computeVertexNormals(); g.userData.wuv = 'side'; return g; })();
     for (let x = -HB; x < HB; x += 5 + rng() * 5) { if (x > 15 && x < 31) continue; if (x > -101 && x < -85) continue;      // the cliff face is broken up by boulders and shrubs
+      if (ART) { put(N.rock(sd()), x, rng() * 12, 75 - rng() * 1.2, rng() * 6, 1.6 + rng() * 1.4); if (rng() < .5) put(N.bush(sd()), x + 2, 15.6, 75.6, rng() * 6, 1.6 + rng()); continue; }
       D(rockG, M.rock, x, rng() * 12, 75 - rng() * 1.2, rng() * 6, 2.5 + rng() * 3, 2 + rng() * 3, 1.5 + rng());
       if (rng() < .5) D(G.ball, M.leaf2, x + 2, 15.6 + rng() * .4, 75.4, 0, 3 + rng() * 2, 1.6, 2); }
-    for (let i = 0; i < 40; i++) { const x = -HB + 10 + rng() * (2 * HB - 20), z = -150 + rng() * 220; if (Math.hypot(x, z) < 34 || (x > -135 && x < -58 && z > -44 && z < 79)) continue; D(rockG, M.rock, x, 0, z, rng() * 6, .5 + rng() * .9, .4 + rng() * .6, .5 + rng() * .8); }
+    for (let i = 0; i < 40; i++) { const x = -HB + 10 + rng() * (2 * HB - 20), z = -150 + rng() * 220; if (Math.hypot(x, z) < 34 || (x > -135 && x < -58 && z > -44 && z < 79)) continue; if (ART) { put(N.rock(sd()), x, 0, z, rng() * 6, .4 + rng() * .6); continue; } D(rockG, M.rock, x, 0, z, rng() * 6, .5 + rng() * .9, .4 + rng() * .6, .5 + rng() * .8); }
     lantern(15.5, 0, 41); lantern(30.5, 0, 41); lantern(15.5, 16, 78); lantern(30.5, 16, 78);
 
     // ---- helpers for buildings
-    function roof(x, y, z, w, d, rh, mat) { // hip roof: eaves slab + sloped top (stepped collision so you can stand on it)
-      B(x - w / 2 - 1.4, x + w / 2 + 1.4, y, y + .5, z - d / 2 - 1.4, z + d / 2 + 1.4, mat || 'roof');
-      D(G.roof, M[mat || 'roof'], x, y + .5 + rh / 2, z, 0, w + 2.6, rh, d + 2.6);
-      for (let k = 1; k <= 3; k++) { const f = 1 - .7 * k / 4, W = (w + 2.6) * f, Dd = (d + 2.6) * f; B(x - W / 2, x + W / 2, y + .5, y + .5 + rh * k / 4, z - Dd / 2, z + Dd / 2, 'roof', { hide: true }); }
+    function roof(x, y, z, w, d, rh, mat, draw = true) { // hip roof: eaves slab + sloped top (stepped collision so you can stand on it)
+      B(x - w / 2 - 1.4, x + w / 2 + 1.4, y, y + .5, z - d / 2 - 1.4, z + d / 2 + 1.4, mat || 'roof', GH);
+      if (!ART) { D(G.roof, M[mat || 'roof'], x, y + .5 + rh / 2, z, 0, w + 2.6, rh, d + 2.6);
+        for (let k = 1; k <= 3; k++) { const f = 1 - .7 * k / 4, W = (w + 2.6) * f, Dd = (d + 2.6) * f; B(x - W / 2, x + W / 2, y + .5, y + .5 + rh * k / 4, z - Dd / 2, z + Dd / 2, 'roof', { hide: true }); } }
+      else { // 寄棟の形に合わせた段（見た目の屋根の面の少し下）
+        const Wt = w + 2.8, Dt = d + 2.8, L = Math.max(Wt, Dt), S = Math.min(Wt, Dt), RL = (L - S) / 2;
+        for (let k = 1; k <= 3; k++) { const v = (1 - k / 4) * .97, hl = RL + (L / 2 - RL) * v, hs = S / 2 * v, hx = Wt >= Dt ? hl : hs, hz = Wt >= Dt ? hs : hl; B(x - hx, x + hx, y + .5, y + .45 + rh * k / 4, z - hz, z + hz, 'roof', { hide: true }); }
+        if (draw) { const b = K.builder(); A.hipRoof(b, w + 2.8, d + 2.8, rh, .35, { style: mat === 'red' ? 'red' : mat === 'straw' ? 'straw' : 'tile' }); b.add(K.rbox(w + .4, .5, d + .4, .05, 1), A.C.woodD, { p: [0, .2, 0] }); put(b.build('roof'), x, y, z); }
+      }
       return y + .5 + rh;
     }
     function house(x, z, w, d, h, face, opt = {}) {
+      if (ART) return houseArt(x, z, w, d, h, face, opt);
       B(x - w / 2, x + w / 2, 0, h, z - d / 2, z + d / 2, opt.wall || 'plaster');
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) D(G.box, M.wood, x + sx * (w / 2 + .05), h / 2, z + sz * (d / 2 + .05), 0, .5, h, .5);
       D(G.box, M.stone, x, .35, z, 0, w + .7, .7, d + .7);                                // stone footing
@@ -77,40 +88,58 @@
       if (opt.second) { B(x - w * .3, x + w * .3, h + .5, h + 5, z - d * .3, z + d * .3, opt.wall || 'plaster'); top = roof(x, h + 5, z, w * .6, d * .6, Math.min(w, d) * .2, opt.roof); }
       return top;
     }
+    function houseArt(x, z, w, d, h, face, opt) {
+      B(x - w / 2, x + w / 2, 0, h, z - d / 2, z + d / 2, opt.wall || 'plaster', GH);
+      const f = { n: [0, 1], s: [0, -1], e: [1, 0], w: [-1, 0] }[face], fx = x + f[0] * (w / 2 + .06), fz = z + f[1] * (d / 2 + .06), along = f[0] ? 0 : 1;
+      { const vw = along ? w : d, vx = fx + f[0] * 1.2, vz = fz + f[1] * 1.2;
+        B(vx - (along ? vw / 2 : 1.1), vx + (along ? vw / 2 : 1.1), 0, .55, vz - (along ? 1.1 : vw / 2), vz + (along ? 1.1 : vw / 2), 'wood', GH); }
+      const rh = opt.rh || Math.min(w, d) * .28, ry = { n: 0, s: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 }[face];
+      put(A.house({ w: along ? w : d, d: along ? d : w, h, rh, noren: opt.noren, wall: opt.wall, roof: opt.roof, second: opt.second, seed: sd() }), x, 0, z, ry);
+      let top = roof(x, h, z, w, d, rh, opt.roof, false);
+      if (rng() < .35 && !opt.noProps) { const sx = x + (rng() - .5) * w, sz = z + (along ? -f[1] : 1) * (d / 2 + 1.2); barrel(sx, sz); if (rng() < .6) crate(sx + 1.6, sz); }
+      if (opt.second) { B(x - w * .3, x + w * .3, h + .5, h + 5, z - d * .3, z + d * .3, opt.wall || 'plaster', GH); top = roof(x, h + 5, z, w * .6, d * .6, Math.min(w, d) * .2, opt.roof, false); }
+      return top;
+    }
     function lantern(x, y, z) { // stone lantern (low: you can step over the base)
+      if (ART) { B(x - .5, x + .5, y, y + 1.6, z - .5, z + .5, 'stone', GH); put(A.props.toro(sd()), x, y, z, rng() * .3, 1.45); return; }
       B(x - .5, x + .5, y, y + 1.6, z - .5, z + .5, 'stone'); D(G.box, M.stone, x, y + 1.9, z, 0, 1.3, .3, 1.3); D(G.box, M.paper, x, y + 2.35, z, 0, .7, .6, .7); D(G.roof, M.stone, x, y + 2.95, z, 0, 1.5, .6, 1.5);
     }
     function sakura(x, z, s = 1, y = 0) {
-      B(x - .5 * s, x + .5 * s, y, y + 5 * s, z - .5 * s, z + .5 * s, 'bark', { hide: true }); D(G.cyl, M.bark, x, y + 3 * s, z, 0, .9 * s, 6 * s, .9 * s);
+      B(x - .5 * s, x + .5 * s, y, y + 5 * s, z - .5 * s, z + .5 * s, 'bark', { hide: true }); if (ART) { put(N.broad(sd() * 3 + 1, 'sakura', { lod: 1 }), x, y, z, rng() * 6, 1.55 * s); return; } D(G.cyl, M.bark, x, y + 3 * s, z, 0, .9 * s, 6 * s, .9 * s);
       for (let i = 0; i < 5; i++) { const a = i * 1.3 + rng(), r = (1.2 + rng() * 1.5) * s; D(G.ball, M.sakura, x + Math.cos(a) * r, y + (6 + rng() * 2) * s, z + Math.sin(a) * r, 0, (2 + rng()) * s, (1.6 + rng() * .6) * s, (2 + rng()) * s); }
     }
     function pine(x, z, s = 1, y = 0) {
-      B(x - .4 * s, x + .4 * s, y, y + 6 * s, z - .4 * s, z + .4 * s, 'bark', { hide: true }); D(G.cyl, M.bark, x, y + 3 * s, z, 0, .7 * s, 6 * s, .7 * s);
+      B(x - .4 * s, x + .4 * s, y, y + 6 * s, z - .4 * s, z + .4 * s, 'bark', { hide: true }); if (ART) { put(N.pine(sd() * 5 + 2, { lod: 1 }), x, y, z, rng() * 6, 1.45 * s); return; } D(G.cyl, M.bark, x, y + 3 * s, z, 0, .7 * s, 6 * s, .7 * s);
       for (let i = 0; i < 3; i++) D(G.cone, M.leaf, x, y + (5 + i * 2.2) * s, z, 0, (5 - i * 1.3) * s, 3 * s, (5 - i * 1.3) * s);
     }
     function spot(x, y, z, kind, label, face) { info.spots.push({ x, y, z, kind, label, face }); }
     function path(x0, x1, z0, z1, y = 0) { D(G.plane, M.dirt, (x0 + x1) / 2, y + .03, (z0 + z1) / 2, 0, x1 - x0, 1, z1 - z0, false); }
-    function barrel(x, z, y = 0) { B(x - .55, x + .55, y, y + 1.2, z - .55, z + .55, 'wood', { hide: true }); D(G.cyl, M.wood, x, y + .6, z, rng() * 3, 1.1, 1.2, 1.1); D(G.cyl, M.metal, x, y + .9, z, 0, 1.14, .08, 1.14, false); D(G.cyl, M.metal, x, y + .3, z, 0, 1.14, .08, 1.14, false); }
-    function crate(x, z, y = 0, s = 1) { B(x - .5 * s, x + .5 * s, y, y + s, z - .5 * s, z + .5 * s, 'wood'); }
-    function bush(x, z, s = 1, y = 0) { for (let i = 0; i < 3; i++) D(G.ball, i % 2 ? M.leaf2 : M.leaf, x + (rng() - .5) * 1.6 * s, y + .5 * s, z + (rng() - .5) * 1.6 * s, 0, (1.6 + rng()) * s, (1.1 + rng() * .5) * s, (1.6 + rng()) * s); }
-    function fence(x0, z0, x1, z1, y = 0) { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0), n = Math.ceil(L / 2.4);
+    function barrel(x, z, y = 0) { B(x - .55, x + .55, y, y + 1.2, z - .55, z + .55, 'wood', { hide: true }); if (ART) { put(A.props.barrel(sd()), x, y, z, rng() * 6, 1.3); return; } D(G.cyl, M.wood, x, y + .6, z, rng() * 3, 1.1, 1.2, 1.1); D(G.cyl, M.metal, x, y + .9, z, 0, 1.14, .08, 1.14, false); D(G.cyl, M.metal, x, y + .3, z, 0, 1.14, .08, 1.14, false); }
+    let crateG = null;
+    function crate(x, z, y = 0, s = 1) { B(x - .5 * s, x + .5 * s, y, y + s, z - .5 * s, z + .5 * s, 'wood', GH);
+      if (ART) { if (!crateG) { const b = K.builder(), plank = (t, px, py, pz) => { t.copy(K.lin(0x9a7046)).lerp(K.lin(0x6a4a2e), Math.abs(K.fbm(px * 6, py * 6, pz * 6))); if (((py + 5) * 4.2) % 1 < .06) t.multiplyScalar(.6); };
+          b.add(K.rbox(.96, .96, .96, .03, 1, .2), 0xffffff, { p: [0, .48, 0], paint: plank }); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(K.rbox(.1, 1, .1, .01, 1), 0x4a3220, { p: [sx * .45, .5, sz * .45] }); crateG = b; }
+        put(crateG.build('crate'), x, y, z, (rng() - .5) * .3, s); } }
+    function bush(x, z, s = 1, y = 0) { if (ART) { put(N.bush(sd()), x, y, z, rng() * 6, s * .85); return; } for (let i = 0; i < 3; i++) D(G.ball, i % 2 ? M.leaf2 : M.leaf, x + (rng() - .5) * 1.6 * s, y + .5 * s, z + (rng() - .5) * 1.6 * s, 0, (1.6 + rng()) * s, (1.1 + rng() * .5) * s, (1.6 + rng()) * s); }
+    function fence(x0, z0, x1, z1, y = 0) { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0), n = Math.ceil(L / 2.4); if (ART) { put(A.fence(L), (x0 + x1) / 2, y, (z0 + z1) / 2, a); return; }
       for (let i = 0; i <= n; i++) { const t = i / n; D(G.box, M.wood, x0 + (x1 - x0) * t, y + .6, z0 + (z1 - z0) * t, a, .18, 1.2, .18); }
       for (const hy of [.45, .95]) D(G.box, M.wood, (x0 + x1) / 2, y + hy, (z0 + z1) / 2, a, .08, .1, L); }
     function stall(x, z, ry, cloth) { // yatai: counter, posts, cloth canopy, a lantern and goods
       const c = Math.cos(ry), s2 = Math.sin(ry), P = (dx, dz) => [x + dx * c + dz * s2, z - dx * s2 + dz * c];
-      const [ax, az] = P(0, .4); B(ax - (c ? 1.7 : .6), ax + (c ? 1.7 : .6), 0, 1.05, az - (c ? .6 : 1.7), az + (c ? .6 : 1.7), 'wood');
+      const [ax, az] = P(0, .4); B(ax - (c ? 1.7 : .6), ax + (c ? 1.7 : .6), 0, 1.05, az - (c ? .6 : 1.7), az + (c ? .6 : 1.7), 'wood', GH);
+      if (ART) { put(A.stall(cloth, sd()), x, 0, z, ry); return; }
       for (const dx of [-1.6, 1.6]) for (const dz of [-.9, .9]) { const [px, pz] = P(dx, dz); D(G.box, M.wood, px, 1.3, pz, ry, .14, 2.6, .14); }
       const [rx, rz] = P(0, 0); D(G.box, M[cloth], rx, 2.65, rz, ry, 3.8, .12, 2.4); const [fx, fz] = P(0, -1.2); D(G.box, M[cloth], fx, 2.3, fz, ry, 3.8, .6, .06, false);
       const [lx, lz] = P(1.5, -1.25); D(G.ball, M.paper, lx, 1.9, lz, 0, .45, .6, .45, false);
       for (let i = 0; i < 4; i++) { const [gx, gz] = P(-1.2 + i * .8, .4); D(G.ball, M[['red', 'straw', 'leaf2', 'paper'][i]], gx, 1.15, gz, 0, .45, .25, .45, false); }
     }
-    function nobori(x, z, cloth, y = 0) { D(G.cyl, M.wood, x, y + 2.5, z, 0, .1, 5, .1); D(G.box, M[cloth], x + .45, y + 3, z, 0, .8, 3.2, .04, false); }
-    function well(x, z) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; D(G.box, M.stone, x + Math.cos(a) * 1.1, .45, z + Math.sin(a) * 1.1, -a, .5, .9, .9); }
+    function nobori(x, z, cloth, y = 0) { if (ART) { put(A.nobori(cloth), x, y, z, 0); return; } D(G.cyl, M.wood, x, y + 2.5, z, 0, .1, 5, .1); D(G.box, M[cloth], x + .45, y + 3, z, 0, .8, 3.2, .04, false); }
+    function well(x, z) { if (ART) { B(x - 1.3, x + 1.3, 0, .9, z - 1.3, z + 1.3, 'stone', { hide: true }); put(A.well(), x, 0, z, rng() * 6); return; } for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; D(G.box, M.stone, x + Math.cos(a) * 1.1, .45, z + Math.sin(a) * 1.1, -a, .5, .9, .9); }
       B(x - 1.3, x + 1.3, 0, .9, z - 1.3, z + 1.3, 'stone', { hide: true }); D(G.disc, M.water, x, .7, z, 0, .9, 1, .9, false);
       for (const sx of [-1, 1]) D(G.box, M.wood, x + sx * 1.1, 1.6, z, 0, .16, 2.2, .16); D(G.box, M.wood, x, 2.7, z, 0, 2.6, .16, .16); D(G.roof, M.roof, x, 3.1, z, 0, 3, .8, 2.2); }
-    function cart(x, z, ry) { D(G.box, M.wood, x, .9, z, ry, 1.6, .3, 2.8); for (const sx of [-1, 1]) D(G.cyl, M.wood, x + sx * .95 * Math.cos(ry), .6, z - sx * .95 * Math.sin(ry), ry, 1.2, .12, 1.2);
+    function cart(x, z, ry) { if (ART) { B(x - 1, x + 1, 0, 1.4, z - 1, z + 1, 'wood', { hide: true }); put(A.cart(), x, 0, z, ry); return; } D(G.box, M.wood, x, .9, z, ry, 1.6, .3, 2.8); for (const sx of [-1, 1]) D(G.cyl, M.wood, x + sx * .95 * Math.cos(ry), .6, z - sx * .95 * Math.sin(ry), ry, 1.2, .12, 1.2);
       D(G.ball, M.straw, x, 1.3, z, ry, 1.3, .7, 2.2); B(x - 1, x + 1, 0, 1.4, z - 1, z + 1, 'wood', { hide: true }); }
-    function laundry(x, z, ry, n = 4) { const c = Math.cos(ry), s2 = Math.sin(ry); for (const k of [-1, 1]) D(G.box, M.wood, x + k * 3 * c, 1.3, z - k * 3 * s2, 0, .12, 2.6, .12);
+    function laundry(x, z, ry, n = 4) { if (ART) { put(A.laundry(n), x, 0, z, ry); return; } const c = Math.cos(ry), s2 = Math.sin(ry); for (const k of [-1, 1]) D(G.box, M.wood, x + k * 3 * c, 1.3, z - k * 3 * s2, 0, .12, 2.6, .12);
       D(G.box, M.wood, x, 2.5, z, ry, 6, .05, .05, false); for (let i = 0; i < n; i++) { const t = -2.2 + i * 4.4 / (n - 1); D(G.box, M[['clothW', 'clothB', 'clothR', 'clothY'][i % 4]], x + t * c, 2, z - t * s2, ry, 1, 1, .04, false); } }
     const pots = info.pots = [], reqs = info.reqs = [], courses = info.courses = [];
     const pot = (x, y, z) => pots.push([x, y, z]);
@@ -120,9 +149,19 @@
     D(G.disc, M.plaza, 0, .04, 0, 0, 30, 1, 30, false);                                    // central plaza
 
     // ---- the great sakura in the plaza (climb the branches; a coin on top)
-    B(-1.4, 1.4, 0, 13, -1.4, 1.4, 'bark'); D(G.cyl, M.bark, 0, 7, 0, 0, 3.4, 14, 3.4);
-    for (const [x0, x1, y, z0, z1] of [[1, 9, 9, -1, 1], [-9, -1, 11, -1, 1], [-1, 1, 13, 1, 8], [-1, 1, 15, -8, -1]]) B(x0, x1, y, y + .9, z0, z1, 'bark');
-    for (let i = 0; i < 9; i++) { const a = i * .7, r = 4 + rng() * 4; D(G.ball, M.sakura, Math.cos(a) * r, 15 + rng() * 4, Math.sin(a) * r, 0, 5 + rng() * 2, 3.4, 5 + rng() * 2); }
+    B(-1.4, 1.4, 0, 13, -1.4, 1.4, 'bark', GH); if (!ART) D(G.cyl, M.bark, 0, 7, 0, 0, 3.4, 14, 3.4);
+    for (const [x0, x1, y, z0, z1] of [[1, 9, 9, -1, 1], [-9, -1, 11, -1, 1], [-1, 1, 13, 1, 8], [-1, 1, 15, -8, -1]]) B(x0, x1, y, y + .9, z0, z1, 'bark', GH);
+    if (ART) { // 大桜：太い幹、登れる4本の枝（当たり判定の枝に沿う）、枝先と頭上の花の塊
+      const b = K.builder(), bark = (t, x, y, z) => { const n = Math.abs(K.fbm(Math.atan2(z, x) * 1.6, y * .7, 3)); t.copy(K.lin(0x5a3a36)).lerp(K.lin(0x2a1a1a), Math.min(1, n * 2.2)); }, pal = [0xb06c8c, 0xf0a2be, 0xffdce8];
+      b.add(K.tube([[0, -.5, 0], [.25, 4, .15], [-.1, 9, 0], [0, 13, 0], [.1, 16.5, .1]], t => 1.75 - t * .9 + (t < .08 ? (.08 - t) * 9 : 0), 14, 16), 0xffffff, { paint: bark });
+      for (const [p0, p1] of [[[0, 9.45, 0], [9.2, 9.9, 0]], [[0, 11.45, 0], [-9.2, 11.9, 0]], [[0, 13.45, 0], [0, 13.9, 8.2]], [[0, 15.45, 0], [0, 15.9, -8.2]]]) {
+        const m = [(p0[0] + p1[0]) / 2, p0[1] + .3, (p0[2] + p1[2]) / 2]; b.add(K.tube([p0, m, p1], [.62, .4], 10, 10), 0xffffff, { paint: bark });
+        for (let i = 0; i < 3; i++) { const e = [p1[0] * (.75 + i * .12) + (rng() - .5) * 2, p1[1] + 1.3 + rng(), p1[2] * (.75 + i * .12) + (rng() - .5) * 2]; b.add(K.blob(1.8 + rng(), { seed: sd(), amp: .25, amp2: .14, freq: 2.2, det: 2, flatBottom: .3 }), 0xffffff, { p: e, s: [1, .6, 1], paint: N.leafPaint(pal, rng() * 9, { c: e, r: 2.4 }), ao: 0 }); }
+      }
+      for (let i = 0; i < 12; i++) { const a = i * .9, r = i < 4 ? 2 : 4 + rng() * 4.5, e = [Math.cos(a) * r, 16.2 + rng() * 2.8 - (r > 6 ? 1.2 : 0), Math.sin(a) * r];
+        b.add(K.blob(3 + rng() * 1.4, { seed: sd(), amp: .25, amp2: .14, freq: 2.2, det: 2, flatBottom: .35 }), 0xffffff, { p: e, s: [1, .62, 1], paint: N.leafPaint(pal, rng() * 9, { c: [0, 17, 0], r: 10 }), ao: 0 }); }
+      put(b.build('bigSakura'), 0, 0, 0);
+    } else for (let i = 0; i < 9; i++) { const a = i * .7, r = 4 + rng() * 4; D(G.ball, M.sakura, Math.cos(a) * r, 15 + rng() * 4, Math.sin(a) * r, 0, 5 + rng() * 2, 3.4, 5 + rng() * 2); }
     info.coins.push([0, 20.5, 0]);
     for (const [x, z] of [[-14, -14], [14, -14], [-14, 14], [14, 14]]) lantern(x, 0, z);
 
@@ -133,7 +172,7 @@
 
     // ---- shopping street (east)
     house(48, 17, 16, 12, 6, 's', { noren: 'red' }); spot(48, 0, 9, 'tea', '茶屋', 's');
-    for (const x of [44, 52]) { D(G.cyl, M.wood, x, 1.6, 8.5, 0, .15, 3.2, .15); D(G.cone, M.red, x, 3.4, 8.5, 0, 4, .8, 4); D(G.box, M.red, x, .5, 8.5, 0, 3, .4, 1, false); }
+    for (const x of [44, 52]) { if (ART) { put(A.props.bench(x), x, 0, 9, 0, 1.6); continue; } D(G.cyl, M.wood, x, 1.6, 8.5, 0, .15, 3.2, .15); D(G.cone, M.red, x, 3.4, 8.5, 0, 4, .8, 4); D(G.box, M.red, x, .5, 8.5, 0, 3, .4, 1, false); }
     house(68, 17, 14, 12, 6, 's'); house(86, 18, 16, 12, 7, 's', { second: true }); house(104, 17, 14, 12, 6, 's');
     house(49, -17, 18, 12, 6, 'n', { noren: 'noren' }); spot(49, 0, -9, 'shop', '道具屋', 'n');
     house(70, -17, 16, 12, 6, 'n', { noren: 'purple' }); spot(70, 0, -9, 'cloth', '呉服屋', 'n');
@@ -153,8 +192,8 @@
 
     // ---- arched red bridge over the pond (and a coin under it, under water)
     const seg = [0.5, 1, 1.5, 2, 2.5, 2.5, 2, 1.5, 1, .5];
-    seg.forEach((t, i) => { const x0 = -60 - i * 7.2, x1 = x0 - 7.2; B(x1, x0, t - .5, t, 8, 12, 'red'); D(G.box, M.red, (x0 + x1) / 2, t + .6, 7.8, 0, 7.2, .2, .2, false); D(G.box, M.red, (x0 + x1) / 2, t + .6, 12.2, 0, 7.2, .2, .2, false); });
-    for (const x of [-60, -132]) for (const z of [7.8, 12.2]) D(G.cyl, M.red, x, 1, z, 0, .3, 2.2, .3);
+    seg.forEach((t, i) => { const x0 = -60 - i * 7.2, x1 = x0 - 7.2; B(x1, x0, t - .5, t, 8, 12, 'red', GH); if (!ART) { D(G.box, M.red, (x0 + x1) / 2, t + .6, 7.8, 0, 7.2, .2, .2, false); D(G.box, M.red, (x0 + x1) / 2, t + .6, 12.2, 0, 7.2, .2, .2, false); } });
+    if (ART) put(A.bridge(72, 4.6, 2.55, .45), -96, 0, 10); else for (const x of [-60, -132]) for (const z of [7.8, 12.2]) D(G.cyl, M.red, x, 1, z, 0, .3, 2.2, .3);
     info.coins.push([-96, -5.6, 10]); info.coins.push([-104, 14, 40]);               // under the bridge / high over the pond
     for (let i = 0; i < 6; i++) B(-124 + i * 9, -121 + i * 9, -8, -1.3 + (i % 2) * 2.3, 50 + (i % 3) * 6, 53 + (i % 3) * 6, 'rock');   // stepping rocks
     // west bank: a small shrine in the bamboo
@@ -163,11 +202,15 @@
 
     // ---- dojo (south-west) with a training yard
     house(-80, -122, 28, 18, 8, 'n', { rh: 5, noren: 'noren' }); spot(-80, 0, -108, 'dojo', '道場', 'n');
-    for (let i = 0; i < 5; i++) { const x = -94 + i * 7; B(x - .45, x + .45, 0, 2.2, -98 - .45, -98 + .45, 'straw', { hide: true }); D(G.cyl, M.straw, x, 1.1, -98, 0, .9, 2.2, .9); }
+    for (let i = 0; i < 5; i++) { const x = -94 + i * 7; B(x - .45, x + .45, 0, 2.2, -98 - .45, -98 + .45, 'straw', { hide: true });
+      if (ART) { const b = K.builder(); b.add(K.lathe([[.42, 0], [.45, .9], [.42, 2.0], [.2, 2.2], [.001, 2.22]], 12), 0xc9a95a, { paint: (t, px, py, pz) => { const a = Math.atan2(pz, px); t.multiplyScalar(.8 + .3 * Math.abs(Math.sin(a * 17))); if (Math.abs(py - .6) < .07 || Math.abs(py - 1.5) < .07) t.copy(K.lin(0x5a3a22)); } }); b.add(K.lathe([[.1, -.3], [.1, 0]], 8), A.C.wood, {}); put(b.build('makiwara'), x, 0, -98, rng()); }
+      else D(G.cyl, M.straw, x, 1.1, -98, 0, .9, 2.2, .9); }
 
     // ---- main gate and watchtower (south)
-    B(-10, -7.5, 0, 12, -156.5, -153.5, 'red'); B(7.5, 10, 0, 12, -156.5, -153.5, 'red'); B(-12, 12, 12, 13.2, -157, -153, 'red'); B(-13.5, 13.5, 13.2, 13.8, -157.5, -152.5, 'roof');
-    info.coins.push([0, 15.2, -155]);
+    if (ART) { B(-10, -7.5, 0, 12, -156.5, -153.5, 'red', GH); B(7.5, 10, 0, 12, -156.5, -153.5, 'red', GH); B(-12, 12, 12, 13.2, -157, -153, 'red', GH);
+      put(A.gate({ X: 8.75, H: 12, noRoof: true }), 0, 0, -155); const gt = roof(0, 13.2, -155, 22.2, 2.6, 2.2); info.coins.push([0, gt + 1.2, -155]); }
+    else { B(-10, -7.5, 0, 12, -156.5, -153.5, 'red'); B(7.5, 10, 0, 12, -156.5, -153.5, 'red'); B(-12, 12, 12, 13.2, -157, -153, 'red'); B(-13.5, 13.5, 13.2, 13.8, -157.5, -152.5, 'roof');
+      info.coins.push([0, 15.2, -155]); }
     for (const [x, z] of [[-33, -143], [-27, -143], [-33, -137], [-27, -137]]) B(x - .3, x + .3, 0, 18, z - .3, z + .3, 'wood');
     B(-34, -26, 18, 18.8, -144, -136, 'wood'); roof(-30, 23, -140, 6, 6, 2.2); info.coins.push([-30, 20.2, -140]);
     for (let z = -150; z < -60; z += 18) { pine(-15, z + rng() * 6); pine(15, z + 9 + rng() * 6); }
@@ -180,13 +223,15 @@
     house(146, -112, 10, 12, 5, 'w', { wall: 'wood' });
 
     // ---- on the terrace: five-storey pagoda, chief's house, shrine with torii
-    let y = 16; for (let i = 0; i < 5; i++) { const s = 11 - i * 1.6; B(60 - s / 2, 60 + s / 2, y, y + 5.5, 120 - s / 2, 120 + s / 2, i % 2 ? 'wood' : 'plaster'); y = roof(60, y + 5.5, 120, s, s, 1.6) - .2; }
+    let y = 16; for (let i = 0; i < 5; i++) { const s = 11 - i * 1.6; B(60 - s / 2, 60 + s / 2, y, y + 5.5, 120 - s / 2, 120 + s / 2, i % 2 ? 'wood' : 'plaster', GH);
+      if (ART) { const b = K.builder(); A.tier(b, s, 5.5, 0); put(b.build('tier'), 60, y, 120); } y = roof(60, y + 5.5, 120, s, s, 1.6) - .2; }
     B(59.6, 60.4, y, y + 8, 119.6, 120.4, 'metal', { hide: true }); D(G.cyl, M.metal, 60, y + 4, 120, 0, .5, 8, .5); for (let i = 0; i < 5; i++) D(G.cyl, M.metal, 60, y + 1.5 + i * 1.2, 120, 0, 1.4, .2, 1.4);
     info.coins.push([60, y + 8.8, 120]);
     const chiefTop = house(-40, 126, 26, 16, 7, 's', { rh: 4.5, second: true, noren: 'noren' }); spot(-40, 16, 113, 'chief', '頭領の屋敷', 's');
     D(G.box, M.wood, -40, 16.4, 116.4, 0, 26, .8, 3);
     info.coins.push([-40, chiefTop + 1.2, 126]);
     for (let i = 0; i < 6; i++) { const z = 92 + i * 8; B(117, 118, 16, 22, z - .5, z + .5, 'red', { hide: true }); B(126, 127, 16, 22, z - .5, z + .5, 'red', { hide: true });
+      if (ART) { put(A.torii(i, { Wd: 9, H: 6.3 }), 122, 16, z); continue; }
       D(G.cyl, M.red, 117.5, 19, z, 0, .9, 6, .9); D(G.cyl, M.red, 126.5, 19, z, 0, .9, 6, .9); D(G.box, M.red, 122, 22.2, z, 0, 13, .7, 1); D(G.box, M.wood, 122, 23, z, 0, 14, .5, 1.2); }
     const shrineTop = house(122, 148, 12, 10, 6, 's', { roof: 'red', rh: 3 }) ; spot(122, 16, 140, 'omikuji', '社（おみくじ）', 's');
     void shrineTop;

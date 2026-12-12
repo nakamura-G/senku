@@ -120,7 +120,9 @@
   }
 
   // ---------- weapons ----------
+  let curPal = null;
   function blade(kind, mm, mdk, acc, sheathed) {
+    if (curPal && (kind === 'ninjato' || kind === 'kodachi')) return ArtNinja.blade(kind, curPal, sheathed);
     const g = new T.Group();
     if (kind === 'ninjato' || kind === 'kodachi') {
       const L = kind === 'ninjato' ? .6 : .42;
@@ -173,7 +175,11 @@
     J.hipL = G(J.pelvis, hw, -.05, 0); J.knL = G(J.hipL, 0, -.43, 0); J.anL = G(J.knL, 0, -.42, 0);
     J.hipR = G(J.pelvis, -hw, -.05, 0); J.knR = G(J.hipR, 0, -.43, 0); J.anR = G(J.knR, 0, -.42, 0);
     const items = {}, chains = [];
+    // 新しい体（art/ninja.js）：関節はそのまま、見た目だけ作り込んだ形に着せ替える
+    const AN = !!(window.ArtNinja && window.ArtKit);
+    if (AN) { J.head.scale.setScalar(key === 'kuno' ? 1.05 : 1); curPal = ArtNinja.palFrom(d); ArtNinja.dress(J, key, curPal); } else curPal = null;
 
+    if (!AN) {
     // torso
     M(prof([[0, -.15], [.15 * B, -.135], [.172 * B, -.05], [.158 * B, .05], [0, .075]]), mc2, J.pelvis, 0, 0, 0, { s: [1, 1, .82] });
     M(prof([[0, 0], [.138 * B, .01], [.132 * B, .1], [.15 * B, .2], [0, .215]]), mc, J.spine, 0, 0, 0, { s: [1, 1, .8] });
@@ -181,9 +187,11 @@
     // crossed lapels of the jacket
     M(box(.035, .26, .01), mc2, J.chest, .03, .13, .128 * B, { r: [0, 0, -.42] });
     M(box(.035, .26, .01), mc2, J.chest, -.03, .13, .13 * B, { r: [0, 0, .42] });
+    }
     // belt / obi
     if (key === 'kuno') {
       const mt = std(d.trim, .45, .3);
+      if (!AN) {
       M(cyl(.15 * B, .148 * B, .12, 20), ma, J.spine, 0, .04, 0, { s: [1, 1, .82] });                              // obi
       M(cyl(.152 * B, .152 * B, .012, 20), mt, J.spine, 0, .04, 0, { s: [1, 1, .84] });                             // obi cord
       M(box(.03, .03, .012), mt, J.spine, .04, .04, .125);
@@ -197,6 +205,7 @@
       const sk = new T.MeshStandardMaterial({ color: new T.Color(d.cloth2).convertSRGBToLinear(), roughness: .85, flatShading: true });
       M(new T.CylinderGeometry(.152 * B, .27, .27, 14, 1, true), sk, J.pelvis, 0, -.15, 0, { s: [1, 1, .86] });
       M(new T.TorusGeometry(.27, .009, 5, 28), mt, J.pelvis, 0, -.285, 0, { r: [PI / 2, 0, 0], s: [1, .86, 1] });
+      }
       // hair ornament
       const kz = G(J.head, -.095, .17, -.05); kz.rotation.set(0, -.4, .5);
       M(cyl(.003, .003, .13, 5), std(0xd9a520, .35, .7), kz, 0, 0, 0, { r: [0, 0, 1.2] });
@@ -211,12 +220,13 @@
         M(sph(.016, 10, 8), std(0xc8283a, .3), kz, -.05, .02, .01);
         for (let i = 0; i < 2; i++) { M(cyl(.0015, .0015, .04 + i * .015, 4), std(0xd9a520, .35, .7), kz, .045 + i * .012, -.03 - i * .007, 0); M(sph(.006, 6, 5), mt, kz, .045 + i * .012, -.055 - i * .015, 0); }
       }
-    } else {
+    } else if (!AN) {
       M(cyl(.148 * B, .145 * B, .06, 20), key === 'taka' ? std(0x5a3a22, .7) : key === 'koga' ? ma : mw, J.spine, 0, .01, 0, { s: [1, 1, .84] });
       if (key === 'iga') M(box(.05, .05, .02), ma, J.spine, .06, .01, .125, { r: [0, 0, .3] });
     }
     // neck and head
-    M(cyl(.045, .052, .1, 10), key === 'kuno' ? ms : mc, J.neck, 0, .02, 0);
+    if (!AN) M(cyl(.045, .052, .1, 10), key === 'kuno' ? ms : mc, J.neck, 0, .02, 0);
+    if (!AN || !d.male) {
     M(d.male ? sph(.108, 20, 16) : faceGeo(), ms, J.head, 0, .1, 0, { s: [.93, 1.05, 1] });
     for (const sg of [1, -1]) {
       if (d.male) {
@@ -237,14 +247,15 @@
       M(sph(.005, 6, 5), std(0xe8b8a0, .7), J.head, 0, .077, .107, { s: [.8, .7, .5] });                                         // tiny nose
       M(box(.014, .0035, .004), std(0xb04a55, .6), J.head, 0, .058, .1);                                         // small closed mouth
     }
+    }
 
-    if (d.head === 'hood' || d.head === 'kasa') {
+    if (!AN && (d.head === 'hood' || d.head === 'kasa')) {
       M(sph(.122, 22, 12, 0, TAU, 0, PI * .44), mc, J.head, 0, .1, 0, { s: [.95, 1.05, 1.02] });             // hood top
       M(sph(.122, 22, 12, PI, PI, PI * .4, PI * .5), mc, J.head, 0, .1, 0, { s: [.95, 1.05, 1.02] });        // back of hood
       M(sph(.116, 22, 10, 0, TAU, PI * .53, PI * .42), d.head === 'hood' ? mc2 : mw, J.head, 0, .1, 0, { s: [.96, 1.05, 1.03] }); // mask
       M(box(.16, .05, .06), mc, J.head, 0, .03, -.09, { r: [.3, 0, 0] });                                      // hood drape at the nape
     }
-    if (d.head === 'band') {
+    if (!AN && d.head === 'band') {
       M(sph(.118, 20, 10, 0, TAU, 0, PI * .43), mhair, J.head, 0, .1, 0, { s: [.95, 1.06, 1.02] });
       for (let i = 0; i < 7; i++) { const a = -1.1 + i * .37; M(new T.ConeGeometry(.03, .09, 5), mhair, J.head, Math.sin(a) * .07, .205, Math.cos(a) * .05 - .02, { r: [-.5 + Math.cos(a) * .3, 0, -Math.sin(a) * .6] }); }
       M(cyl(.118, .118, .03, 22, true), ma, J.head, 0, .135, 0, { s: [.96, 1, 1.03] });                          // headband
@@ -268,7 +279,7 @@
       M(cyl(.028, .032, .025, 12), ma, J.head, 0, .2, -.115, { r: [1.1, 0, 0] });
       for (const sg of [1, -1]) M(sph(.04, 10, 8), ma, J.head, sg * .048, .225, -.115, { s: [1.25, .75, .35], r: [0, 0, sg * .3] });
     }
-    if (d.head === 'kasa') {
+    if (!AN && d.head === 'kasa') {
       const hat = G(J.head, 0, .2, 0); hat.rotation.x = -.08;
       const straw = std(0xc4a466, .9), straw2 = std(0xa98a50, .9);
       M(new T.ConeGeometry(.33, .15, 28, 1, true), straw, hat, 0, 0, 0);
@@ -280,6 +291,7 @@
       M(box(.03, .16, .004), std(0x8a6a4a, .8), fe, 0, .08, 0); M(box(.006, .16, .006), mwhite, fe, 0, .08, .003);
     }
 
+    if (!AN) {
     // arms
     for (const s of ['L', 'R']) {
       const sg = s === 'L' ? 1 : -1, sh = J['sh' + s], el = J['el' + s], ha = J['ha' + s];
@@ -319,8 +331,9 @@
       M(box(.03, .045, .04), mdk, an, .022 * (s === 'L' ? 1 : -1), -.035, .15);
     }
 
+    }
     // character pieces
-    if (key === 'koga') {
+    if (!AN && key === 'koga') {
       M(box(.06, .5, .02), std(0x5a3c24, .7), J.chest, 0, .12, 0, { r: [0, 0, .62] });                          // bandolier
       for (let i = 0; i < 4; i++) M(box(.05, .06, .04), std(0x6b4a2c, .7), J.chest, .1 - i * .065, .03 + i * .06, .14 - Math.abs(1.5 - i) * .01, { r: [0, 0, .62] });
       const pack = G(J.chest, 0, .14, -.15); M(cyl(.06, .06, .38, 12), std(0x3a2a1a, .7), pack, 0, 0, 0, { r: [0, 0, .25] });
@@ -329,10 +342,12 @@
       for (let i = 0; i < 3; i++) M(box(.06, .07, .05), std(0x6b4a2c, .7), J.spine, -.1 + i * .1, -.03, .13);           // pouches
     }
     if (key === 'taka') {
+      if (!AN) {
       const mino = G(J.chest, 0, .28, -.01), straw = std(0xb59a5e, .95), straw2 = std(0x9a804a, .95);
       M(new T.CylinderGeometry(.16, .3, .3, 22, 1, true), straw, mino, 0, -.13, 0, { s: [1.05, 1, .82] });
       for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; M(box(.03, .14, .006), i % 2 ? straw : straw2, mino, Math.sin(a) * .31, -.33, Math.cos(a) * .255, { r: [Math.cos(a) * .25, a, -Math.sin(a) * .25] }); }
       const pouch = G(J.pelvis, .16, -.02, .03); M(box(.08, .1, .06), std(0x6b4a2c, .7), pouch);
+      }
       items.perch = G(J.haL, 0, -.06, .02); items.perch.add(miniHawk()); items.perch.scale.setScalar(1.5); items.perch.rotation.set(1.5, 0, 0);
     }
 
@@ -351,7 +366,7 @@
     // secondary motion
     if (d.chain === 'scarf') {
       const sc = std(d.accent, .65);
-      M(new T.TorusGeometry(.09, .04, 8, 18), sc, J.chest, 0, .25, 0, { r: [PI / 2 + .15, 0, 0], s: [1.1, 1, 1] });
+      if (!AN) M(new T.TorusGeometry(.09, .04, 8, 18), sc, J.chest, 0, .25, 0, { r: [PI / 2 + .15, 0, 0], s: [1.1, 1, 1] });
       chains.push(new Chain(J.chest, new V(.045, .25, -.1), 9, .12, .085, sc, new V(.15, -.25, -1), { stiff: .045, taper: .25 }));
       chains.push(new Chain(J.chest, new V(-.03, .24, -.1), 7, .12, .07, sc, new V(-.2, -.35, -1), { stiff: .05, taper: .3 }));
     } else if (d.chain === 'band') {

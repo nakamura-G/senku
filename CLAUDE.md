@@ -57,13 +57,15 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENKU_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senku-gfx`）、`Gfx.perf`（自動で画質を下げる）。
   背景の陰影は `lights_physical_pars_fragment` を差し替えて全体に効かせている。計画は docs/plan-graphics.md。
+- `art/` … 手続き的モデリング（画像なし・頂点色）。`kit.js`＝道具（`ArtKit`：rbox・lathe・tube・blob・roof（寄棟 `hip`）・`builder`）、`nature.js`＝木・岩・植え込み（`ArtNature`）、`arch.js`＝建物・小物（`ArtArch`：`house`・`hipRoof`・`gate`・`torii`・`stall`・`bridge` など）、`ninja.js`＝キャラの服と村人（`ArtNinja`）。方針は docs/art-direction.md。
+  里では sato.js が `ctx.art`（`artPut`）で置き、`artBake()` が材質×64m区画ごとに1メッシュへまとめる。当たり判定は見えない箱（`{ghost:true}`、隠れ身用に材質だけ持つ）。国・屋敷・敵はまだ旧来の見た目。
 - `three.min.js` … three.js r128 を同梱（オフライン起動のため。差し替えない）。
 - `sw.js` … オフライン用。ページ本体はネット優先で `cache:'no-store'`、それ以外はキャッシュ優先。扱うのはゲーム本体のファイルだけ（`docs/`・他サイト・Range付きは素通し）。
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.44）
+## 操作と仕様（現在 Ver 0.45）
 
 画面：左側ドラッグ＝移動スティック、右側ドラッグ＝視点。右下にボタン群、左に隠密の構えの列（`#lpad`）、右上「≡」でメニュー。
 
@@ -200,7 +202,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 ## キャラクター（決定済み）
 
-頭身は約5.5（デフォルメしすぎない）。顔は小さな黒い目にハイライト1点。アニメ風のキラキラ目にはしない。
+頭身は約7。体の見た目は `art/ninja.js` の `ArtNinja.dress`（忍者A「影鴉」が土台：重ね襟・帯・袋・籠手・脚絆・足袋）で関節ごとに着せる。顔は小さな黒い目にハイライト1点。アニメ風のキラキラ目にはしない。
 男性は角度のある太い眉で鋭さを出す（つり目にしない）。かわいさは服・髪・小物で出す。
 方向性：クラロワやスプラトゥーンのような、シルエットと表情がはっきりしたゲームキャラ。性能差はまだ付けない。
 
