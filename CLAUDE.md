@@ -36,6 +36,7 @@ md だけの変更は 1〜6 不要。
 `window.__P`＝プレイヤー、`window.__cam([yaw,pitch])`＝視点、`window.__G`＝中身（試験用コピーにだけ付く）。主なもの：
 `enterHub()`、`startRun(任務)`、`talk()`、`hurt()`、`save`、`hub`、`talkSpot`、`renderer`、`stageClear()`、`openPick()`、`kill(e)`、`runEnd(win)`、`run`、`stageInfo`、`enemies`、`SC`（術符のLv）、`sealGet()`、`makeCarrier(e,id)`、`panelMaki()`、`panelShop()`、`damage`、`stunE`、`sealO`、`sealEv`、
 国：`enterKuni(key)`、`kuni`、`step(n,dt)`（更新だけをn回）、`spawnFoe`、`spawnLord`、`siteDone`、`objDone`、`panelMap`、`panelBoard`、`fieldEnd`、`TH`、
+浮島の山：`enterSora(種)`、`sora`、`goCastle()`、`skyEnd(how)`。
 天梯：`startTower(階)`、`towerRest()`、`panelTower()`、`TRULE`（`run.rule` を書き換えて掟を試せる）。
 屋敷：`enterYashiki(key)`、`ysk`、`yskHide(h)`、`yskUnhide()`、`yskPeekDoor(d)`、`yskTalk`、`yskEnd`、`panelYMap`、`yskDon`、`wallNear`、`kakureOn`、`toggleProne`、`cast`、`fbox`、`yFaces`、`Pk`（＝P.kakure）。
 shot.py では「はじめの話」は出ない。
@@ -53,6 +54,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `index.html` … ゲーム本体（HTML/CSS/メインスクリプトが1ファイル）。メインスクリプトは `try{...}catch` で包まれ、エラーはタイトル画面の赤枠に出る。
 - `sato.js` … 閃の里（拠点）の地図。`window.SatoMap.build(ctx)` が箱（当たり判定つき）と飾りを置き、施設の位置・隠し小判・村人の道・的当ての的を返す。
 - `kuni.js` … 国の生成。`KuniMap.build(ctx,key)`：高さマップ（4m格子、`TH(x,z)`）、川・湖、道、拠点、本城、木・岩、隠し小判。6つの国（`DEFS`、`ORDER`）。
+- `sora.js` … 浮島の山の生成。`SoraMap.build(ctx,{seed})`：浮島（芝の板＋岩の箱＋下向きの岩の円錐）、雲海から立つ崖、吊り橋、櫓、小屋、頂上の城（石垣＋4層の天守＋門）。道筋 `route`、砦 `camps`、空の敵 `air`、小判、札箱、滝 `falls` を返す。
 - `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。調査は docs/plan-yashiki.md。
 - `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・敵の忍・上忍）、空の敵（凧忍・式神・鬼火）、城主（6種）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
@@ -66,7 +68,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.46）
+## 操作と仕様（現在 Ver 0.47）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -178,6 +180,17 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - 天守閣は城主（大きな球、体力36＋★、5方向弾、手下）を倒せば達成（40%で封印巻物）。倒れたら（身代わり人形で1回復活）結果画面から里へ。メニューの「任務をやめて里へ」で中断。
 - **地形の自動生成**：アリーナ（±132m）を60mの4×4マスに分け、各マスに部品（`PARTS`：柱の林／竹やぶ／浮島／塔／低い足場の広場／建物／空き地／池と橋）を回転して置く。出やすさと色は地ごと（`THEMES`）。池は最大1つ（湖は必ず）。スタート周り14mは空ける。
   `checkStage` が足場の上面を「ジャンプ・滑空」「クナイ（58m以内・遮蔽なし）」で結び、地面から85%以上に届き、出口を置ける高い足場があるか確認。だめなら種を変えて最大12回。
+
+### 浮島の山（試作、天梯のステージ構造）
+
+- 任務所の天下絵図の下の方「浮島の山【試作】」（`goSora`→`enterSora`、`run.mode='sora'`、`sora`）。種は毎回ランダム。
+- **場面転換なしの1枚の世界**（約600m四方、`SoraMap.L=300`）。雲海（y=0、`cloudTex` の2枚の板が流れる）から崖と浮島が突き出る。南の祠の島から北の頂上（約168m）の城へ、20個の島の道筋がうねりながら登る。
+  近くて高さがそろう島は吊り橋（見た目は板と縄、当たりは小さな箱の段）、ほかは跳・滑空・クナイで渡る。道の脇に崖（上に櫓と弓兵か小判）・寄り道の小島（小判・札箱）、遠くにも島と崖。崖と城の台地から滝。雲の塊（`puffTex`）が島のあいだに浮かぶ。
+- 雲海に落ちる（y<−4）と最後に立っていた所へ戻り、体力−1（`oob`）。
+- 戦い：道筋の4か所に砦（小屋・櫓・幟。足軽→侍・敵の忍・見張りと強くなる）、ところどころに見回り、島のあいだに凧忍・式神。地上の敵は島の縁から落ちない（`foeBlocked`）。名前つきの砦を全滅させると札箱・小判・体力+3。頂上は「天守の前庭」（侍・役人・忍・弓兵の櫓2つ・式神）。
+- 頂上の城：石垣＋4層の天守（屋根の上に立てる）。門の前で「天守に忍び込む」（`goCastle`）→ **城の中だけ場面が変わる**：`enterYashiki('miyako',{castle:true,lv:2})`（`run.castle`、`ysk.castle`）。術符・小判・体力（+3）を持ち越す。
+  城の中は屋敷の仕組みそのまま（夜・襖・隠れ場所・鶯張り）。見つかっても失敗にならない（守りが集まるだけ）。標的の代わりに**城主**（`castleLord`：上忍の体、1.3倍、体力40、`boss` なので**暗殺で一撃にならない**。背後・眠りの不意打ち×2は効く）。体力半分で手下3人を呼ぶ（`castleTick`）。
+- 終わり（`skyEnd`）：城主を討つ（+400）／倒れる／祠かメニューで里へ。`save.sora={clears,best}`。
 
 ### 天梯（てんてい、試作）
 
